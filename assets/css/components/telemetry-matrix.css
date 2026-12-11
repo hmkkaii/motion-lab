@@ -1,0 +1,847 @@
+/* Motion Lab Component — Telemetry Matrix V2 (Calm Editorial & Sculptural Dot-Matrix Instrument)
+ * Gallery alabaster-white (Light) and dark pine-obsidian (Dark) surfaces, monumental light-regular tabular readout,
+ * variable-size sculptural dot-matrix time-series (12 rows x 18/24/32 cols), clean base-vs-warning color separation,
+ * crisp 11px HTML axes with explicit 70 dB demo threshold, open 3-column summary, and quiet tactile controls.
+ */
+
+/* 11. TELEMETRY MATRIX */
+.uiw-tmx {
+  /* @ml-local-token: Gallery alabaster-white surface & calm botanical-neutral framing (Light default) */
+  --tmx-surface: linear-gradient(180deg, #ffffff 0%, #fafbf9 100%);
+  --tmx-border: rgba(22, 36, 28, 0.085);
+  --tmx-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --tmx-shadow: 0 1px 2px rgba(22, 36, 28, 0.035), 0 16px 36px -22px rgba(22, 36, 28, 0.11);
+
+  /* @ml-local-token: Deep botanical editorial ink hierarchy (WCAG AA >= 5.0:1 against #FAFBF9) */
+  --tmx-ink: #16241c;
+  --tmx-ink-secondary: #435249;
+  --tmx-ink-muted: #5a6a61;
+  --tmx-axis-ink: #607067;
+  --tmx-rule: rgba(22, 36, 28, 0.09);
+  --tmx-rule-strong: rgba(22, 36, 28, 0.24);
+
+  /* @ml-local-token: Quiet tactile pill & hairline control tokens */
+  --tmx-ctrl-hover: rgba(22, 36, 28, 0.048);
+  --tmx-pill-active-bg: rgba(22, 36, 28, 0.068);
+  --tmx-pill-active-border: rgba(22, 36, 28, 0.06);
+  --tmx-status-paused: #86938c;
+
+  /* @ml-local-token: Whisper pinpoint empty dot grid & 70 dB demo threshold hairline */
+  --tmx-dot-empty: rgba(22, 36, 28, 0.14);
+  --tmx-threshold-stroke: rgba(22, 36, 28, 0.18);
+  --tmx-threshold-stroke-active: rgba(214, 72, 53, 0.34);
+
+  /* @ml-local-token: Natural Base Data Palette — Botanical Sage default (Light) */
+  --tmx-base-low: #65977b;
+  --tmx-base: #548a6c;
+  --tmx-base-crest: #3d7054;
+  --tmx-base-soft: rgba(84, 138, 108, 0.20);
+
+  /* @ml-local-token: Independent Coral-Crimson warning color strictly for >70 dB demo crests (decoupled from base palette) */
+  --tmx-warn: #d64835;
+  --tmx-warn-crest: #b83220;
+  --tmx-warn-text: #c13927;
+  --tmx-warn-soft: rgba(214, 72, 53, 0.20);
+
+  /* @ml-local-token: Live animation duration synced from Playground Duration slider */
+  --tmx-dur: 225ms;
+
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  padding: clamp(20px, 4.8cqi, 28px);
+  border-radius: var(--ml-r-24);
+  background: var(--tmx-surface);
+  color: var(--tmx-ink);
+  border: 1px solid var(--tmx-border);
+  box-shadow: var(--tmx-highlight), var(--tmx-shadow);
+  font-family: var(--ml-font-sans);
+  overflow: clip;
+  isolation: isolate;
+  container-type: inline-size;
+  container-name: tmx;
+}
+
+/* Calm Base Data Palettes (Light Theme — >70 dB demo warning stays independent Coral-Crimson) */
+.uiw-tmx[data-accent="sage"] {
+  /* @ml-local-token: Botanical Sage base data palette (Light) */
+  --tmx-base-low: #65977b;
+  --tmx-base: #548a6c;
+  --tmx-base-crest: #3d7054;
+  --tmx-base-soft: rgba(84, 138, 108, 0.20);
+}
+
+.uiw-tmx[data-accent="teal"] {
+  /* @ml-local-token: Mineral Teal base data palette (Light) */
+  --tmx-base-low: #5496a0;
+  --tmx-base: #2d7985;
+  --tmx-base-crest: #1f5f6a;
+  --tmx-base-soft: rgba(45, 121, 133, 0.20);
+}
+
+.uiw-tmx[data-accent="cobalt"] {
+  /* @ml-local-token: Editorial Cobalt base data palette (Light) */
+  --tmx-base-low: #6484e0;
+  --tmx-base: #345fd6;
+  --tmx-base-crest: #2448b2;
+  --tmx-base-soft: rgba(52, 95, 214, 0.18);
+}
+
+.uiw-tmx[data-accent="slate"] {
+  /* @ml-local-token: Warm Slate base data palette (Light) */
+  --tmx-base-low: #7d8790;
+  --tmx-base: #545e67;
+  --tmx-base-crest: #3a434b;
+  --tmx-base-soft: rgba(84, 94, 103, 0.18);
+}
+
+/* Dark Pine-Obsidian Theme (Crisp Botanical Night Surface) */
+[data-theme="dark"] .uiw-tmx,
+[data-ml-theme="dark"] .uiw-tmx {
+  /* @ml-local-token: Dark pine-obsidian surface & luminous botanical inks (Dark >= 5.9:1 on #141817) */
+  --tmx-surface: linear-gradient(180deg, #171c1a 0%, #111514 100%);
+  --tmx-border: rgba(255, 255, 255, 0.09);
+  --tmx-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.065);
+  --tmx-shadow: 0 2px 6px rgba(0, 0, 0, 0.36), 0 20px 44px -22px rgba(0, 0, 0, 0.62);
+  --tmx-ink: #f0f5f2;
+  --tmx-ink-secondary: #bcc8c1;
+  --tmx-ink-muted: #93a39a;
+  --tmx-axis-ink: #88988f;
+  --tmx-rule: rgba(255, 255, 255, 0.085);
+  --tmx-rule-strong: rgba(255, 255, 255, 0.26);
+  --tmx-ctrl-hover: rgba(240, 245, 242, 0.075);
+  --tmx-pill-active-bg: rgba(240, 245, 242, 0.11);
+  --tmx-pill-active-border: rgba(255, 255, 255, 0.09);
+  --tmx-status-paused: #86948c;
+
+  /* @ml-local-token: Whisper pinpoint empty dot grid & 70 dB demo threshold hairline (Dark) */
+  --tmx-dot-empty: rgba(218, 232, 224, 0.16);
+  --tmx-threshold-stroke: rgba(218, 232, 224, 0.20);
+  --tmx-threshold-stroke-active: rgba(244, 114, 94, 0.38);
+
+  /* @ml-local-token: Botanical Sage base data palette (Dark) */
+  --tmx-base-low: #498062;
+  --tmx-base: #6fb88f;
+  --tmx-base-crest: #91d6af;
+  --tmx-base-soft: rgba(111, 184, 143, 0.24);
+
+  /* @ml-local-token: Independent Coral-Crimson warning color strictly for >70 dB demo crests (Dark) */
+  --tmx-warn: #f4725e;
+  --tmx-warn-crest: #ff907e;
+  --tmx-warn-text: #f4725e;
+  --tmx-warn-soft: rgba(244, 114, 94, 0.24);
+}
+
+[data-theme="dark"] .uiw-tmx[data-accent="sage"],
+[data-ml-theme="dark"] .uiw-tmx[data-accent="sage"] {
+  /* @ml-local-token: Botanical Sage dark base palette */
+  --tmx-base-low: #498062;
+  --tmx-base: #6fb88f;
+  --tmx-base-crest: #91d6af;
+  --tmx-base-soft: rgba(111, 184, 143, 0.24);
+}
+
+[data-theme="dark"] .uiw-tmx[data-accent="teal"],
+[data-ml-theme="dark"] .uiw-tmx[data-accent="teal"] {
+  /* @ml-local-token: Mineral Teal dark base palette */
+  --tmx-base-low: #397e88;
+  --tmx-base: #5ab8c4;
+  --tmx-base-crest: #82d4df;
+  --tmx-base-soft: rgba(90, 184, 196, 0.24);
+}
+
+[data-theme="dark"] .uiw-tmx[data-accent="cobalt"],
+[data-ml-theme="dark"] .uiw-tmx[data-accent="cobalt"] {
+  /* @ml-local-token: Editorial Cobalt dark base palette */
+  --tmx-base-low: #4c6ec7;
+  --tmx-base: #7198ff;
+  --tmx-base-crest: #9bb7ff;
+  --tmx-base-soft: rgba(113, 152, 255, 0.24);
+}
+
+[data-theme="dark"] .uiw-tmx[data-accent="slate"],
+[data-ml-theme="dark"] .uiw-tmx[data-accent="slate"] {
+  /* @ml-local-token: Warm Slate dark base palette */
+  --tmx-base-low: #626d77;
+  --tmx-base: #94a0aa;
+  --tmx-base-crest: #bac5ce;
+  --tmx-base-soft: rgba(148, 160, 170, 0.24);
+}
+
+/* 1. Calm Editorial Header Row */
+.uiw-tmx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.uiw-tmx-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--tmx-ink);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.uiw-tmx-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  color: var(--tmx-ink-muted);
+  white-space: nowrap;
+  flex: none;
+}
+
+/* Quiet 7px Status Indicator Dot: Base Palette (Live) / Coral-Crimson (>70 dB demo) / Slate (Paused) / Ink (Snapshot) */
+.uiw-tmx-live-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--ml-r-full);
+  background: var(--tmx-base);
+  flex: none;
+  transition: background-color var(--ml-dur-quick) ease;
+}
+
+.uiw-tmx-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3.5px;
+  border-radius: var(--ml-r-full);
+  background: var(--tmx-base-soft);
+  opacity: 0;
+  transform: scale(0.75);
+  animation: uiw-tmx-pulse 2.4s var(--ml-ease-smooth-out) infinite;
+}
+
+.uiw-tmx.is-elevated-live:not(.is-paused):not(.is-inspecting) .uiw-tmx-live-dot {
+  background: var(--tmx-warn);
+}
+
+.uiw-tmx.is-elevated-live:not(.is-paused):not(.is-inspecting) .uiw-tmx-live-dot::after {
+  background: var(--tmx-warn-soft);
+}
+
+.uiw-tmx.is-paused:not(.is-inspecting) .uiw-tmx-live-dot {
+  background: var(--tmx-status-paused);
+}
+
+.uiw-tmx.is-inspecting .uiw-tmx-live-dot {
+  background: var(--tmx-ink);
+}
+
+.uiw-tmx.is-inspecting.is-elevated-focus .uiw-tmx-live-dot {
+  background: var(--tmx-warn);
+}
+
+.uiw-tmx.is-paused .uiw-tmx-live-dot::after,
+.uiw-tmx.is-inspecting .uiw-tmx-live-dot::after {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes uiw-tmx-pulse {
+  0%, 100% {
+    opacity: 0.14;
+    transform: scale(0.8);
+  }
+  45% {
+    opacity: 0.9;
+    transform: scale(1.45);
+  }
+}
+
+/* 2. Monumental Typographic Hero Readout */
+.uiw-tmx-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.uiw-tmx-reading {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.uiw-tmx-db {
+  font-size: clamp(48px, 13cqi, 64px);
+  font-weight: 350;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  color: var(--tmx-ink);
+}
+
+.uiw-tmx-unit {
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1;
+  color: var(--tmx-ink-muted);
+}
+
+/* Single Clean Contextual Line + Quiet 70 dB Demo Legend */
+.uiw-tmx-subbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 20px;
+}
+
+.uiw-tmx-sub {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: -0.008em;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--tmx-ink-muted);
+}
+
+.uiw-tmx-sub.is-elevated {
+  color: var(--tmx-warn-text);
+  font-weight: 500;
+}
+
+.uiw-tmx-sub.is-inspect,
+.uiw-tmx-sub.is-preview {
+  color: var(--tmx-ink-secondary);
+}
+
+.uiw-tmx-sub.is-inspect.is-elevated,
+.uiw-tmx-sub.is-preview.is-elevated {
+  color: var(--tmx-warn-text);
+}
+
+.uiw-tmx-sub-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ml-r-full);
+  background: var(--tmx-warn);
+  flex: none;
+}
+
+.uiw-tmx-sub.is-elevated .uiw-tmx-sub-dot {
+  display: inline-block;
+}
+
+.uiw-tmx-sub-sep {
+  display: none;
+  color: var(--tmx-ink-muted);
+  opacity: 0.65;
+  user-select: none;
+}
+
+.uiw-tmx-back {
+  display: none;
+  appearance: none;
+  border: 0;
+  padding: 0 2px;
+  margin: 0;
+  border-radius: var(--ml-r-4);
+  background: transparent;
+  color: var(--tmx-ink);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-color: var(--tmx-rule-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--ml-dur-quick) ease, text-decoration-color var(--ml-dur-quick) ease;
+}
+
+.uiw-tmx-back:hover {
+  text-decoration-color: var(--tmx-ink);
+}
+
+.uiw-tmx.is-inspecting .uiw-tmx-sub-sep {
+  display: inline;
+}
+
+.uiw-tmx.is-inspecting .uiw-tmx-back {
+  display: inline-flex;
+  align-items: center;
+}
+
+.uiw-tmx-thresh-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--tmx-axis-ink);
+  white-space: nowrap;
+  flex: none;
+  transition: color var(--ml-dur-quick) ease;
+}
+
+.uiw-tmx.is-has-elevated .uiw-tmx-thresh-legend {
+  color: var(--tmx-warn-text);
+}
+
+.uiw-tmx-thresh-swatch {
+  width: 14px;
+  height: 0;
+  border-top: 1px dashed var(--tmx-threshold-stroke);
+  flex: none;
+  transition: border-color var(--ml-dur-quick) ease;
+}
+
+.uiw-tmx.is-has-elevated .uiw-tmx-thresh-swatch {
+  border-top-color: var(--tmx-warn);
+}
+
+/* 3. Sculptural Variable-Size Dot-Matrix Hero */
+.uiw-tmx-chart {
+  position: relative;
+  border-radius: var(--ml-r-12);
+  padding: 4px 6px 6px;
+  margin: 0 -6px 14px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.uiw-tmx-plot-grid {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 8px;
+  align-items: stretch;
+}
+
+.uiw-tmx-y-axis {
+  position: relative;
+  width: 24px;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.uiw-tmx-y-tick {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  font-family: var(--ml-font-sans);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--tmx-axis-ink);
+  white-space: nowrap;
+  transition: color var(--ml-dur-quick) ease;
+}
+
+.uiw-tmx.is-has-elevated .uiw-tmx-y-tick--thresh {
+  color: var(--tmx-warn-text);
+  font-weight: 500;
+}
+
+.uiw-tmx-plot-canvas {
+  position: relative;
+  min-width: 0;
+}
+
+.uiw-tmx-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.uiw-tmx-x-axis {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+  pointer-events: none;
+}
+
+.uiw-tmx-x-tick {
+  font-family: var(--ml-font-sans);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--tmx-axis-ink);
+  white-space: nowrap;
+}
+
+/* Whisper-delicate 70 dB demo threshold hairline */
+.uiw-tmx-threshold {
+  stroke: var(--tmx-threshold-stroke);
+  stroke-width: 1px;
+  stroke-dasharray: 2.5 4;
+  vector-effect: non-scaling-stroke;
+  transition: stroke var(--ml-dur-quick) ease;
+}
+
+.uiw-tmx.is-has-elevated .uiw-tmx-threshold {
+  stroke: var(--tmx-threshold-stroke-active);
+}
+
+.uiw-tmx-cursor {
+  stroke: var(--tmx-rule-strong);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: opacity var(--ml-dur-quick) ease;
+}
+
+.uiw-tmx-cursor.is-visible {
+  opacity: 0.9;
+}
+
+.uiw-tmx-cursor.is-hover {
+  opacity: 0.42;
+}
+
+/* Sculptural Variable-Size Dots: Whisper Pinpoints (Empty) vs Full-Bodied Graduated Base Dots vs Coral-Crimson >70 dB Crests */
+.uiw-tmx-dot {
+  fill: var(--tmx-dot-empty);
+  transition:
+    fill var(--tmx-dur) var(--ml-ease-smooth-out),
+    opacity var(--tmx-dur) var(--ml-ease-smooth-out),
+    r var(--tmx-dur) var(--ml-ease-smooth-out);
+}
+
+.uiw-tmx-dot[data-tier="safe-low"] {
+  fill: var(--tmx-base-low);
+}
+
+.uiw-tmx-dot[data-tier="safe-mid"] {
+  fill: var(--tmx-base);
+}
+
+.uiw-tmx-dot[data-tier="safe-crest"] {
+  fill: var(--tmx-base-crest);
+}
+
+.uiw-tmx-dot[data-tier="focus-safe"] {
+  fill: var(--tmx-base);
+}
+
+.uiw-tmx-dot[data-tier="focus-crest"] {
+  fill: var(--tmx-base-crest);
+}
+
+.uiw-tmx-dot[data-tier="warn"] {
+  fill: var(--tmx-warn);
+  opacity: 0.9;
+}
+
+.uiw-tmx-dot[data-tier="warn-crest"] {
+  fill: var(--tmx-warn-crest);
+  opacity: 1;
+}
+
+.uiw-tmx-dot[data-dim="true"] {
+  opacity: 0.42;
+}
+
+.uiw-tmx-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+/* 4. Airy Open 3-Column Typographic Summary (Single Delicate Hairline, Zero Boxes) */
+.uiw-tmx-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--tmx-rule);
+}
+
+.uiw-tmx-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.uiw-tmx-stat-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.075em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--tmx-ink-muted);
+  white-space: nowrap;
+}
+
+.uiw-tmx-stat-val {
+  font-size: 22px;
+  font-weight: 350;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--tmx-ink);
+}
+
+/* 5. Clean Uncluttered Bottom Control Bar */
+.uiw-tmx-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 20px;
+}
+
+/* Quiet Tactile Pill Segmented Group (No Heavy Outer Box Chrome) */
+.uiw-tmx-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.uiw-tmx-seg-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--ml-r-full);
+  background: transparent;
+  color: var(--tmx-ink-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--ml-dur-quick) ease,
+    background-color var(--ml-dur-quick) ease,
+    border-color var(--ml-dur-quick) ease;
+}
+
+.uiw-tmx-seg-btn:hover {
+  color: var(--tmx-ink);
+  background: var(--tmx-ctrl-hover);
+}
+
+.uiw-tmx-seg-btn[aria-pressed="true"] {
+  background: var(--tmx-pill-active-bg);
+  border-color: var(--tmx-pill-active-border);
+  color: var(--tmx-ink);
+}
+
+.uiw-tmx-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+/* Quiet Hairline Pause / Resume Toggle (Fixed min-width Prevents Layout Shift) */
+.uiw-tmx-pause {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 84px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--ml-r-full);
+  border: 1px solid var(--tmx-border);
+  background: transparent;
+  color: var(--tmx-ink-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--ml-dur-quick) ease,
+    background-color var(--ml-dur-quick) ease,
+    border-color var(--ml-dur-quick) ease,
+    transform var(--ml-dur-instant) ease;
+}
+
+.uiw-tmx-pause:hover {
+  color: var(--tmx-ink);
+  background: var(--tmx-ctrl-hover);
+  border-color: var(--tmx-rule-strong);
+}
+
+.uiw-tmx-pause:active {
+  transform: scale(0.98);
+}
+
+.uiw-tmx-pause svg {
+  width: 9.5px;
+  height: 9.5px;
+  flex: none;
+  display: block;
+}
+
+.uiw-tmx-reset {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: var(--ml-r-full);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--tmx-ink-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--ml-dur-quick) ease,
+    background-color var(--ml-dur-quick) ease,
+    border-color var(--ml-dur-quick) ease;
+}
+
+.uiw-tmx-reset:hover {
+  color: var(--tmx-ink);
+  background: var(--tmx-ctrl-hover);
+  border-color: var(--tmx-border);
+}
+
+.uiw-tmx-seg-btn:focus-visible,
+.uiw-tmx-pause:focus-visible,
+.uiw-tmx-back:focus-visible,
+.uiw-tmx-reset:focus-visible,
+.uiw-tmx-chart:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+/* Responsive Narrow Container Adaptation (375px Mobile — 0px Horizontal Overflow) */
+@container tmx (max-width: 420px) {
+  .uiw-tmx-head {
+    margin-bottom: 12px;
+  }
+
+  .uiw-tmx-title {
+    font-size: 16px;
+  }
+
+  .uiw-tmx-hero {
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .uiw-tmx-unit {
+    font-size: 17px;
+  }
+
+  .uiw-tmx-sub {
+    font-size: 12.5px;
+  }
+
+  .uiw-tmx-plot-grid {
+    grid-template-columns: 22px minmax(0, 1fr);
+    column-gap: 6px;
+  }
+
+  .uiw-tmx-y-axis {
+    width: 22px;
+  }
+
+  .uiw-tmx-summary {
+    padding-top: 15px;
+    gap: 8px;
+  }
+
+  .uiw-tmx-stat-val {
+    font-size: 20px;
+  }
+
+  .uiw-tmx-controls {
+    margin-top: 16px;
+    gap: 10px 8px;
+  }
+
+  .uiw-tmx-seg-btn {
+    min-height: 34px;
+    padding: 0 11px;
+  }
+
+  .uiw-tmx-pause,
+  .uiw-tmx-reset {
+    min-height: 34px;
+  }
+}
+
+/* Reduced Motion Guard (Host Toggle & System Media Query) */
+.ml-reduced-motion .uiw-tmx,
+.ml-reduced-motion .uiw-tmx *,
+.ml-reduced-motion .uiw-tmx *::before,
+.ml-reduced-motion .uiw-tmx *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+.ml-reduced-motion .uiw-tmx-live-dot::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiw-tmx,
+  .uiw-tmx *,
+  .uiw-tmx *::before,
+  .uiw-tmx *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .uiw-tmx-live-dot::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

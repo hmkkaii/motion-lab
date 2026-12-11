@@ -1,0 +1,1206 @@
+/* Motion Lab Component — Floating Toolbar (Production V3 · Component 16 of 16)
+ * Contextual AI text editing toolbar with refined visual hierarchy, dual preview
+ * presentation (Compact Anchored + In-Flow Grid Expansion with zero prose occlusion),
+ * edge-aware anchoring, real TreeWalker selection highlight, undo chip, and full
+ * Light & Dark token parity. Zero external dependencies · Reduced-Motion Safe.
+ */
+
+/* ==========================================================================
+ * 1. CORE THEME TOKENS (Light Default + Dark + Explicit Instance Scopes)
+ * ========================================================================== */
+.ft-scope,
+.ft-host {
+  /* @ml-local-token: Surface, border & elevation tokens (Light) */
+  --ft-canvas: #ffffff;
+  --ft-canvas-subtle: #fafbfc;
+  --ft-surface: #ffffff;
+  --ft-surface-soft: #f6f7fa;
+  --ft-border: rgba(20, 22, 26, 0.12);
+  --ft-border-strong: rgba(20, 22, 26, 0.20);
+  --ft-divider: rgba(20, 22, 26, 0.09);
+  --ft-shadow-card: 0 10px 30px -16px rgba(15, 23, 42, 0.13), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --ft-shadow-pop: 0 14px 34px -10px rgba(15, 23, 42, 0.18), 0 2px 6px -1px rgba(15, 23, 42, 0.06);
+  --ft-shadow-inline: 0 4px 16px -8px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.04);
+
+  /* @ml-local-token: Typography & ink hierarchy (Light, WCAG AA >= 4.5:1) */
+  --ft-ink: #14161a;
+  --ft-ink-prose: #232833;
+  --ft-ink-secondary: #3b4252;
+  --ft-ink-muted: #5b6373;
+
+  /* @ml-local-token: Primary hero pill & decisive CTA contrast pair (Light) */
+  --ft-hero-bg: #14161a;
+  --ft-hero-bg-hover: #262b35;
+  --ft-hero-ink: #ffffff;
+
+  /* @ml-local-token: Ghost buttons, active states & calm selection highlight (Light) */
+  --ft-hover-bg: rgba(20, 22, 26, 0.055);
+  --ft-active-bg: rgba(20, 22, 26, 0.095);
+  --ft-accent: #1d4ed8;
+  --ft-accent-soft: rgba(29, 78, 216, 0.10);
+  --ft-sel-bg: rgba(34, 87, 242, 0.13);
+  --ft-sel-border: rgba(34, 87, 242, 0.24);
+  --ft-code-bg: #f2f4f8;
+
+  /* @ml-local-token: Semantic feedback tokens (Light) */
+  --ft-ok: #0a7c56;
+  --ft-ok-bg: rgba(10, 124, 86, 0.13);
+  --ft-ok-soft: rgba(10, 124, 86, 0.07);
+  --ft-warn: #92400e;
+  --ft-warn-bg: #fffbeb;
+  --ft-warn-border: rgba(180, 83, 9, 0.24);
+  --ft-err: #b91c1c;
+  --ft-err-bg: #fef2f2;
+  --ft-err-border: rgba(185, 28, 28, 0.22);
+
+  /* @ml-local-token: Live configurable motion parameters */
+  --ft-morph-dur: 200ms;
+  --ft-ease: var(--ml-ease-smooth-out);
+
+  font-family: var(--ml-font-sans);
+  color: var(--ft-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-theme="dark"] .ft-scope,
+html[data-theme="dark"] .ft-host,
+[data-ml-theme="dark"] .ft-scope,
+[data-ml-theme="dark"] .ft-host,
+.ft-scope[data-ft-theme="dark"],
+.ft-host[data-ft-theme="dark"] {
+  /* @ml-local-token: Surface, border & elevation tokens (Dark) */
+  --ft-canvas: #14171f;
+  --ft-canvas-subtle: #181c26;
+  --ft-surface: #1b202b;
+  --ft-surface-soft: #222836;
+  --ft-border: rgba(255, 255, 255, 0.12);
+  --ft-border-strong: rgba(255, 255, 255, 0.22);
+  --ft-divider: rgba(255, 255, 255, 0.09);
+  --ft-shadow-card: 0 16px 38px -18px rgba(0, 0, 0, 0.62), 0 1px 3px rgba(0, 0, 0, 0.36);
+  --ft-shadow-pop: 0 18px 42px -12px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.42);
+  --ft-shadow-inline: 0 10px 26px -12px rgba(0, 0, 0, 0.56), 0 1px 3px rgba(0, 0, 0, 0.32);
+
+  /* @ml-local-token: Typography & ink hierarchy (Dark, WCAG AA >= 4.5:1) */
+  --ft-ink: #f3f5f9;
+  --ft-ink-prose: #d7dde9;
+  --ft-ink-secondary: #bcc5d6;
+  --ft-ink-muted: #949eb2;
+
+  /* @ml-local-token: Primary hero pill & decisive CTA contrast pair (Dark) */
+  --ft-hero-bg: #f3f5f9;
+  --ft-hero-bg-hover: #ffffff;
+  --ft-hero-ink: #11141b;
+
+  /* @ml-local-token: Ghost buttons, active states & calm selection highlight (Dark) */
+  --ft-hover-bg: rgba(255, 255, 255, 0.075);
+  --ft-active-bg: rgba(255, 255, 255, 0.13);
+  --ft-accent: #8cb0ff;
+  --ft-accent-soft: rgba(122, 160, 255, 0.16);
+  --ft-sel-bg: rgba(122, 160, 255, 0.22);
+  --ft-sel-border: rgba(122, 160, 255, 0.36);
+  --ft-code-bg: #232938;
+
+  /* @ml-local-token: Semantic feedback tokens (Dark) */
+  --ft-ok: #5eead4;
+  --ft-ok-bg: rgba(52, 211, 153, 0.18);
+  --ft-ok-soft: rgba(52, 211, 153, 0.09);
+  --ft-warn: #fcd34d;
+  --ft-warn-bg: rgba(245, 176, 65, 0.13);
+  --ft-warn-border: rgba(245, 176, 65, 0.28);
+  --ft-err: #fca5a5;
+  --ft-err-bg: rgba(248, 113, 113, 0.13);
+  --ft-err-border: rgba(248, 113, 113, 0.28);
+}
+
+[data-ml-theme="light"] .ft-scope,
+[data-ml-theme="light"] .ft-host,
+.ft-scope[data-ft-theme="light"],
+.ft-host[data-ft-theme="light"] {
+  --ft-canvas: #ffffff;
+  --ft-canvas-subtle: #fafbfc;
+  --ft-surface: #ffffff;
+  --ft-surface-soft: #f6f7fa;
+  --ft-border: rgba(20, 22, 26, 0.12);
+  --ft-border-strong: rgba(20, 22, 26, 0.20);
+  --ft-divider: rgba(20, 22, 26, 0.09);
+  --ft-shadow-card: 0 10px 30px -16px rgba(15, 23, 42, 0.13), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --ft-shadow-pop: 0 14px 34px -10px rgba(15, 23, 42, 0.18), 0 2px 6px -1px rgba(15, 23, 42, 0.06);
+  --ft-shadow-inline: 0 4px 16px -8px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ft-ink: #14161a;
+  --ft-ink-prose: #232833;
+  --ft-ink-secondary: #3b4252;
+  --ft-ink-muted: #5b6373;
+  --ft-hero-bg: #14161a;
+  --ft-hero-bg-hover: #262b35;
+  --ft-hero-ink: #ffffff;
+  --ft-hover-bg: rgba(20, 22, 26, 0.055);
+  --ft-active-bg: rgba(20, 22, 26, 0.095);
+  --ft-accent: #1d4ed8;
+  --ft-accent-soft: rgba(29, 78, 216, 0.10);
+  --ft-sel-bg: rgba(34, 87, 242, 0.13);
+  --ft-sel-border: rgba(34, 87, 242, 0.24);
+  --ft-code-bg: #f2f4f8;
+  --ft-ok: #0a7c56;
+  --ft-ok-bg: rgba(10, 124, 86, 0.13);
+  --ft-ok-soft: rgba(10, 124, 86, 0.07);
+  --ft-warn: #92400e;
+  --ft-warn-bg: #fffbeb;
+  --ft-warn-border: rgba(180, 83, 9, 0.24);
+  --ft-err: #b91c1c;
+  --ft-err-bg: #fef2f2;
+  --ft-err-border: rgba(185, 28, 28, 0.22);
+}
+
+/* ==========================================================================
+ * 2. MOTION LAB STAGE CONTAINERS (Gallery · Component Preview · In Context)
+ * ========================================================================== */
+.ft-scope {
+  width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+  container-type: inline-size;
+  container-name: ft-stage;
+}
+
+.ft-scope.is-preview {
+  max-width: 688px;
+}
+
+.ft-scope.is-gallery {
+  max-width: 520px;
+}
+
+.ft-scope.is-context {
+  max-width: 780px;
+}
+
+.ft-editor-card {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  background: var(--ft-canvas);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ml-r-16);
+  box-shadow: var(--ft-shadow-card);
+  overflow: visible;
+}
+
+.ft-editor-top {
+  min-height: 46px;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--ft-divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ft-doc-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ft-ink);
+  min-width: 0;
+}
+
+.ft-doc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--ml-r-full);
+  background: var(--ft-accent);
+  flex: none;
+}
+
+.ft-doc-hint {
+  font-size: 12px;
+  color: var(--ft-ink-muted);
+  white-space: nowrap;
+}
+
+.ft-editor-canvas {
+  position: relative;
+  padding: 64px 28px 34px;
+  overflow: visible;
+}
+
+.ft-scope.is-gallery .ft-editor-top {
+  min-height: 38px;
+  padding: 7px 14px;
+}
+
+.ft-scope.is-gallery .ft-doc-meta {
+  font-size: 12px;
+}
+
+.ft-scope.is-gallery .ft-doc-hint {
+  font-size: 11px;
+}
+
+.ft-scope.is-gallery .ft-editor-canvas {
+  padding: 64px 16px 26px;
+}
+
+.ft-scope.is-context .ft-editor-top {
+  min-height: 50px;
+  padding: 10px 30px;
+}
+
+.ft-scope.is-context .ft-editor-canvas {
+  padding: 32px 40px 56px;
+}
+
+.ft-doc-eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ft-ink-muted);
+  margin-bottom: 6px;
+}
+
+.ft-doc-h1 {
+  margin: 0 0 18px;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.34;
+  color: var(--ft-ink);
+}
+
+/* Editable Document Prose */
+.ft-editable {
+  outline: 0;
+  font-size: 15px;
+  line-height: 1.84;
+  color: var(--ft-ink-prose);
+  word-break: break-word;
+}
+
+.ft-scope.is-gallery .ft-editable {
+  font-size: 13.5px;
+  line-height: 1.72;
+}
+
+.ft-scope.is-context .ft-editable {
+  font-size: 15.5px;
+  line-height: 1.9;
+}
+
+.ft-editable p {
+  margin: 0 0 16px;
+}
+
+.ft-scope.is-gallery .ft-editable p {
+  margin: 0 0 11px;
+}
+
+.ft-editable p:last-child {
+  margin-bottom: 0;
+}
+
+.ft-editable a {
+  color: var(--ft-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ft-editable code {
+  font-family: var(--ml-font-mono);
+  font-size: 0.88em;
+  background: var(--ft-code-bg);
+  color: var(--ft-ink);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+.ft-editable strong {
+  color: var(--ft-ink);
+  font-weight: 650;
+}
+
+/* ==========================================================================
+ * 3. ACTIVE SELECTION HIGHLIGHT & POST-REPLACE SETTLING (NEVER STRIKETHROUGH!)
+ * ========================================================================== */
+.ft-active-span {
+  background: var(--ft-sel-bg);
+  color: var(--ft-ink);
+  border-radius: var(--ml-r-4);
+  padding: 2px 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  text-decoration: none;
+  transition: background-color var(--ft-morph-dur) var(--ft-ease);
+}
+
+.ft-replaced-span {
+  background: var(--ft-ok-bg);
+  border-radius: var(--ml-r-4);
+  padding: 2px 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: ftSettle 1.7s var(--ft-ease) forwards;
+}
+
+@keyframes ftSettle {
+  0% {
+    background: var(--ft-ok-bg);
+  }
+  65% {
+    background: var(--ft-ok-soft);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+/* ==========================================================================
+ * 4. FLOATING POPOVER SHELL (Edge-Aware Anchor + Contextual Morph)
+ * ========================================================================== */
+.ft-popover {
+  position: absolute;
+  z-index: var(--ml-z-popover);
+  left: 0;
+  top: 0;
+  max-width: calc(100% - 16px);
+  background: var(--ft-surface);
+  border: 1px solid var(--ft-border-strong);
+  border-radius: 14px;
+  box-shadow: var(--ft-shadow-pop);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translate3d(0, 5px, 0) scale(0.985);
+  transition:
+    opacity var(--ft-morph-dur) var(--ft-ease),
+    transform var(--ft-morph-dur) var(--ft-ease),
+    left var(--ft-morph-dur) var(--ft-ease),
+    top var(--ft-morph-dur) var(--ft-ease),
+    border-radius var(--ft-morph-dur) var(--ft-ease),
+    visibility 0s linear var(--ft-morph-dur);
+}
+
+.ft-popover.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity var(--ft-morph-dur) var(--ft-ease),
+    transform var(--ft-morph-dur) var(--ft-ease),
+    left var(--ft-morph-dur) var(--ft-ease),
+    top var(--ft-morph-dur) var(--ft-ease),
+    border-radius var(--ft-morph-dur) var(--ft-ease),
+    visibility 0s linear 0s;
+}
+
+.ft-popover[data-phase="undo"] {
+  border-radius: var(--ml-r-full);
+}
+
+.ft-popover.is-instant {
+  transition: none !important;
+}
+
+/* Crisp 1px bordered directional caret locked to anchor midpoint */
+.ft-caret {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--ft-surface);
+  transform: rotate(45deg);
+  pointer-events: none;
+  transition: left var(--ft-morph-dur) var(--ft-ease);
+}
+
+.ft-popover[data-placement="top"] .ft-caret {
+  bottom: -5px;
+  border-right: 1px solid var(--ft-border-strong);
+  border-bottom: 1px solid var(--ft-border-strong);
+}
+
+.ft-popover[data-placement="bottom"] .ft-caret {
+  top: -5px;
+  border-left: 1px solid var(--ft-border-strong);
+  border-top: 1px solid var(--ft-border-strong);
+}
+
+.ft-popover-content {
+  position: relative;
+}
+
+.ft-panel-in {
+  animation: ftPanelFade var(--ml-dur-quick) var(--ft-ease) both;
+}
+
+@keyframes ftPanelFade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+ * 5. DEFAULT TOOLBAR BAR (Hero AI Pill · 精简 · Divider · B / Link / More)
+ * ========================================================================== */
+.ft-action-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 42px;
+  padding: 5px 6px;
+  white-space: nowrap;
+}
+
+.ft-btn {
+  appearance: none;
+  border: 0;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: var(--ml-r-8);
+  background: transparent;
+  color: var(--ft-ink-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--ml-dur-instant) var(--ft-ease),
+    color var(--ml-dur-instant) var(--ft-ease),
+    transform var(--ml-dur-instant) var(--ft-ease);
+}
+
+.ft-btn:hover {
+  background: var(--ft-hover-bg);
+  color: var(--ft-ink);
+}
+
+.ft-btn:active {
+  transform: scale(0.97);
+}
+
+.ft-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: -1px;
+}
+
+.ft-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: block;
+}
+
+/* Primary Hero Entry: Solid High-Contrast Pill (#14161a Light / #f3f5f9 Dark) */
+.ft-btn.ft-btn-hero {
+  background: var(--ft-hero-bg);
+  color: var(--ft-hero-ink);
+  border-radius: var(--ml-r-full);
+  padding: 0 10px 0 9px;
+  font-weight: 600;
+  gap: 5px;
+}
+
+.ft-btn.ft-btn-hero:hover {
+  background: var(--ft-hero-bg-hover);
+  color: var(--ft-hero-ink);
+}
+
+.ft-btn.ft-btn-hero[aria-expanded="true"] .ft-chevron {
+  transform: rotate(180deg);
+}
+
+.ft-chevron {
+  width: 12px !important;
+  height: 12px !important;
+  opacity: 0.78;
+  transition: transform var(--ml-dur-quick) var(--ft-ease);
+}
+
+/* High-Frequency Shortcut right next to primary pill */
+.ft-btn.ft-btn-quick {
+  color: var(--ft-ink);
+  font-weight: 550;
+  padding: 0 9px;
+}
+
+.ft-btn.ft-btn-quick:hover {
+  background: var(--ft-hover-bg);
+  color: var(--ft-ink);
+}
+
+.ft-btn.is-icon {
+  padding: 0;
+  width: 30px;
+  min-width: 30px;
+}
+
+.ft-btn.is-active {
+  background: var(--ft-accent-soft);
+  color: var(--ft-accent);
+}
+
+.ft-btn.is-active:hover {
+  background: var(--ft-accent-soft);
+  color: var(--ft-accent);
+}
+
+.ft-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--ft-divider);
+  margin: 0 3px;
+  flex: none;
+}
+
+/* ==========================================================================
+ * 6. LEVEL-2 DROPDOWN MENUS (AI 编辑 ⌄ · 更多 ···)
+ * ========================================================================== */
+.ft-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ft-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 176px;
+  padding: 5px;
+  border-radius: var(--ml-r-12);
+  background: var(--ft-surface);
+  border: 1px solid var(--ft-border-strong);
+  box-shadow: var(--ft-shadow-pop);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: var(--ml-z-tooltip);
+  transform-origin: top left;
+}
+
+.ft-dropdown.is-right {
+  left: auto;
+  right: 0;
+  min-width: 148px;
+  transform-origin: top right;
+}
+
+.ft-dropdown.is-drop-up {
+  top: auto;
+  bottom: calc(100% + 8px);
+  transform-origin: bottom left;
+}
+
+.ft-dropdown.is-right.is-drop-up {
+  transform-origin: bottom right;
+}
+
+.ft-dropdown.is-open {
+  display: flex;
+  animation: ftMenuIn var(--ml-dur-quick) var(--ft-ease) both;
+}
+
+@keyframes ftMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ft-dd-label {
+  padding: 6px 9px 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ft-ink-muted);
+}
+
+.ft-dd-sep {
+  height: 1px;
+  background: var(--ft-divider);
+  margin: 3px 6px;
+}
+
+.ft-dd-item {
+  appearance: none;
+  border: 0;
+  width: 100%;
+  text-align: left;
+  min-height: 31px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ft-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background-color var(--ml-dur-instant) var(--ft-ease);
+}
+
+.ft-dd-item:hover,
+.ft-dd-item:focus-visible {
+  background: var(--ft-hover-bg);
+  outline: 0;
+}
+
+.ft-dd-item:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--ml-color-focus);
+}
+
+.ft-dd-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ft-ink-muted);
+  white-space: nowrap;
+}
+
+.ft-dd-tone-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 2px 4px 4px;
+}
+
+.ft-dd-tone-btn {
+  appearance: none;
+  border: 1px solid var(--ft-border);
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: var(--ft-surface-soft);
+  color: var(--ft-ink-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--ml-dur-instant) var(--ft-ease),
+    color var(--ml-dur-instant) var(--ft-ease),
+    border-color var(--ml-dur-instant) var(--ft-ease);
+}
+
+.ft-dd-tone-btn:hover,
+.ft-dd-tone-btn:focus-visible {
+  background: var(--ft-hover-bg);
+  border-color: var(--ft-border-strong);
+  color: var(--ft-ink);
+  outline: 0;
+}
+
+.ft-dd-tone-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--ml-color-focus-ring);
+}
+
+/* ==========================================================================
+ * 7. INLINE LINK INPUT SUB-BAR
+ * ========================================================================== */
+.ft-link-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 6px 7px;
+}
+
+.ft-link-input {
+  width: 224px;
+  max-width: 100%;
+  min-width: 110px;
+  height: 30px;
+  border: 1px solid var(--ft-border-strong);
+  border-radius: var(--ml-r-8);
+  padding: 0 9px;
+  font-family: var(--ml-font-mono);
+  font-size: 12px;
+  color: var(--ft-ink);
+  background: var(--ft-surface-soft);
+  outline: 0;
+  transition:
+    border-color var(--ml-dur-instant) var(--ft-ease),
+    background-color var(--ml-dur-instant) var(--ft-ease);
+}
+
+.ft-link-input:focus {
+  border-color: var(--ml-color-focus);
+  box-shadow: 0 0 0 2px var(--ml-color-focus-ring);
+  background: var(--ft-surface);
+}
+
+/* ==========================================================================
+ * 8. GENERATING STATE (Minimal Calm Progress · Hides Format Buttons)
+ * ========================================================================== */
+.ft-gen-panel {
+  min-width: 252px;
+  max-width: 100%;
+  padding: 9px 10px 9px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ft-gen-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ft-ink);
+  white-space: nowrap;
+}
+
+.ft-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--ml-r-full);
+  border: 2px solid var(--ft-border-strong);
+  border-top-color: var(--ft-ink);
+  animation: ftSpin 680ms linear infinite;
+  flex: none;
+}
+
+@keyframes ftSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+ * 9. DUAL PREVIEW MODE A: COMPACT ANCHORED PREVIEW & RECOVERY CARDS
+ * ========================================================================== */
+.ft-preview-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ft-preview-card.is-anchored {
+  width: 344px;
+  max-width: 100%;
+}
+
+.ft-preview-top {
+  padding: 12px 15px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ft-preview-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ft-ink);
+}
+
+.ft-preview-title svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ft-accent);
+  flex: none;
+}
+
+.ft-preview-meta {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ft-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ft-preview-body {
+  padding: 2px 15px 14px;
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--ft-ink);
+  word-break: break-word;
+}
+
+.ft-preview-card.is-anchored .ft-preview-body {
+  font-size: 14.5px;
+  line-height: 1.64;
+}
+
+.ft-preview-notice {
+  margin: 0 15px 13px;
+  padding: 10px 12px;
+  border-radius: var(--ml-r-8);
+  font-size: 13px;
+  line-height: 1.56;
+  border: 1px solid transparent;
+}
+
+.ft-preview-notice.is-error {
+  color: var(--ft-err);
+  background: var(--ft-err-bg);
+  border-color: var(--ft-err-border);
+}
+
+.ft-preview-notice.is-stale {
+  color: var(--ft-warn);
+  background: var(--ft-warn-bg);
+  border-color: var(--ft-warn-border);
+}
+
+.ft-preview-foot {
+  padding: 10px 13px 11px;
+  border-top: 1px solid var(--ft-divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ft-preview-foot-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* Editorial Action Buttons inside Preview / Recovery / Link */
+.ft-cta {
+  appearance: none;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ft-border-strong);
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--ml-dur-instant) var(--ft-ease),
+    color var(--ml-dur-instant) var(--ft-ease),
+    border-color var(--ml-dur-instant) var(--ft-ease),
+    transform var(--ml-dur-instant) var(--ft-ease);
+}
+
+.ft-cta:hover {
+  background: var(--ft-hover-bg);
+}
+
+.ft-cta:active {
+  transform: scale(0.97);
+}
+
+.ft-cta:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+.ft-cta svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.ft-cta.is-primary {
+  background: var(--ft-hero-bg);
+  border-color: var(--ft-hero-bg);
+  color: var(--ft-hero-ink);
+  border-radius: var(--ml-r-full);
+  padding: 0 14px;
+  font-weight: 600;
+}
+
+.ft-cta.is-primary:hover {
+  background: var(--ft-hero-bg-hover);
+  border-color: var(--ft-hero-bg-hover);
+  color: var(--ft-hero-ink);
+}
+
+.ft-cta.is-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ft-ink-muted);
+  padding: 0 9px;
+}
+
+.ft-cta.is-quiet:hover {
+  color: var(--ft-ink);
+  background: var(--ft-hover-bg);
+}
+
+/* ==========================================================================
+ * 10. DUAL PREVIEW MODE B: IN-FLOW INLINE EXPANSION (ZERO PROSE OCCLUSION!)
+ * ========================================================================== */
+.ft-inline-slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin: 0;
+  user-select: none;
+  transition:
+    grid-template-rows var(--ft-morph-dur) var(--ft-ease),
+    opacity var(--ft-morph-dur) var(--ft-ease),
+    margin var(--ft-morph-dur) var(--ft-ease);
+}
+
+.ft-inline-slot.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin: -4px 0 18px;
+}
+
+.ft-scope.is-gallery .ft-inline-slot.is-open {
+  margin: -2px 0 12px;
+}
+
+.ft-inline-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.ft-inline-card {
+  background: var(--ft-surface);
+  border: 1px solid var(--ft-border-strong);
+  border-radius: var(--ml-r-12);
+  box-shadow: var(--ft-shadow-inline);
+  overflow: hidden;
+}
+
+.ft-inline-card .ft-preview-top {
+  padding: 12px 16px 8px;
+}
+
+.ft-inline-card .ft-preview-body {
+  padding: 2px 16px 15px;
+  font-size: 15px;
+  line-height: 1.74;
+}
+
+.ft-scope.is-gallery .ft-inline-card .ft-preview-body {
+  font-size: 13.5px;
+  line-height: 1.62;
+  padding: 2px 14px 12px;
+}
+
+.ft-inline-card .ft-preview-foot {
+  padding: 10px 14px 11px;
+  background: var(--ft-canvas-subtle);
+}
+
+.ft-inline-gen {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ==========================================================================
+ * 11. NON-BLOCKING POST-REPLACE UNDO CHIP
+ * ========================================================================== */
+.ft-undo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 7px 0 13px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ft-ink);
+  white-space: nowrap;
+}
+
+.ft-undo-check {
+  color: var(--ft-ok);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ft-undo-btn {
+  appearance: none;
+  border: 0;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--ml-r-full);
+  background: var(--ft-hover-bg);
+  color: var(--ft-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ml-dur-instant) var(--ft-ease);
+}
+
+.ft-undo-btn:hover {
+  background: var(--ft-active-bg);
+}
+
+.ft-undo-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+ * 12. RESPONSIVE & CONTAINER QUERY ERGONOMICS (0px Overflow @ 390px Mobile)
+ * ========================================================================== */
+@container ft-stage (max-width: 520px) {
+  .ft-editor-top {
+    padding: 9px 14px;
+  }
+
+  .ft-doc-hint {
+    white-space: normal;
+  }
+
+  .ft-editor-canvas,
+  .ft-scope.is-context .ft-editor-canvas {
+    padding: 58px 16px 28px;
+  }
+
+  .ft-doc-h1 {
+    font-size: 18px;
+    margin-bottom: 14px;
+  }
+
+  .ft-editable,
+  .ft-scope.is-context .ft-editable {
+    font-size: 14px;
+    line-height: 1.78;
+  }
+
+  .ft-action-row {
+    height: 38px;
+    padding: 4px 5px;
+    gap: 2px;
+  }
+
+  .ft-btn {
+    height: 28px;
+    padding: 0 7px;
+    font-size: 12.5px;
+  }
+
+  .ft-btn.ft-btn-hero {
+    padding: 0 9px 0 8px;
+  }
+
+  .ft-btn.is-icon {
+    width: 28px;
+    min-width: 28px;
+  }
+
+  .ft-link-input {
+    width: 156px;
+  }
+
+  .ft-preview-card.is-anchored {
+    width: 304px;
+  }
+
+  .ft-inline-card .ft-preview-body {
+    font-size: 14px;
+    line-height: 1.66;
+  }
+}
+
+@media (max-width: 680px) {
+  .ft-editor-top {
+    padding: 9px 14px;
+  }
+
+  .ft-doc-hint {
+    white-space: normal;
+  }
+
+  .ft-editor-canvas,
+  .ft-scope.is-context .ft-editor-canvas {
+    padding: 58px 14px 26px;
+  }
+
+  .ft-action-row {
+    height: 38px;
+    padding: 4px;
+    gap: 1px;
+  }
+
+  .ft-btn {
+    height: 28px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+
+  .ft-btn.ft-btn-hero {
+    padding: 0 8px 0 7px;
+  }
+
+  .ft-btn.is-icon {
+    width: 27px;
+    min-width: 27px;
+  }
+
+  .ft-sep {
+    margin: 0 2px;
+  }
+
+  .ft-link-input {
+    width: 144px;
+  }
+
+  .ft-gen-panel {
+    min-width: 214px;
+  }
+
+  .ft-preview-card.is-anchored {
+    width: 288px;
+  }
+}
+
+/* ==========================================================================
+ * 13. REDUCED MOTION GUARDS (OS Preference + Motion Lab Workbench Toggle)
+ * ========================================================================== */
+.ml-reduced-motion .ft-scope,
+.ml-reduced-motion .ft-scope *,
+.ml-reduced-motion .ft-host,
+.ml-reduced-motion .ft-host * {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-scope,
+  .ft-scope *,
+  .ft-host,
+  .ft-host * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

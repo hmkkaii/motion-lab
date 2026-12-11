@@ -1,120 +1,334 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Skill &amp; MCP — Motion Lab</title>
-  <meta name="description" content="Connect Motion Lab's 12 motion studies, 8 interactive UI components, and easing tokens to Claude Code, Cursor, Codex, and Antigravity via llms.txt, Agent Skill, or zero-dependency MCP." />
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <link rel="stylesheet" href="./assets/fonts/fonts.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/design-system.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/studies.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/components.css?v=2.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Skill &amp; MCP — K motion</title>
+  <meta name="description" content="将 K motion（motion-lab）的 30 个交互组件、44 项动效研究、249 项 Design Tokens 与 18 个 Primitives 通过 llms.txt、Agent Skill 或零依赖 stdio MCP 接入 Claude Code、Cursor、Codex 与 Antigravity。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="K motion" />
+  <meta property="og:title" content="Skill &amp; MCP — K motion" />
+  <meta property="og:description" content="将 K motion（motion-lab）的 30 个交互组件、44 项动效研究、249 项 Design Tokens 与 18 个 Primitives 通过 llms.txt、Agent Skill 或零依赖 stdio MCP 接入 Claude Code、Cursor、Codex 与 Antigravity。" />
+  <meta property="og:image" content="https://hmkkaii.github.io/motion-lab/assets/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/media/brand/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/media/brand/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/media/brand/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="./assets/css/design-system.css" />
+  <link rel="stylesheet" href="./assets/css/primitives.css" />
+  <link rel="stylesheet" href="./assets/css/site-shell.css" />
+  <style>
+    .ai-main {
+      padding-top: var(--ml-space-10);
+      padding-bottom: var(--ml-space-6);
+    }
+
+    @media (max-width: 640px) {
+      .ai-main {
+        padding-top: var(--ml-space-6);
+      }
+    }
+
+    .ai-hero {
+      padding-bottom: var(--ml-space-8);
+      display: flex;
+      flex-direction: column;
+      gap: var(--ml-space-4);
+    }
+
+    .ai-hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--ml-space-6);
+      flex-wrap: wrap;
+    }
+
+    .ai-kicker {
+      font-family: var(--ml-font-mono);
+      font-size: 11.5px;
+      color: var(--ml-color-accent);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .ai-h1 {
+      margin: 6px 0 0;
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.032em;
+      color: var(--ml-color-text);
+    }
+
+    .ai-lead {
+      margin: 10px 0 0;
+      max-width: 68ch;
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--ml-color-text-secondary);
+    }
+
+    .ai-facts {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ml-color-text-muted);
+    }
+
+    .ai-facts strong {
+      color: var(--ml-color-text);
+      font-weight: 600;
+    }
+
+    .ai-endpoints {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .ai-section {
+      padding-top: var(--ml-space-9);
+      padding-bottom: var(--ml-space-9);
+      border-top: 1px solid var(--ml-color-border);
+    }
+
+    .ai-section:last-child {
+      padding-bottom: var(--ml-space-4);
+    }
+
+    .ai-sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--ml-space-4);
+      flex-wrap: wrap;
+      margin-bottom: var(--ml-space-6);
+    }
+
+    .ai-sec-title {
+      margin: 0;
+      font-size: var(--ml-text-h2-size);
+      font-weight: var(--ml-text-h2-weight);
+      line-height: var(--ml-text-h2-lh);
+      letter-spacing: var(--ml-text-h2-track);
+      color: var(--ml-color-text);
+    }
+
+    .ai-sec-sub {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--ml-color-text-secondary);
+      max-width: 72ch;
+    }
+
+    .ai-sec-aside {
+      font-family: var(--ml-font-mono);
+      font-size: 12px;
+      color: var(--ml-color-text-muted);
+      white-space: nowrap;
+    }
+
+    /* Setup Guides 2-Col Editorial Grid */
+    .ai-setup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--ml-space-6);
+    }
+
+    @media (max-width: 860px) {
+      .ai-setup-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .ai-setup-item {
+      border: 1px solid var(--ml-color-border);
+      border-radius: var(--ml-r-16);
+      background: var(--ml-color-surface);
+      padding: var(--ml-space-5);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .ai-setup-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ai-setup-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 640;
+      letter-spacing: -0.018em;
+      color: var(--ml-color-text);
+    }
+
+    .ai-setup-tag {
+      font-family: var(--ml-font-mono);
+      font-size: 11px;
+      color: var(--ml-color-text-muted);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--ml-color-bg);
+      border: 1px solid var(--ml-color-border);
+      white-space: nowrap;
+    }
+
+    .ai-setup-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--ml-color-text-secondary);
+    }
+
+    .ai-code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ml-color-text-muted);
+    }
+
+    .ai-code {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      padding: 13px 14px;
+      border-radius: var(--ml-r-12);
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-bg);
+      color: var(--ml-color-text);
+      font-family: var(--ml-font-mono);
+      font-size: 12px;
+      line-height: 1.58;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      tab-size: 2;
+    }
+
+    /* Hairline Matrix for 8 MCP Tools + 4 Resources */
+    .ai-tools-matrix {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--ml-color-border);
+      border-left: 1px solid var(--ml-color-border);
+    }
+
+    @media (max-width: 1020px) {
+      .ai-tools-matrix {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .ai-tools-matrix {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .ai-tool-cell {
+      border-right: 1px solid var(--ml-color-border);
+      border-bottom: 1px solid var(--ml-color-border);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      background: var(--ml-color-bg);
+    }
+
+    .ai-tool-name {
+      font-family: var(--ml-font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ml-color-text);
+      word-break: break-word;
+    }
+
+    .ai-tool-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.58;
+      color: var(--ml-color-text-secondary);
+    }
+  </style>
 </head>
-<body>
-  <header class="ml-header">
-    <div class="ml-container ml-header-inner">
-      <a class="ml-brand" href="./index.html" aria-label="Motion Lab Home">
-        <span class="ml-brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M4.5 18.5C10.5 18.5 9.5 5.5 19.5 5.5" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="4.5" cy="18.5" r="2" fill="#5E8BFF"/>
-            <circle cx="19.5" cy="5.5" r="2" fill="#FFFFFF"/>
-          </svg>
-        </span>
-        <span>Motion Lab</span>
-        <span class="ml-brand-tag">v2.0</span>
-      </a>
+<body class="hf-body">
+  <header id="hf-header"></header>
 
-      <nav class="ml-nav" aria-label="Primary navigation">
-        <a class="ml-nav-link" href="./index.html">Studies</a>
-        <a class="ml-nav-link" href="./components.html">Components</a>
-        <a class="ml-nav-link" href="./study.html?id=adaptive-card">Workbench</a>
-        <a class="ml-nav-link" href="./tokens.html">Curve Lab</a>
-        <a class="ml-nav-link" href="./ai.html" aria-current="page">Skill &amp; MCP</a>
-        <a class="ml-nav-link" href="./about.html">About</a>
-      </nav>
-
-      <div class="ml-header-actions">
-        <button type="button" class="ml-icon-btn" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Dark</span>
-        </button>
-        <button type="button" class="ml-icon-btn ml-menu-btn" data-mobile-menu-btn aria-label="Toggle navigation menu" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M3 6h14M3 10h14M3 14h14"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <nav class="ml-mobile-nav" data-mobile-nav aria-label="Mobile navigation">
-    <a class="ml-nav-link" href="./index.html">Studies</a>
-    <a class="ml-nav-link" href="./components.html">Components</a>
-    <a class="ml-nav-link" href="./study.html?id=adaptive-card">Workbench</a>
-    <a class="ml-nav-link" href="./tokens.html">Curve Lab</a>
-    <a class="ml-nav-link" href="./ai.html" aria-current="page">Skill &amp; MCP</a>
-    <a class="ml-nav-link" href="./about.html">About</a>
-  </nav>
-
-  <main class="ml-main">
-    <section class="ml-hero">
-      <div class="ml-container ml-hero-grid">
+  <main class="hf-wrap ai-main">
+    <section class="ai-hero" aria-label="Skill 与 MCP 概览">
+      <div class="ai-hero-top">
         <div>
-          <div class="ml-eyebrow">
-            <span class="ml-eyebrow-dot" aria-hidden="true"></span>
-            <span>Built for Humans &amp; Coding Agents</span>
-          </div>
-          <h1>Use Motion Lab as a Library,<br/>Agent Skill, or MCP Server.</h1>
-          <p>
-            Give <strong>Claude Code</strong>, <strong>Cursor</strong>, <strong>Codex</strong>, or
-            <strong>Antigravity</strong> direct access to all 12 motion studies, 8 interactive UI
-            components, and 6 calibrated easing curves—via zero-install <code>llms.txt</code>,
-            structured <code>registry.json</code>, an installable <code>SKILL.md</code>, or a local
-            zero-dependency stdio MCP server (Python 3 or Node.js).
+          <span class="ai-kicker">FOR HUMANS &amp; CODING AGENTS · MOTION-LAB MCP</span>
+          <h1 class="ai-h1">把 K motion 接入你的 AI 编程助手</h1>
+          <p class="ai-lead">
+            让 <strong>Claude Code</strong>、<strong>Cursor</strong>、<strong>Codex</strong> 或
+            <strong>Antigravity</strong> 直接读取全部 30 个交互组件、44 项动效研究、249 个 Design System V1 Token、18 个 Primitives 与 6 条物理缓动曲线。支持零安装 <code>llms.txt</code>、结构化 <code>registry.json</code>、可安装 <code>SKILL.md</code>，以及零依赖本地 stdio MCP 服务（Python 3 或 Node.js，官方 NDJSON 协议）。
           </p>
-          <div class="ml-endpoint-strip">
-            <a class="ml-btn ml-btn-primary" href="./llms.txt" target="_blank" rel="noopener">Open llms.txt ↗</a>
-            <a class="ml-btn" href="./registry.json" target="_blank" rel="noopener">Open registry.json ↗</a>
-            <a class="ml-btn" href="./llms-full.txt" target="_blank" rel="noopener">llms-full.txt ↗</a>
-            <a class="ml-btn" href="https://github.com/hmkkaii/motion-lab/blob/main/skills/motion-lab/SKILL.md" target="_blank" rel="noopener noreferrer">SKILL.md ↗</a>
-          </div>
         </div>
+      </div>
 
-        <div class="ml-hero-metrics" aria-label="AI capabilities">
-          <div class="ml-metric">
-            <div class="ml-metric-val">20</div>
-            <div class="ml-metric-label">Live Blocks</div>
-          </div>
-          <div class="ml-metric">
-            <div class="ml-metric-val">5</div>
-            <div class="ml-metric-label">MCP Tools</div>
-          </div>
-          <div class="ml-metric">
-            <div class="ml-metric-val">0</div>
-            <div class="ml-metric-label">External Deps</div>
-          </div>
-        </div>
+      <div class="ai-facts">
+        <span><strong>74</strong> Live Blocks（30 Components · 44 Studies）</span>
+        <span style="opacity:.45;">·</span>
+        <span><strong>8</strong> MCP Tools / <strong>4</strong> Resources</span>
+        <span style="opacity:.45;">·</span>
+        <span><strong>249</strong> Tokens · <strong>18</strong> Primitives</span>
+        <span style="opacity:.45;">·</span>
+        <span><strong>0</strong> External Deps</span>
+      </div>
+
+      <div class="ai-endpoints">
+        <a class="hf-btn hf-btn--primary" href="./llms.txt" target="_blank" rel="noopener">打开 llms.txt ↗</a>
+        <a class="hf-btn" href="./registry.json" target="_blank" rel="noopener">registry.json ↗</a>
+        <a class="hf-btn" href="./llms-full.txt" target="_blank" rel="noopener">llms-full.txt ↗</a>
+        <a class="hf-btn" href="https://github.com/hmkkaii/motion-lab/blob/main/skills/motion-lab/SKILL.md" target="_blank" rel="noopener noreferrer">SKILL.md ↗</a>
       </div>
     </section>
 
-    <section class="ml-container" aria-label="Agent setup guides">
-      <div class="ml-ai-grid">
+    <section class="ai-section" aria-label="客户端配置指南">
+      <div class="ai-sec-head">
+        <div>
+          <h2 class="ai-sec-title">快速接入指南</h2>
+          <p class="ai-sec-sub">所有 MCP 服务标识与路径保持 <code>motion-lab</code> 仓库命名规范，无需 <code>npm install</code> 或 <code>pip install</code>。</p>
+        </div>
+        <span class="ai-sec-aside">Python 3 / Node.js (&gt;= 18)</span>
+      </div>
+
+      <div class="ai-setup-grid">
         <!-- 1. Claude Code -->
-        <article class="ml-ai-card">
-          <div class="ml-ai-card-head">
-            <h2>1. Claude Code</h2>
-            <span class="ml-badge">Skill + MCP</span>
+        <article class="ai-setup-item">
+          <div class="ai-setup-head">
+            <h3 class="ai-setup-title">1. Claude Code</h3>
+            <span class="ai-setup-tag">Skill + MCP</span>
           </div>
-          <p>
-            Clone the repo once, register the zero-dependency Python 3 (or Node.js) MCP server, and
-            symlink the Agent Skill so Claude Code applies Motion Lab tokens automatically.
+          <p class="ai-setup-desc">
+            克隆仓库后注册零依赖 Python 3（或 Node.js）stdio MCP 服务，并复制 Agent Skill 让 Claude Code 自动遵循 K motion 的设计变量与交互契约。
           </p>
-          <div class="ml-ai-subhead">
-            <span>Clone &amp; Add MCP (Python 3 — zero npm/pip install)</span>
-            <button type="button" class="ml-mini-btn is-accent" data-copy-target="code-claude" data-copy-label="Claude Code setup">Copy</button>
+          <div class="ai-code-bar">
+            <span>Clone &amp; Add MCP（Python 3 · 零依赖）</span>
+            <button type="button" class="hf-btn hf-btn--sm" data-copy-target="code-claude" data-copy-label="Claude Code 配置">复制</button>
           </div>
-          <pre class="ml-code-block" id="code-claude">git clone https://github.com/hmkkaii/motion-lab.git ~/motion-lab
+          <pre class="ai-code" id="code-claude">git clone https://github.com/hmkkaii/motion-lab.git ~/motion-lab
 
 # Add zero-dependency Python 3 stdio MCP server
 claude mcp add motion-lab -- python3 ~/motion-lab/mcp/motion-lab-mcp.py
@@ -128,21 +342,19 @@ cp ~/motion-lab/skills/motion-lab/SKILL.md ~/.claude/skills/motion-lab/SKILL.md<
         </article>
 
         <!-- 2. Cursor -->
-        <article class="ml-ai-card">
-          <div class="ml-ai-card-head">
-            <h2>2. Cursor</h2>
-            <span class="ml-badge">.cursor/mcp.json</span>
+        <article class="ai-setup-item">
+          <div class="ai-setup-head">
+            <h3 class="ai-setup-title">2. Cursor</h3>
+            <span class="ai-setup-tag">.cursor/mcp.json</span>
           </div>
-          <p>
-            Drop this snippet into <code>.cursor/mcp.json</code> (project) or
-            <code>~/.cursor/mcp.json</code> (global) to call all 5 Motion Lab tools right from
-            Cursor Agent mode.
+          <p class="ai-setup-desc">
+            将以下片段写入项目级 <code>.cursor/mcp.json</code> 或全局 <code>~/.cursor/mcp.json</code>，即可在 Cursor Agent 模式直接调用全部 8 个工具。
           </p>
-          <div class="ml-ai-subhead">
+          <div class="ai-code-bar">
             <span>MCP Configuration (.cursor/mcp.json)</span>
-            <button type="button" class="ml-mini-btn is-accent" data-copy-target="code-cursor" data-copy-label="Cursor mcp.json">Copy</button>
+            <button type="button" class="hf-btn hf-btn--sm" data-copy-target="code-cursor" data-copy-label="Cursor mcp.json">复制</button>
           </div>
-          <pre class="ml-code-block" id="code-cursor">{
+          <pre class="ai-code" id="code-cursor">{
   "mcpServers": {
     "motion-lab": {
       "command": "python3",
@@ -153,20 +365,19 @@ cp ~/motion-lab/skills/motion-lab/SKILL.md ~/.claude/skills/motion-lab/SKILL.md<
         </article>
 
         <!-- 3. Codex CLI -->
-        <article class="ml-ai-card">
-          <div class="ml-ai-card-head">
-            <h2>3. Codex CLI</h2>
-            <span class="ml-badge">config.toml + Skill</span>
+        <article class="ai-setup-item">
+          <div class="ai-setup-head">
+            <h3 class="ai-setup-title">3. Codex CLI</h3>
+            <span class="ai-setup-tag">config.toml + Skill</span>
           </div>
-          <p>
-            Register Motion Lab in <code>~/.codex/config.toml</code> and install the skill under
-            <code>~/.codex/skills/motion-lab/SKILL.md</code>.
+          <p class="ai-setup-desc">
+            在 <code>~/.codex/config.toml</code> 中声明 <code>motion-lab</code> MCP 服务，并将 Skill 安装至 <code>~/.codex/skills/motion-lab/SKILL.md</code>。
           </p>
-          <div class="ml-ai-subhead">
+          <div class="ai-code-bar">
             <span>~/.codex/config.toml</span>
-            <button type="button" class="ml-mini-btn is-accent" data-copy-target="code-codex" data-copy-label="Codex config.toml">Copy</button>
+            <button type="button" class="hf-btn hf-btn--sm" data-copy-target="code-codex" data-copy-label="Codex config.toml">复制</button>
           </div>
-          <pre class="ml-code-block" id="code-codex">[mcp_servers.motion-lab]
+          <pre class="ai-code" id="code-codex">[mcp_servers.motion-lab]
 command = "python3"
 args = ["/ABSOLUTE/PATH/TO/motion-lab/mcp/motion-lab-mcp.py"]
 
@@ -176,77 +387,96 @@ args = ["/ABSOLUTE/PATH/TO/motion-lab/mcp/motion-lab-mcp.py"]
         </article>
 
         <!-- 4. Zero-Install Direct Prompt -->
-        <article class="ml-ai-card">
-          <div class="ml-ai-card-head">
-            <h2>4. Zero-Install Web Prompt</h2>
-            <span class="ml-badge">llms.txt · registry.json</span>
+        <article class="ai-setup-item">
+          <div class="ai-setup-head">
+            <h3 class="ai-setup-title">4. 零安装直接引用 Prompt</h3>
+            <span class="ai-setup-tag">llms.txt · registry.json</span>
           </div>
-          <p>
-            No local install needed: paste this prompt into Claude, ChatGPT, Cursor, or Antigravity
-            so the agent fetches exact live CSS/JS code directly from GitHub Pages.
+          <p class="ai-setup-desc">
+            无需克隆仓库：将下方指令粘贴给 Claude、ChatGPT、Cursor 或 Antigravity，即可直接拉取 GitHub Pages 上的实时 CSS/JS 规格实现。
           </p>
-          <div class="ml-ai-subhead">
+          <div class="ai-code-bar">
             <span>Ready-to-paste Agent Prompt</span>
-            <button type="button" class="ml-mini-btn is-accent" data-copy-target="code-prompt" data-copy-label="zero-install AI prompt">Copy</button>
+            <button type="button" class="hf-btn hf-btn--sm" data-copy-target="code-prompt" data-copy-label="零安装 AI 指令">复制</button>
           </div>
-          <pre class="ml-code-block" id="code-prompt">Read https://hmkkaii.github.io/motion-lab/llms.txt and fetch https://hmkkaii.github.io/motion-lab/registry.json.
+          <pre class="ai-code" id="code-prompt">Read https://hmkkaii.github.io/motion-lab/llms.txt and fetch https://hmkkaii.github.io/motion-lab/registry.json.
 
-Implement the "origin-menu" popover motion and the "pulse-climate" interactive dial in my project, preserving Motion Lab's exact cubic-bezier curves, asymmetric open/close durations, tabular-nums, and prefers-reduced-motion guards.</pre>
+Implement the "origin-menu" popover motion and the "pulse-climate" interactive dial in my project, preserving K motion (motion-lab)'s exact cubic-bezier curves, asymmetric open/close durations, tabular-nums, and prefers-reduced-motion guards.</pre>
         </article>
       </div>
     </section>
 
-    <section class="ml-container" style="margin-top:42px;" aria-label="MCP Tools & Resources">
-      <div class="ml-study-header" style="margin-bottom:14px;">
+    <section class="ai-section" aria-label="MCP 工具与资源清单">
+      <div class="ai-sec-head">
         <div>
-          <span class="ml-badge">JSON-RPC 2.0 Stdio</span>
-          <h2 style="margin:6px 0 4px;font-size:24px;letter-spacing:-0.025em;">Available MCP Tools &amp; Resources</h2>
-          <p>Both <code>mcp/motion-lab-mcp.py</code> and <code>mcp/motion-lab-mcp.mjs</code> read live from <code>registry.json</code> (with automatic GitHub Pages fallback).</p>
+          <h2 class="ai-sec-title">MCP Tools &amp; Resources（8 工具 / 4 资源）</h2>
+          <p class="ai-sec-sub">
+            <code>mcp/motion-lab-mcp.py</code> 与 <code>mcp/motion-lab-mcp.mjs</code> 实现完全一致的 8-tool / 4-resource 契约，基于官方 MCP stdio NDJSON 协议（兼容 <code>Content-Length</code> 回退），直接读取本地 <code>registry.json</code> 与 <code>design-system/spec.json</code>（并在缺失时自动回退 GitHub Pages）。
+          </p>
         </div>
+        <span class="ai-sec-aside">JSON-RPC 2.0 Stdio · Official NDJSON</span>
       </div>
 
-      <div class="ml-tool-grid">
-        <div class="ml-tool-card">
-          <div class="ml-tool-name">list_motions(category?)</div>
-          <p class="ml-tool-desc">Returns all 12 motion studies with specs, default easing curves, triggers, and Workbench URLs. Filter by Surfaces, Navigation, Feedback, or Micro-Motion.</p>
+      <div class="ai-tools-matrix">
+        <div class="ai-tool-cell">
+          <div class="ai-tool-name">list_motions(category?)</div>
+          <p class="ai-tool-desc">返回全部 44 项动效研究的规格标签、默认缓动曲线、触发方式与工作台 URL，支持按分类筛选。</p>
         </div>
-        <div class="ml-tool-card">
-          <div class="ml-tool-name">get_motion_spec(id)</div>
-          <p class="ml-tool-desc">Returns complete CSS, Vanilla JS controller, tunable CSS variables, design rationale, and reduced-motion guard for any study slug.</p>
+        <div class="ai-tool-cell">
+          <div class="ai-tool-name">get_motion_spec(id)</div>
+          <p class="ai-tool-desc">返回任意动效 slug 的完整 CSS、原生 JS 控制器、可调变量、设计依据与 reduced-motion 保护。</p>
         </div>
-        <div class="ml-tool-card">
-          <div class="ml-tool-name">list_components(category?)</div>
-          <p class="ml-tool-desc">Returns all 8 interactive UI components with triggers, motion tokens, and live preview URLs across 6 categories.</p>
+        <div class="ai-tool-cell">
+          <div class="ai-tool-name">list_components(category?)</div>
+          <p class="ai-tool-desc">返回全部 30 个交互组件的触发方式、动效 Token 与实时详情页地址，支持按分类检索。</p>
         </div>
-        <div class="ml-tool-card">
-          <div class="ml-tool-name">get_component_code(id)</div>
-          <p class="ml-tool-desc">Returns shared widget shell CSS, component CSS, and complete self-contained HTML/JS implementation for any of the 8 widgets.</p>
+        <div class="ai-tool-cell">
+          <div class="ai-tool-name">get_component_code(id)</div>
+          <p class="ai-tool-desc">返回任意组件的共享外壳 CSS、专属 CSS 与完整独立可运行的 HTML/JS 实现代码。</p>
         </div>
-        <div class="ml-tool-card">
-          <div class="ml-tool-name">get_easing_tokens()</div>
-          <p class="ml-tool-desc">Returns all 6 cubic-bezier curves, 7 semantic duration tokens, ready-to-paste <code>:root</code> CSS block, and 5 motion principles.</p>
+        <div class="ai-tool-cell">
+          <div class="ai-tool-name">get_easing_tokens()</div>
+          <p class="ai-tool-desc">返回 6 条三次贝塞尔曲线、7 个语义时长 Token、可直接粘贴的 <code>:root</code> CSS 块与 5 条动效原则。</p>
         </div>
-        <div class="ml-tool-card">
-          <div class="ml-tool-name">Resources (3 URIs)</div>
-          <p class="ml-tool-desc"><code>motion-lab://registry</code>, <code>motion-lab://tokens</code>, and <code>motion-lab://llms</code> for instant resource mounting in MCP clients.</p>
+        <div class="ai-tool-cell">
+          <div class="ai-tool-name">get_design_system(section?)</div>
+          <p class="ai-tool-desc">返回 Design System V1 基础规范（249 项 <code>--ml-*</code> Token、18 个 Primitives）、System vs Expressive 边界及 Agent 6 步工作流。</p>
+        </div>
+        <div class="ai-tool-cell">
+          <div class="ai-tool-name">lookup_design_tokens(category?, query?)</div>
+          <p class="ai-tool-desc">检索全部 249 项三层 <code>--ml-*</code> 变量，涵盖间距、圆角、字阶、浅/深色主题、布局、图标、动效与组件变量。</p>
+        </div>
+        <div class="ai-tool-cell">
+          <div class="ai-tool-name">get_primitive_spec(id?)</div>
+          <p class="ai-tool-desc">列出全部 18 个零依赖基础控件（Button、Input、Slider、Toggle、Dialog 等）或返回单个 Primitive 的完整 CSS/JS 用法。</p>
+        </div>
+        <div class="ai-tool-cell">
+          <div class="ai-tool-name">Resources（4 URIs）</div>
+          <p class="ai-tool-desc"><code>motion-lab://registry</code>、<code>motion-lab://tokens</code>、<code>motion-lab://llms</code> 与 <code>motion-lab://design-system</code>，供 MCP 客户端直接挂载。</p>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="ml-footer">
-    <div class="ml-container ml-footer-inner">
-      <div><strong>Motion Lab v2.0</strong> — Interactive UI Components &amp; Motion Workbench.</div>
-      <div>
-        <a href="./llms.txt">llms.txt</a> ·
-        <a href="./registry.json">registry.json</a> ·
-        <a href="./components.html">Components</a> ·
-        <a href="./about.html">Licenses</a>
-      </div>
-    </div>
-  </footer>
+  <footer id="hf-footer"></footer>
 
-  <script src="./assets/js/app.js?v=2.0.0"></script>
-  <script src="./assets/js/ai-page.js?v=2.0.0"></script>
+  <script src="./assets/js/site-shell.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const HF = window.KMotionSite;
+      if (!HF) return;
+      HF.mountShell("ai");
+
+      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pre = document.getElementById(btn.dataset.copyTarget);
+          if (!pre) return;
+          const label = btn.dataset.copyLabel || "代码片段";
+          HF.copyText(pre.textContent || "", `已复制 ${label}`);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

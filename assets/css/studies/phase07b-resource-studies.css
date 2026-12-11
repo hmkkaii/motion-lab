@@ -1,0 +1,414 @@
+/*
+ * Motion Lab — Phase 07B Resource Workflow Motion Studies (#31–#34)
+ * Strictly reuses existing Design System tokens (--ml-* & --uiw-*); adds zero global tokens.
+ */
+
+/* 31. Selection Mode Transition */
+.st-smt-shell {
+  --s-dur: 220ms;
+  --s-hold: 420ms;
+  --s-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--ml-font-sans);
+}
+
+.st-smt-stage {
+  position: relative;
+  border-radius: var(--ml-r-12, 12px);
+  border: 1px solid var(--ml-color-border, var(--uiw-border));
+  background: var(--ml-color-surface, var(--uiw-bg));
+  padding: 12px 12px 48px;
+  overflow: hidden;
+}
+
+.st-smt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.st-smt-card {
+  position: relative;
+  height: 64px;
+  border-radius: 8px;
+  border: 1px solid var(--ml-color-border, var(--uiw-border));
+  background: var(--ml-color-surface-subtle, var(--uiw-bg-subtle));
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform calc(160ms * var(--ml-speed, 1)) var(--s-ease),
+    border-color calc(140ms * var(--ml-speed, 1)) ease;
+}
+
+.st-smt-card.is-pressing {
+  transform: scale(0.965);
+}
+
+.st-smt-card.is-selected {
+  border-color: var(--ml-color-accent, var(--ml-accent));
+  box-shadow: 0 0 0 1.5px var(--ml-color-accent, var(--ml-accent));
+}
+
+.st-smt-chk {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1.5px solid var(--ml-color-border-strong, var(--uiw-border-strong));
+  background: var(--ml-color-surface, var(--uiw-bg));
+  opacity: 0;
+  transform: scale(0.84);
+  transition:
+    opacity calc(var(--s-dur) * var(--ml-speed, 1)) var(--s-ease),
+    transform calc(var(--s-dur) * var(--ml-speed, 1)) var(--s-ease),
+    background-color calc(120ms * var(--ml-speed, 1)) ease;
+}
+
+.st-smt-stage.is-select .st-smt-chk,
+.st-smt-card.is-selected .st-smt-chk {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.st-smt-card.is-selected .st-smt-chk {
+  background: var(--ml-color-accent, var(--ml-accent));
+  border-color: var(--ml-color-accent, var(--ml-accent));
+}
+
+.st-smt-label {
+  font-size: 11px;
+  font-weight: 560;
+  color: var(--ml-color-text-secondary, var(--uiw-ink-muted));
+}
+
+.st-smt-dock {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--uiw-cta-bg);
+  color: var(--uiw-cta-ink);
+  font-size: 11.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transform: translateY(42px);
+  opacity: 0;
+  transition:
+    transform calc(var(--s-dur) * var(--ml-speed, 1)) var(--s-ease),
+    opacity calc(var(--s-dur) * var(--ml-speed, 1)) var(--s-ease);
+}
+
+.st-smt-stage.is-select .st-smt-dock {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* 32. Selection Range Feedback */
+.st-srf-shell {
+  --s-step: 18ms;
+  --s-cap: 140ms;
+  --s-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--ml-font-sans);
+}
+
+.st-srf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  padding: 12px;
+  border-radius: var(--ml-r-12, 12px);
+  border: 1px solid var(--ml-color-border, var(--uiw-border));
+  background: var(--ml-color-surface, var(--uiw-bg));
+}
+
+.st-srf-item {
+  height: 46px;
+  border-radius: 8px;
+  border: 1px solid var(--ml-color-border, var(--uiw-border));
+  background: var(--ml-color-surface-subtle, var(--uiw-bg-subtle));
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  color: var(--ml-color-text-secondary, var(--uiw-ink-muted));
+  cursor: pointer;
+  transition:
+    border-color calc(140ms * var(--ml-speed, 1)) ease,
+    background-color calc(160ms * var(--ml-speed, 1)) ease,
+    transform calc(180ms * var(--ml-speed, 1)) var(--s-ease),
+    color calc(140ms * var(--ml-speed, 1)) ease;
+}
+
+.st-srf-item.is-selected {
+  border-color: var(--ml-color-accent, var(--ml-accent));
+  box-shadow: 0 0 0 1.5px var(--ml-color-accent, var(--ml-accent));
+  background: var(--ml-color-surface, var(--uiw-bg));
+  color: var(--ml-color-text, var(--ml-ink));
+}
+
+.st-srf-item.is-wave {
+  transform: translateY(-2px) scale(1.03);
+}
+
+/* 33. Partial Batch Reconciliation */
+.st-pbr-shell {
+  --s-dur: 240ms;
+  --s-undo: 6000ms;
+  --s-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--ml-font-sans);
+}
+
+.st-pbr-frame {
+  border-radius: var(--ml-r-12, 12px);
+  border: 1px solid var(--ml-color-border, var(--uiw-border));
+  background: var(--ml-color-surface, var(--uiw-bg));
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.st-pbr-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  min-height: 52px;
+}
+
+.st-pbr-card {
+  height: 50px;
+  border-radius: 8px;
+  border: 1px solid var(--ml-color-border, var(--uiw-border));
+  background: var(--ml-color-surface-subtle, var(--uiw-bg-subtle));
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 10.5px;
+  transition:
+    opacity calc(var(--s-dur) * var(--ml-speed, 1)) var(--s-ease),
+    transform calc(var(--s-dur) * var(--ml-speed, 1)) var(--s-ease),
+    border-color calc(140ms * var(--ml-speed, 1)) ease;
+}
+
+.st-pbr-card.is-exiting {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.st-pbr-card.is-failed {
+  border-color: #c2512d;
+  box-shadow: 0 0 0 1.5px rgba(194, 81, 45, 0.55);
+  background: var(--ml-color-surface, var(--uiw-bg));
+}
+
+.st-pbr-card-tag {
+  font-size: 9.5px;
+  color: #b44320;
+  font-weight: 600;
+}
+
+.st-pbr-banner {
+  border-radius: 8px;
+  border: 1px solid var(--ml-color-border-strong, var(--uiw-border-strong));
+  background: var(--ml-color-surface, var(--uiw-bg));
+  overflow: hidden;
+  font-size: 11.5px;
+}
+
+.st-pbr-banner-row {
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.st-pbr-progress {
+  height: 2px;
+  background: #c2512d;
+  transform-origin: left center;
+}
+
+/* 34. Viewport Restoration */
+.st-vr-shell {
+  --s-beacon: 1100ms;
+  --s-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--ml-font-sans);
+}
+
+.st-vr-frame {
+  position: relative;
+  height: 152px;
+  border-radius: var(--ml-r-12, 12px);
+  border: 1px solid var(--ml-color-border, var(--uiw-border));
+  background: var(--ml-color-surface, var(--uiw-bg));
+  overflow: hidden;
+}
+
+.st-vr-scroll {
+  height: 100%;
+  overflow-y: auto;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.st-vr-card {
+  height: 52px;
+  border-radius: 8px;
+  border: 1px solid var(--ml-color-border, var(--uiw-border));
+  background: var(--ml-color-surface-subtle, var(--uiw-bg-subtle));
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 560;
+  color: var(--ml-color-text, var(--ml-ink));
+  cursor: pointer;
+}
+
+.st-vr-card.is-arrival {
+  animation: stVrBeacon calc(var(--s-beacon) * var(--ml-speed, 1)) var(--s-ease);
+}
+
+@keyframes stVrBeacon {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ml-color-accent, var(--ml-accent)) 55%, transparent); }
+  28% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ml-color-accent, var(--ml-accent)) 55%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ml-color-accent, var(--ml-accent)) 0%, transparent); }
+}
+
+.st-vr-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 18, 26, 0.32);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: center;
+  padding: 14px;
+}
+
+.st-vr-overlay[hidden] {
+  display: none;
+}
+
+.st-vr-modal {
+  width: 100%;
+  background: var(--ml-color-surface, var(--uiw-bg));
+  border-radius: 10px;
+  border: 1px solid var(--ml-color-border, var(--uiw-border));
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.st-vr-modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.st-p7-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.st-p7-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.st-p7-btn {
+  appearance: none;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--ml-color-border-strong, var(--uiw-border-strong));
+  background: var(--ml-color-surface, var(--uiw-bg));
+  color: var(--ml-color-text, var(--ml-ink));
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.st-p7-btn.is-primary {
+  background: var(--uiw-cta-bg);
+  border-color: var(--uiw-cta-bg);
+  color: var(--uiw-cta-ink);
+}
+
+.st-p7-meta {
+  font-size: 11px;
+  font-family: var(--ml-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  color: var(--ml-color-text-muted, var(--uiw-ink-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phase 07B Resource Reduced-Motion Guard */
+.ml-reduced-motion .st-smt-card,
+.ml-reduced-motion .st-smt-chk,
+.ml-reduced-motion .st-smt-dock,
+.ml-reduced-motion .st-srf-item,
+.ml-reduced-motion .st-pbr-card,
+.ml-reduced-motion .st-vr-card,
+[data-reduced-motion="true"] .st-smt-card,
+[data-reduced-motion="true"] .st-smt-chk,
+[data-reduced-motion="true"] .st-smt-dock,
+[data-reduced-motion="true"] .st-srf-item,
+[data-reduced-motion="true"] .st-pbr-card,
+[data-reduced-motion="true"] .st-vr-card {
+  transition: none !important;
+  transition-delay: 0ms !important;
+  animation: none !important;
+  animation-delay: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-smt-card,
+  .st-smt-chk,
+  .st-smt-dock,
+  .st-srf-item,
+  .st-pbr-card,
+  .st-vr-card {
+    transition: none !important;
+    transition-delay: 0ms !important;
+    animation: none !important;
+    animation-delay: 0ms !important;
+  }
+}

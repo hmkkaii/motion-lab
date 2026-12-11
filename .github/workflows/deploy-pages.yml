@@ -1,0 +1,58 @@
+name: Deploy K motion to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-public-artifact:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify registry and design system integrity
+        run: |
+          python3 scripts/build-registry.py --check
+          python3 scripts/build-design-system.py --check
+          python3 scripts/audit-design-system.py
+
+      - name: Assemble strict public whitelist artifact (excludes docs/v3, .agents, scripts)
+        run: |
+          mkdir -p _site
+          cp .nojekyll favicon.ico LICENSE THIRD_PARTY_LICENSES.md _site/
+          cp index.html components.html studies.html component.html study.html tokens.html ai.html about.html 404.html _site/
+          cp catalog-index.json registry.json llms.txt llms-full.txt _site/
+          cp -R assets design-system skills _site/
+          # Guard: ensure zero internal docs, research screenshots, or local user paths leak into _site
+          test ! -e _site/docs
+          test ! -e _site/scripts
+          test ! -e _site/.agents
+          ! grep -rn "/Users/" _site/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build-public-artifact
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

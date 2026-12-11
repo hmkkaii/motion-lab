@@ -1,0 +1,1548 @@
+/*
+ * Motion Lab — File Tree Explorer (Formal Production Component 28)
+ * Hierarchical project file explorer with:
+ *   - Clear visual & semantic separation across Active, Cited (immutable ID), and Locked/Disabled nodes
+ *   - On-demand desktop row actions (display: none at rest -> zero filename truncation)
+ *     + touch/mobile discoverable overflow menu (>= 32px hit target)
+ *   - Unified 14px indent geometry, pixel-aligned 1px depth guide rails with active-ancestor highlight,
+ *     and crisp 14px-15px SVG iconography
+ *   - 3-zone pointer drag (0-25% before / 25-75% inside + 520ms dwell expand / 75-100% after),
+ *     illegal drop rejection, click-safe pointerup, and async move/rename/delete rollback with top recovery bar
+ *   - Full WAI-ARIA TreeView keyboard navigation and multi-instance isolation
+ *
+ * Strictly reuses Design System V1 tokens (--ml-*); all local tokens use --ftree-*.
+ */
+
+.ml-ftree,
+.ml-ftree-ghost,
+.ml-ftree-demo-frame {
+  --ftree-indent: 14px;
+  --ftree-row-h: 30px;
+  --ftree-ease: var(--ml-ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1));
+  --ftree-dur-fast: var(--ml-dur-quick, 150ms);
+  --ftree-dur-base: var(--ml-dur-base, 250ms);
+
+  --ftree-bg: var(--ml-color-stage-bg, #faf9f6);
+  --ftree-surface: var(--ml-color-surface, #ffffff);
+  --ftree-surface-subtle: var(--ml-color-surface-subtle, #efeee8);
+  --ftree-elevated: var(--ml-color-elevated, #ffffff);
+
+  --ftree-hover-bg: rgba(20, 22, 26, 0.048);
+  --ftree-active-bg: rgba(34, 87, 242, 0.082);
+  --ftree-active-hover-bg: rgba(34, 87, 242, 0.115);
+
+  --ftree-border: var(--ml-color-border, rgba(20, 22, 26, 0.12));
+  --ftree-border-strong: var(--ml-color-border-strong, rgba(20, 22, 26, 0.22));
+  --ftree-guide-line: rgba(20, 22, 26, 0.09);
+  --ftree-guide-ancestor: rgba(34, 87, 242, 0.22);
+  --ftree-guide-active: rgba(34, 87, 242, 0.48);
+
+  --ftree-ink: var(--ml-color-text, #14161a);
+  --ftree-ink-2: var(--ml-color-text-secondary, #4b505b);
+  --ftree-ink-3: var(--ml-color-text-muted, #5f6572);
+  --ftree-disabled-ink: var(--ml-color-disabled-text, #5f6572);
+
+  --ftree-accent: var(--ml-color-accent, #2257f2);
+  --ftree-accent-soft: var(--ml-color-accent-soft, rgba(34, 87, 242, 0.10));
+  --ftree-accent-border: rgba(34, 87, 242, 0.30);
+  --ftree-accent-contrast: var(--ml-color-accent-contrast, #ffffff);
+
+  --ftree-error: var(--ml-color-error, #c81e1e);
+  --ftree-error-soft: var(--ml-color-error-soft, rgba(200, 30, 30, 0.10));
+  --ftree-error-border: rgba(200, 30, 30, 0.26);
+
+  --ftree-warning: var(--ml-color-warning, #a15307);
+  --ftree-warning-soft: var(--ml-color-warning-soft, rgba(161, 83, 7, 0.12));
+
+  --ftree-focus: var(--ml-color-focus, #2257f2);
+  --ftree-focus-ring: var(--ml-color-focus-ring, rgba(34, 87, 242, 0.24));
+
+  --ftree-shadow-sm: var(--ml-elevation-sm);
+  --ftree-shadow-md: var(--ml-elevation-md);
+  --ftree-shadow-lg: var(--ml-elevation-lg);
+}
+
+/* Dark theme inheritance (Host html[data-theme="dark"], [data-ml-theme="dark"], or explicit instance override) */
+html[data-theme="dark"] .ml-ftree:not([data-ftree-theme="light"]),
+html[data-theme="dark"] .ml-ftree-ghost:not([data-ftree-theme="light"]),
+html[data-theme="dark"] .ml-ftree-demo-frame:not([data-ftree-theme="light"]),
+[data-ml-theme="dark"] .ml-ftree:not([data-ftree-theme="light"]),
+[data-ml-theme="dark"] .ml-ftree-ghost:not([data-ftree-theme="light"]),
+[data-ml-theme="dark"] .ml-ftree-demo-frame:not([data-ftree-theme="light"]),
+.ml-ftree[data-ftree-theme="dark"],
+.ml-ftree-ghost[data-ftree-theme="dark"],
+.ml-ftree-demo-frame[data-ftree-theme="dark"] {
+  --ftree-bg: #12151b;
+  --ftree-surface: #161920;
+  --ftree-surface-subtle: #1e222b;
+  --ftree-elevated: #252a36;
+
+  --ftree-hover-bg: rgba(255, 255, 255, 0.06);
+  --ftree-active-bg: rgba(94, 139, 255, 0.15);
+  --ftree-active-hover-bg: rgba(94, 139, 255, 0.20);
+
+  --ftree-border: rgba(255, 255, 255, 0.11);
+  --ftree-border-strong: rgba(255, 255, 255, 0.22);
+  --ftree-guide-line: rgba(255, 255, 255, 0.09);
+  --ftree-guide-ancestor: rgba(122, 160, 255, 0.26);
+  --ftree-guide-active: rgba(122, 160, 255, 0.54);
+
+  --ftree-ink: #f3f4f6;
+  --ftree-ink-2: #b0b6c3;
+  --ftree-ink-3: #8f96a6;
+  --ftree-disabled-ink: #8f96a6;
+
+  --ftree-accent: #5e8bff;
+  --ftree-accent-soft: rgba(94, 139, 255, 0.16);
+  --ftree-accent-border: rgba(122, 160, 255, 0.36);
+  --ftree-accent-contrast: #0b0e14;
+
+  --ftree-error: #f87171;
+  --ftree-error-soft: rgba(248, 113, 113, 0.15);
+  --ftree-error-border: rgba(248, 113, 113, 0.32);
+
+  --ftree-warning: #f5b041;
+  --ftree-warning-soft: rgba(245, 176, 65, 0.16);
+
+  --ftree-focus: #7aa0ff;
+  --ftree-focus-ring: rgba(122, 160, 255, 0.30);
+
+  --ftree-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --ftree-shadow-md: 0 10px 30px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --ftree-shadow-lg: 0 22px 54px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Explicit light theme override when mounted inside a dark host */
+.ml-ftree[data-ftree-theme="light"],
+.ml-ftree-ghost[data-ftree-theme="light"],
+.ml-ftree-demo-frame[data-ftree-theme="light"] {
+  --ftree-bg: #faf9f6;
+  --ftree-surface: #ffffff;
+  --ftree-surface-subtle: #efeee8;
+  --ftree-elevated: #ffffff;
+
+  --ftree-hover-bg: rgba(20, 22, 26, 0.048);
+  --ftree-active-bg: rgba(34, 87, 242, 0.082);
+  --ftree-active-hover-bg: rgba(34, 87, 242, 0.115);
+
+  --ftree-border: rgba(20, 22, 26, 0.12);
+  --ftree-border-strong: rgba(20, 22, 26, 0.22);
+  --ftree-guide-line: rgba(20, 22, 26, 0.09);
+  --ftree-guide-ancestor: rgba(34, 87, 242, 0.22);
+  --ftree-guide-active: rgba(34, 87, 242, 0.48);
+
+  --ftree-ink: #14161a;
+  --ftree-ink-2: #4b505b;
+  --ftree-ink-3: #5f6572;
+  --ftree-disabled-ink: #5f6572;
+
+  --ftree-accent: #2257f2;
+  --ftree-accent-soft: rgba(34, 87, 242, 0.10);
+  --ftree-accent-border: rgba(34, 87, 242, 0.30);
+  --ftree-accent-contrast: #ffffff;
+
+  --ftree-error: #c81e1e;
+  --ftree-error-soft: rgba(200, 30, 30, 0.10);
+  --ftree-error-border: rgba(200, 30, 30, 0.26);
+
+  --ftree-warning: #a15307;
+  --ftree-warning-soft: rgba(161, 83, 7, 0.12);
+
+  --ftree-focus: #2257f2;
+  --ftree-focus-ring: rgba(34, 87, 242, 0.24);
+
+  --ftree-shadow-sm: 0 1px 2px rgba(20, 22, 26, 0.05);
+  --ftree-shadow-md: 0 8px 28px -8px rgba(20, 22, 26, 0.10), 0 2px 6px rgba(20, 22, 26, 0.04);
+  --ftree-shadow-lg: 0 22px 54px -16px rgba(20, 22, 26, 0.16), 0 4px 12px rgba(20, 22, 26, 0.06);
+}
+
+.ml-ftree *,
+.ml-ftree *::before,
+.ml-ftree *::after,
+.ml-ftree-ghost *,
+.ml-ftree-demo-frame * {
+  box-sizing: border-box;
+}
+
+.ml-ftree [hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+ * 1. ROOT SHELL, HEADER & FILTER INPUT
+ * ========================================================================== */
+
+.ml-ftree {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  background: var(--ftree-bg);
+  color: var(--ftree-ink);
+  font-family: var(--ml-font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ml-ftree-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ml-ftree-header {
+  min-height: 46px;
+  flex-shrink: 0;
+  padding: 0 10px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--ftree-border);
+}
+
+.ml-ftree-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ml-ftree-brand-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--ftree-ink);
+  color: var(--ftree-surface);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ml-ftree-brand-name {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ftree-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ml-ftree-brand-sub {
+  font-size: 11px;
+  font-family: var(--ml-font-mono);
+  color: var(--ftree-ink-3);
+  flex-shrink: 0;
+}
+
+.ml-ftree-head-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ml-ftree-head-btn {
+  appearance: none;
+  height: 26px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--ml-r-4);
+  background: transparent;
+  color: var(--ftree-ink-3);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--ftree-dur-fast) var(--ftree-ease), color var(--ftree-dur-fast) var(--ftree-ease);
+}
+
+.ml-ftree-head-btn svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.ml-ftree-head-btn:hover {
+  background: var(--ftree-hover-bg);
+  color: var(--ftree-ink);
+}
+
+.ml-ftree-head-btn:focus-visible {
+  outline: 2px solid var(--ftree-focus);
+  outline-offset: 1px;
+}
+
+/* Search / Filter Input */
+.ml-ftree-filter-wrap {
+  padding: 9px 10px 7px;
+  flex-shrink: 0;
+}
+
+.ml-ftree-filter-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ml-ftree-filter-icon {
+  position: absolute;
+  left: 9px;
+  width: 14px;
+  height: 14px;
+  color: var(--ftree-ink-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ml-ftree-filter-icon svg {
+  display: block;
+}
+
+.ml-ftree-filter-input {
+  width: 100%;
+  height: 30px;
+  padding: 0 28px 0 28px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ftree-border);
+  background: var(--ftree-surface);
+  color: var(--ftree-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.3;
+  transition: border-color var(--ftree-dur-fast) var(--ftree-ease), box-shadow var(--ftree-dur-fast) var(--ftree-ease);
+}
+
+.ml-ftree-filter-input::placeholder {
+  color: var(--ftree-ink-3);
+}
+
+.ml-ftree-filter-input:focus {
+  outline: none;
+  border-color: var(--ftree-focus);
+  box-shadow: 0 0 0 2px var(--ftree-focus-ring);
+}
+
+.ml-ftree-filter-clear {
+  position: absolute;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ml-r-4);
+  background: transparent;
+  color: var(--ftree-ink-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--ftree-dur-fast) var(--ftree-ease), color var(--ftree-dur-fast) var(--ftree-ease);
+}
+
+.ml-ftree-filter-clear:hover {
+  background: var(--ftree-hover-bg);
+  color: var(--ftree-ink);
+}
+
+.ml-ftree-filter-clear:focus-visible {
+  outline: 2px solid var(--ftree-focus);
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+ * 2. TOP INLINE RECOVERY BAR & SEMANTIC NOTICE BANNER
+ * ========================================================================== */
+
+.ml-ftree-recovery {
+  flex-shrink: 0;
+  margin: 0 10px 8px;
+  padding: 9px 10px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ftree-error-border);
+  background: var(--ftree-error-soft);
+  color: var(--ftree-error);
+  font-size: 12px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: mlFtreeBannerIn 160ms var(--ftree-ease);
+}
+
+@keyframes mlFtreeBannerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ml-ftree-recovery-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.ml-ftree-recovery-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: inline-flex;
+}
+
+.ml-ftree-recovery-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ml-ftree-rec-btn {
+  appearance: none;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--ml-r-4);
+  border: 1px solid var(--ftree-error-border);
+  background: var(--ftree-surface);
+  color: var(--ftree-ink);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 560;
+  cursor: pointer;
+  transition: background-color var(--ftree-dur-fast) var(--ftree-ease), opacity var(--ftree-dur-fast) var(--ftree-ease);
+}
+
+.ml-ftree-rec-btn:hover {
+  background: var(--ftree-surface-subtle);
+}
+
+.ml-ftree-rec-btn.is-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ftree-error);
+}
+
+.ml-ftree-rec-btn.is-ghost:hover {
+  background: rgba(200, 30, 30, 0.08);
+}
+
+.ml-ftree-rec-btn:focus-visible {
+  outline: 2px solid var(--ftree-focus);
+  outline-offset: 1px;
+}
+
+/* Ephemeral semantic feedback notice (e.g. locked node protection message) */
+.ml-ftree-notice {
+  flex-shrink: 0;
+  margin: 0 10px 6px;
+  padding: 6px 9px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ftree-border);
+  background: var(--ftree-surface);
+  color: var(--ftree-ink-2);
+  font-size: 11.5px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  animation: mlFtreeBannerIn 140ms var(--ftree-ease);
+}
+
+.ml-ftree-notice-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ml-ftree-notice-close {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ml-r-4);
+  background: transparent;
+  color: var(--ftree-ink-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ml-ftree-notice-close:hover {
+  background: var(--ftree-hover-bg);
+  color: var(--ftree-ink);
+}
+
+/* ==========================================================================
+ * 3. TREE SCROLL VIEWPORT & SECTION LABEL
+ * ========================================================================== */
+
+.ml-ftree-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 8px 14px;
+  position: relative;
+  scrollbar-width: thin;
+}
+
+.ml-ftree-section {
+  padding: 4px 6px 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ftree-ink-3);
+}
+
+.ml-ftree-section-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ml-ftree-count {
+  font-family: var(--ml-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+  flex-shrink: 0;
+}
+
+.ml-ftree-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* ==========================================================================
+ * 4. TREE ROW GEOMETRY, 3-STATE VISUAL DISTINCTION & DEPTH GUIDE RAILS
+ * ========================================================================== */
+
+.ml-ftree-row {
+  position: relative;
+  min-height: var(--ftree-row-h);
+  height: var(--ftree-row-h);
+  padding: 0 6px 0 8px;
+  border-radius: var(--ml-r-4);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--ftree-ink-2);
+  font-size: 12.8px;
+  line-height: 1.35;
+  transition: background-color 110ms var(--ftree-ease), color 110ms var(--ftree-ease), opacity 130ms var(--ftree-ease);
+}
+
+.ml-ftree-row:hover {
+  background: var(--ftree-hover-bg);
+  color: var(--ftree-ink);
+}
+
+.ml-ftree-row:focus-visible {
+  outline: 2px solid var(--ftree-focus);
+  outline-offset: -2px;
+}
+
+/* STATE 1: ACTIVE FILE (Soft fill + crisp 2px left indicator bar + slightly heavier weight) */
+.ml-ftree-active-bar {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--ftree-accent);
+  opacity: 0;
+  transform: scaleY(0.5);
+  pointer-events: none;
+  transition: opacity var(--ftree-dur-fast) var(--ftree-ease), transform var(--ftree-dur-fast) var(--ftree-ease);
+}
+
+.ml-ftree-row.is-selected {
+  background: var(--ftree-active-bg);
+  color: var(--ftree-ink);
+  font-weight: 580;
+}
+
+.ml-ftree-row.is-selected:hover {
+  background: var(--ftree-active-hover-bg);
+}
+
+.ml-ftree-row.is-selected .ml-ftree-active-bar {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.ml-ftree-row.is-selected .ml-ftree-icon {
+  color: var(--ftree-accent);
+}
+
+/* STATE 2: CITED FILE (Quiet Cobalt dot + data-cited="true", never competes with Active row) */
+.ml-ftree-cited-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ml-r-full);
+  background: var(--ftree-accent);
+  box-shadow: 0 0 0 2px var(--ftree-accent-soft);
+  flex-shrink: 0;
+  margin-left: 6px;
+  display: inline-block;
+}
+
+/* STATE 3: LOCKED / DISABLED NODE (Low-contrast muted ink + crisp lock SVG + aria-disabled="true") */
+.ml-ftree-row.is-locked,
+.ml-ftree-row[aria-disabled="true"] {
+  color: var(--ftree-disabled-ink);
+}
+
+.ml-ftree-row.is-locked .ml-ftree-name,
+.ml-ftree-row[aria-disabled="true"] .ml-ftree-name {
+  opacity: 0.72;
+}
+
+.ml-ftree-row.is-locked .ml-ftree-icon,
+.ml-ftree-row[aria-disabled="true"] .ml-ftree-icon {
+  color: var(--ftree-disabled-ink);
+  opacity: 0.78;
+}
+
+.ml-ftree-row.is-locked.is-selected .ml-ftree-icon {
+  color: var(--ftree-disabled-ink);
+}
+
+.ml-ftree-lock-badge {
+  width: 14px;
+  height: 14px;
+  margin-left: 5px;
+  flex-shrink: 0;
+  color: var(--ftree-disabled-ink);
+  opacity: 0.78;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ml-ftree-lock-badge svg {
+  display: block;
+}
+
+/* Transient movement / pending / arrival states */
+.ml-ftree-row.is-pending {
+  opacity: 0.56;
+  pointer-events: none;
+}
+
+.ml-ftree-row.is-dragging {
+  opacity: 0.34;
+}
+
+.ml-ftree-row.is-arrival-flash {
+  animation: mlFtreeArrival 520ms var(--ftree-ease);
+}
+
+@keyframes mlFtreeArrival {
+  0% {
+    background: var(--ftree-accent-soft);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+/* Pixel-aligned 1px vertical depth guide rails (aligned directly under parent chevron center) */
+.ml-ftree-guides {
+  display: inline-flex;
+  align-self: stretch;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.ml-ftree-guide {
+  width: var(--ftree-indent);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ml-ftree-guide::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--ftree-indent) / 2 - 0.5px);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ftree-guide-line);
+  transition: background-color var(--ftree-dur-fast) var(--ftree-ease);
+}
+
+.ml-ftree-guide.is-ancestor-rail::before {
+  background: var(--ftree-guide-ancestor);
+}
+
+.ml-ftree-guide.is-active-rail::before {
+  background: var(--ftree-guide-active);
+}
+
+/* Chevron width matches --ftree-indent so guide rails align dead-center underneath */
+.ml-ftree-chevron {
+  width: var(--ftree-indent);
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ftree-ink-3);
+  transition: transform var(--ftree-dur-fast) var(--ftree-ease), color var(--ftree-dur-fast) var(--ftree-ease);
+}
+
+.ml-ftree-chevron svg {
+  display: block;
+}
+
+.ml-ftree-row[aria-expanded="true"] > .ml-ftree-chevron {
+  transform: rotate(90deg);
+}
+
+.ml-ftree-chevron.is-leaf {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Crisp 15px node icon slot */
+.ml-ftree-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  margin-right: 6px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ftree-ink-3);
+  transition: color var(--ftree-dur-fast) var(--ftree-ease);
+}
+
+.ml-ftree-icon svg {
+  display: block;
+}
+
+.ml-ftree-row:hover .ml-ftree-icon {
+  color: var(--ftree-ink-2);
+}
+
+.ml-ftree-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.8px;
+  line-height: 1.35;
+}
+
+.ml-ftree-match {
+  background: var(--ftree-accent-soft);
+  color: var(--ftree-accent);
+  border-radius: 2px;
+  padding: 0 1px;
+  font-weight: 600;
+}
+
+.ml-ftree-pending-tag {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ftree-accent);
+  margin-left: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+ * 5. ON-DEMAND DESKTOP INLINE ACTIONS & MOBILE / TOUCH OVERFLOW MENU
+ *    Desktop: display: none by default -> 0px occupied -> 100% untruncated names
+ *    Mobile/Touch: >= 32px discoverable '...' trigger on selected & folder rows
+ * ========================================================================== */
+
+.ml-ftree-row-acts {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+
+.ml-ftree-row:hover .ml-ftree-row-acts,
+.ml-ftree-row:focus-within .ml-ftree-row-acts,
+.ml-ftree-row.is-acts-pinned .ml-ftree-row-acts {
+  display: inline-flex;
+}
+
+.ml-ftree-act-btn {
+  appearance: none;
+  height: 22px;
+  min-width: 22px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: var(--ml-r-4);
+  background: transparent;
+  color: var(--ftree-ink-3);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 520;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 110ms var(--ftree-ease), color 110ms var(--ftree-ease);
+}
+
+.ml-ftree-act-btn svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.ml-ftree-act-btn:hover {
+  background: var(--ftree-surface-subtle);
+  color: var(--ftree-ink);
+}
+
+.ml-ftree-act-btn.is-cited {
+  color: var(--ftree-accent);
+  background: var(--ftree-accent-soft);
+}
+
+.ml-ftree-act-btn.is-danger:hover {
+  background: var(--ftree-error-soft);
+  color: var(--ftree-error);
+}
+
+.ml-ftree-act-btn:focus-visible {
+  outline: 2px solid var(--ftree-focus);
+  outline-offset: 1px;
+}
+
+/* Overflow '...' button: hidden on desktop hover-capable viewports by default;
+   shown on active/selected row when not hovered (compact 22px) and ALWAYS >= 32px on touch/mobile */
+.ml-ftree-more-btn {
+  appearance: none;
+  display: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin-left: 4px;
+  border: 0;
+  border-radius: var(--ml-r-4);
+  background: transparent;
+  color: var(--ftree-ink-3);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 110ms var(--ftree-ease), color 110ms var(--ftree-ease);
+}
+
+.ml-ftree-more-btn svg {
+  display: block;
+}
+
+.ml-ftree-more-btn:hover,
+.ml-ftree-row.is-menu-open .ml-ftree-more-btn {
+  background: var(--ftree-surface-subtle);
+  color: var(--ftree-ink);
+}
+
+.ml-ftree-more-btn:focus-visible {
+  outline: 2px solid var(--ftree-focus);
+  outline-offset: 1px;
+}
+
+.ml-ftree-row.is-menu-open .ml-ftree-more-btn {
+  display: inline-flex;
+}
+
+/* Mobile / Touch / Explicit compactTouchActions mode */
+.ml-ftree.is-compact-touch {
+  --ftree-row-h: 36px;
+}
+
+.ml-ftree.is-compact-touch .ml-ftree-row-acts {
+  display: none !important;
+}
+
+.ml-ftree.is-compact-touch .ml-ftree-row:not(.is-locked) .ml-ftree-more-btn,
+.ml-ftree.is-compact-touch .ml-ftree-row.is-menu-open .ml-ftree-more-btn {
+  display: inline-flex;
+  min-width: 32px;
+  min-height: 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--ml-r-8);
+}
+
+@media (hover: none), (max-width: 860px) {
+  .ml-ftree {
+    --ftree-row-h: 36px;
+  }
+
+  .ml-ftree .ml-ftree-row-acts {
+    display: none !important;
+  }
+
+  .ml-ftree .ml-ftree-row:not(.is-locked) .ml-ftree-more-btn,
+  .ml-ftree .ml-ftree-row.is-menu-open .ml-ftree-more-btn {
+    display: inline-flex;
+    min-width: 32px;
+    min-height: 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ml-r-8);
+  }
+}
+
+/* Compact Floating Row Action Menu (for '...' overflow trigger) */
+.ml-ftree-action-menu {
+  position: absolute;
+  right: 8px;
+  min-width: 154px;
+  padding: 4px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ftree-border-strong);
+  background: var(--ftree-elevated);
+  box-shadow: var(--ftree-shadow-md);
+  z-index: var(--ml-z-popover, 60);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  animation: mlFtreeMenuIn 130ms var(--ftree-ease);
+}
+
+@keyframes mlFtreeMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ml-ftree-menu-item {
+  appearance: none;
+  width: 100%;
+  min-height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--ml-r-4);
+  background: transparent;
+  color: var(--ftree-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 480;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 110ms var(--ftree-ease), color 110ms var(--ftree-ease);
+}
+
+.ml-ftree-menu-item svg {
+  display: block;
+  color: var(--ftree-ink-3);
+  flex-shrink: 0;
+}
+
+.ml-ftree-menu-item:hover:not(:disabled) {
+  background: var(--ftree-hover-bg);
+}
+
+.ml-ftree-menu-item.is-cited {
+  color: var(--ftree-accent);
+}
+
+.ml-ftree-menu-item.is-cited svg {
+  color: var(--ftree-accent);
+}
+
+.ml-ftree-menu-item.is-danger {
+  color: var(--ftree-error);
+}
+
+.ml-ftree-menu-item.is-danger svg {
+  color: var(--ftree-error);
+}
+
+.ml-ftree-menu-item.is-danger:hover:not(:disabled) {
+  background: var(--ftree-error-soft);
+}
+
+.ml-ftree-menu-item:disabled,
+.ml-ftree-menu-item[aria-disabled="true"] {
+  color: var(--ftree-disabled-ink);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ml-ftree-menu-item:focus-visible {
+  outline: 2px solid var(--ftree-focus);
+  outline-offset: -2px;
+}
+
+.ml-ftree-menu-sep {
+  height: 1px;
+  margin: 3px 4px;
+  background: var(--ftree-border);
+}
+
+/* ==========================================================================
+ * 6. INLINE RENAME INPUT & VALIDATION FEEDBACK
+ * ========================================================================== */
+
+.ml-ftree-rename-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.ml-ftree-rename-input {
+  width: 100%;
+  height: 23px;
+  padding: 0 6px;
+  border-radius: var(--ml-r-4);
+  border: 1px solid var(--ftree-accent);
+  background: var(--ftree-surface);
+  color: var(--ftree-ink);
+  font-family: var(--ml-font-mono);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.ml-ftree-rename-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ftree-focus-ring);
+}
+
+.ml-ftree-rename-input.is-invalid {
+  border-color: var(--ftree-error);
+  box-shadow: 0 0 0 2px var(--ftree-error-soft);
+}
+
+.ml-ftree-rename-err {
+  margin: 2px 6px 4px 26px;
+  padding: 4px 8px;
+  border-radius: var(--ml-r-4);
+  border: 1px solid var(--ftree-error-border);
+  background: var(--ftree-error-soft);
+  color: var(--ftree-error);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+ * 7. 3-ZONE POINTER DRAG DROP BEAMS, FORBIDDEN REJECTION & FLOATING GHOST
+ * ========================================================================== */
+
+.ml-ftree-row.is-drop-before::before,
+.ml-ftree-row.is-drop-after::after {
+  content: "";
+  position: absolute;
+  left: var(--ftree-drop-left, 10px);
+  right: 6px;
+  height: 2px;
+  background: var(--ftree-accent);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.ml-ftree-row.is-drop-before::before {
+  top: -1px;
+}
+
+.ml-ftree-row.is-drop-after::after {
+  bottom: -1px;
+}
+
+.ml-ftree-drop-cap {
+  position: absolute;
+  left: calc(var(--ftree-drop-left, 10px) - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ml-r-full);
+  background: var(--ftree-accent);
+  pointer-events: none;
+  z-index: 5;
+  display: none;
+}
+
+.ml-ftree-row.is-drop-before .ml-ftree-drop-cap {
+  display: block;
+  top: -3px;
+}
+
+.ml-ftree-row.is-drop-after .ml-ftree-drop-cap {
+  display: block;
+  bottom: -3px;
+}
+
+.ml-ftree-row.is-drop-inside {
+  background: var(--ftree-accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--ftree-accent);
+  color: var(--ftree-ink);
+}
+
+.ml-ftree-row.is-drop-forbidden {
+  background: var(--ftree-error-soft);
+  box-shadow: inset 0 0 0 1.5px var(--ftree-error);
+  color: var(--ftree-error);
+  cursor: not-allowed;
+}
+
+.ml-ftree-ghost {
+  position: fixed;
+  z-index: var(--ml-z-toast, 100);
+  pointer-events: none;
+  background: var(--ftree-elevated);
+  border: 1px solid var(--ftree-border-strong);
+  border-radius: var(--ml-r-8);
+  box-shadow: var(--ftree-shadow-md);
+  padding: 5px 10px;
+  font-family: var(--ml-font-sans);
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--ftree-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transform: translate3d(12px, 12px, 0);
+  white-space: nowrap;
+}
+
+.ml-ftree-ghost.is-forbidden {
+  border-color: var(--ftree-error);
+  color: var(--ftree-error);
+}
+
+.ml-ftree-ghost-cue {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: var(--ml-r-4);
+  background: var(--ftree-accent-soft);
+  color: var(--ftree-accent);
+}
+
+.ml-ftree-ghost.is-forbidden .ml-ftree-ghost-cue {
+  background: var(--ftree-error-soft);
+  color: var(--ftree-error);
+}
+
+/* Empty filter state */
+.ml-ftree-empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ftree-ink-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.ml-ftree-empty-btn {
+  appearance: none;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ftree-border-strong);
+  background: var(--ftree-surface);
+  color: var(--ftree-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--ftree-dur-fast) var(--ftree-ease);
+}
+
+.ml-ftree-empty-btn:hover {
+  background: var(--ftree-surface-subtle);
+}
+
+.ml-ftree-empty-btn:focus-visible {
+  outline: 2px solid var(--ftree-focus);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+ * 8. MOTION LAB GALLERY / COMPONENT PREVIEW / CONTEXT WORKBENCH SHELL
+ * ========================================================================== */
+
+.ml-ftree-demo-frame {
+  position: relative;
+  width: 100%;
+  max-width: 820px;
+  height: 460px;
+  border-radius: var(--ml-r-16);
+  border: 1px solid var(--ftree-border);
+  background: var(--ftree-surface);
+  color: var(--ftree-ink);
+  display: flex;
+  overflow: hidden;
+  font-family: var(--ml-font-sans);
+  box-shadow: var(--ftree-shadow-sm);
+  text-align: left;
+}
+
+.ml-ftree-demo-frame.is-gallery {
+  max-width: 484px;
+  height: 356px;
+  border-radius: var(--ml-r-12);
+}
+
+.ml-ftree-demo-frame.is-context {
+  max-width: 900px;
+  height: 500px;
+}
+
+.ml-ftree-demo-rail {
+  width: 268px;
+  flex: 0 0 268px;
+  height: 100%;
+  border-right: 1px solid var(--ftree-border);
+  background: var(--ftree-bg);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ml-ftree-demo-frame.is-gallery .ml-ftree-demo-rail {
+  width: 248px;
+  flex: 0 0 248px;
+}
+
+.ml-ftree-demo-canvas {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  background: var(--ftree-surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.ml-ftree-demo-topbar {
+  min-height: 46px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--ftree-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ml-ftree-demo-frame.is-gallery .ml-ftree-demo-topbar {
+  padding: 0 12px;
+}
+
+.ml-ftree-demo-crumb {
+  font-family: var(--ml-font-mono);
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--ftree-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.ml-ftree-demo-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ml-ftree-demo-chip-btn {
+  appearance: none;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ftree-border);
+  background: var(--ftree-surface);
+  color: var(--ftree-ink-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms var(--ftree-ease), border-color 120ms var(--ftree-ease), color 120ms var(--ftree-ease);
+}
+
+.ml-ftree-demo-chip-btn:hover {
+  background: var(--ftree-hover-bg);
+  border-color: var(--ftree-border-strong);
+  color: var(--ftree-ink);
+}
+
+.ml-ftree-demo-chip-btn[aria-pressed="true"] {
+  background: var(--ftree-accent-soft);
+  border-color: var(--ftree-accent-border);
+  color: var(--ftree-accent);
+}
+
+.ml-ftree-demo-chip-btn.is-warn[aria-pressed="true"] {
+  background: var(--ftree-error-soft);
+  border-color: var(--ftree-error-border);
+  color: var(--ftree-error);
+}
+
+.ml-ftree-demo-chip-btn:focus-visible {
+  outline: 2px solid var(--ftree-focus);
+  outline-offset: 2px;
+}
+
+.ml-ftree-demo-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ml-ftree-demo-frame.is-gallery .ml-ftree-demo-body {
+  padding: 12px;
+  gap: 10px;
+}
+
+.ml-ftree-demo-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ml-ftree-demo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--ml-r-full);
+  border: 1px solid var(--ftree-border);
+  background: var(--ftree-bg);
+  color: var(--ftree-ink-2);
+  font-size: 11px;
+  font-weight: 520;
+}
+
+.ml-ftree-demo-pill.is-accent {
+  border-color: var(--ftree-accent-border);
+  background: var(--ftree-accent-soft);
+  color: var(--ftree-accent);
+}
+
+.ml-ftree-demo-pill.is-locked {
+  border-color: var(--ftree-border);
+  background: var(--ftree-surface-subtle);
+  color: var(--ftree-disabled-ink);
+}
+
+.ml-ftree-demo-doc-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  color: var(--ftree-ink);
+}
+
+.ml-ftree-demo-doc-copy {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.62;
+  color: var(--ftree-ink-2);
+}
+
+.ml-ftree-demo-code {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ftree-border);
+  background: var(--ftree-bg);
+  color: var(--ftree-ink-2);
+  font-family: var(--ml-font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.ml-ftree-demo-cited-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ftree-border);
+  background: var(--ftree-bg);
+}
+
+.ml-ftree-demo-cited-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ftree-ink-3);
+}
+
+.ml-ftree-demo-cited-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ml-ftree-demo-cited-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--ml-r-full);
+  border: 1px solid var(--ftree-accent-border);
+  background: var(--ftree-surface);
+  color: var(--ftree-ink);
+  font-family: var(--ml-font-mono);
+  font-size: 11px;
+}
+
+.ml-ftree-demo-cited-chip-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--ml-r-full);
+  background: var(--ftree-accent);
+  flex-shrink: 0;
+}
+
+.ml-ftree-demo-cited-rm {
+  appearance: none;
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--ftree-ink-3);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ml-ftree-demo-cited-rm:hover {
+  color: var(--ftree-error);
+}
+
+.ml-ftree-demo-log {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--ftree-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ml-ftree-demo-log-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ftree-ink-3);
+}
+
+.ml-ftree-demo-log-line {
+  font-family: var(--ml-font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ftree-ink-2);
+  word-break: break-word;
+}
+
+@media (max-width: 680px) {
+  .ml-ftree-demo-frame:not(.is-gallery) {
+    flex-direction: column;
+    height: auto;
+    min-height: 560px;
+  }
+
+  .ml-ftree-demo-frame:not(.is-gallery) .ml-ftree-demo-rail {
+    width: 100%;
+    flex: 0 0 270px;
+    height: 270px;
+    border-right: 0;
+    border-bottom: 1px solid var(--ftree-border);
+  }
+}
+
+/* ==========================================================================
+ * 9. REDUCED-MOTION GUARDS (Global OS Preference + Motion Lab Manual Toggle)
+ * ========================================================================== */
+
+.ml-reduced-motion .ml-ftree,
+.ml-reduced-motion .ml-ftree *,
+.ml-reduced-motion .ml-ftree *::before,
+.ml-reduced-motion .ml-ftree *::after,
+.ml-reduced-motion .ml-ftree-ghost {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-ftree,
+  .ml-ftree *,
+  .ml-ftree *::before,
+  .ml-ftree *::after,
+  .ml-ftree-ghost {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

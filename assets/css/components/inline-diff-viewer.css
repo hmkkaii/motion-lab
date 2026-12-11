@@ -1,0 +1,1173 @@
+/* Motion Lab — Inline Diff Viewer (Formal Production Component 24 of 25)
+ * Open borderless editorial diff review surface:
+ *   - Business intent / change reason as #1 reading hierarchy above diff lines
+ *   - Restrained red/green inline word highlights with Light & Dark token parity
+ *   - Strict 3-stage lifecycle separation (Review Decision -> Request Host Write -> Host Outcome)
+ *   - Independent horizontal scrolling on code diffs; natural wrapping on prose diffs
+ *   - Dynamic sticky section handoff synced via --idv-toolbar-h
+ *   - Zero external dependencies · Reduced-Motion Safe · Strictly namespaced (.ml-idv-*)
+ */
+
+.ml-idv[hidden],
+.ml-idv [hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   1. COMPONENT LOCAL TOKENS (Light Default + Dark + Explicit Scope Overrides)
+   ========================================================================== */
+.ml-idv {
+  /* @ml-local-token: Editorial open surface & restrained semantic diff tints (Light) */
+  --idv-sticky-bg: var(--ml-color-surface);
+  --idv-ctx-bg: #faf9f6;
+  --idv-hover: rgba(20, 22, 26, 0.045);
+  --idv-active: rgba(20, 22, 26, 0.08);
+  --idv-cta-bg: #14161a;
+  --idv-cta-hover: #262a33;
+  --idv-cta-ink: #faf9f6;
+  --idv-add-bg: #f1f9f4;
+  --idv-add-word: #c7ecd6;
+  --idv-add-ink: #135c3a;
+  --idv-add-rail: #238654;
+  --idv-add-border: rgba(35, 134, 84, 0.28);
+  --idv-del-bg: #fdf2f2;
+  --idv-del-word: #f8d2d2;
+  --idv-del-ink: #9c2b2c;
+  --idv-del-rail: #c94747;
+  --idv-del-border: rgba(201, 71, 71, 0.30);
+  --idv-pending-pill-bg: rgba(20, 22, 26, 0.055);
+  --idv-pending-pill-ink: var(--ml-color-text-muted);
+  --idv-accepted-pill-bg: rgba(35, 134, 84, 0.11);
+  --idv-accepted-pill-ink: #135c3a;
+  --idv-applied-pill-bg: rgba(10, 124, 86, 0.14);
+  --idv-applied-pill-ink: #0a7c56;
+  --idv-rejected-pill-bg: rgba(20, 22, 26, 0.055);
+  --idv-rejected-pill-ink: var(--ml-color-text-muted);
+  --idv-bar-bg: var(--ml-color-surface-subtle);
+  --idv-fail-bg: #fdf4f4;
+  --idv-fail-border: rgba(201, 71, 71, 0.22);
+  --idv-seg-shadow: 0 1px 2px rgba(20, 22, 26, 0.07);
+  --idv-sticky-top: 0px;
+  --idv-toolbar-h: 50px;
+  --idv-dur: 220ms;
+  --idv-ease: var(--ml-ease-smooth-out);
+
+  width: 100%;
+  max-width: 860px;
+  min-width: 0;
+  margin: 0 auto;
+  font-family: var(--ml-font-sans);
+  color: var(--ml-color-text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition: max-width var(--idv-dur) var(--idv-ease);
+}
+
+.ml-idv.is-split {
+  max-width: 1140px;
+}
+
+.ml-idv,
+.ml-idv *,
+.ml-idv *::before,
+.ml-idv *::after {
+  box-sizing: border-box;
+}
+
+/* Dark Theme Parity (Host Dark, Nested Dark Scope, or Instance Dark) */
+html[data-theme="dark"] .ml-idv,
+[data-theme="dark"] .ml-idv,
+[data-ml-theme="dark"] .ml-idv,
+.ml-idv[data-idv-theme="dark"] {
+  --idv-sticky-bg: var(--ml-color-bg);
+  --idv-ctx-bg: #13161c;
+  --idv-hover: rgba(255, 255, 255, 0.055);
+  --idv-active: rgba(255, 255, 255, 0.095);
+  --idv-cta-bg: #f3f4f6;
+  --idv-cta-hover: #ffffff;
+  --idv-cta-ink: #0e1014;
+  --idv-add-bg: rgba(35, 134, 84, 0.14);
+  --idv-add-word: rgba(52, 211, 153, 0.25);
+  --idv-add-ink: #8ce2b7;
+  --idv-add-rail: #34d399;
+  --idv-add-border: rgba(52, 211, 153, 0.28);
+  --idv-del-bg: rgba(201, 71, 71, 0.14);
+  --idv-del-word: rgba(248, 113, 113, 0.26);
+  --idv-del-ink: #f4a4a4;
+  --idv-del-rail: #f87171;
+  --idv-del-border: rgba(248, 113, 113, 0.30);
+  --idv-pending-pill-bg: rgba(255, 255, 255, 0.075);
+  --idv-pending-pill-ink: var(--ml-color-text-muted);
+  --idv-accepted-pill-bg: rgba(52, 211, 153, 0.14);
+  --idv-accepted-pill-ink: #8ce2b7;
+  --idv-applied-pill-bg: rgba(52, 211, 153, 0.18);
+  --idv-applied-pill-ink: #6ee7b7;
+  --idv-rejected-pill-bg: rgba(255, 255, 255, 0.075);
+  --idv-rejected-pill-ink: var(--ml-color-text-muted);
+  --idv-bar-bg: rgba(255, 255, 255, 0.045);
+  --idv-fail-bg: rgba(248, 113, 113, 0.09);
+  --idv-fail-border: rgba(248, 113, 113, 0.26);
+  --idv-seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* Explicit Light Scope Helper */
+[data-ml-theme="light"] .ml-idv,
+.ml-idv[data-idv-theme="light"] {
+  --idv-sticky-bg: var(--ml-color-surface);
+  --idv-ctx-bg: #faf9f6;
+  --idv-hover: rgba(20, 22, 26, 0.045);
+  --idv-active: rgba(20, 22, 26, 0.08);
+  --idv-cta-bg: #14161a;
+  --idv-cta-hover: #262a33;
+  --idv-cta-ink: #faf9f6;
+  --idv-add-bg: #f1f9f4;
+  --idv-add-word: #c7ecd6;
+  --idv-add-ink: #135c3a;
+  --idv-add-rail: #238654;
+  --idv-add-border: rgba(35, 134, 84, 0.28);
+  --idv-del-bg: #fdf2f2;
+  --idv-del-word: #f8d2d2;
+  --idv-del-ink: #9c2b2c;
+  --idv-del-rail: #c94747;
+  --idv-del-border: rgba(201, 71, 71, 0.30);
+  --idv-pending-pill-bg: rgba(20, 22, 26, 0.055);
+  --idv-pending-pill-ink: var(--ml-color-text-muted);
+  --idv-accepted-pill-bg: rgba(35, 134, 84, 0.11);
+  --idv-accepted-pill-ink: #135c3a;
+  --idv-applied-pill-bg: rgba(10, 124, 86, 0.14);
+  --idv-applied-pill-ink: #0a7c56;
+  --idv-rejected-pill-bg: rgba(20, 22, 26, 0.055);
+  --idv-rejected-pill-ink: var(--ml-color-text-muted);
+  --idv-bar-bg: var(--ml-color-surface-subtle);
+  --idv-fail-bg: #fdf4f4;
+  --idv-fail-border: rgba(201, 71, 71, 0.22);
+  --idv-seg-shadow: 0 1px 2px rgba(20, 22, 26, 0.07);
+}
+
+/* ==========================================================================
+   2. OPEN EDITORIAL HEADER (Zero Outer Card Frame)
+   ========================================================================== */
+.ml-idv-header {
+  padding-bottom: 16px;
+}
+
+.ml-idv-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.28;
+  color: var(--ml-color-text);
+}
+
+.ml-idv-intent {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ml-color-text-secondary);
+  line-height: 1.6;
+  max-width: 72ch;
+}
+
+.ml-idv-impact-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font-size: 12.5px;
+  color: var(--ml-color-text-muted);
+}
+
+.ml-idv-impact-row strong {
+  color: var(--ml-color-text-secondary);
+  font-weight: 500;
+}
+
+.ml-idv-impact-dot {
+  opacity: 0.55;
+}
+
+/* ==========================================================================
+   3. STICKY REVIEW TOOLBAR (1px Hairlines Only)
+   ========================================================================== */
+.ml-idv-toolbar {
+  position: sticky;
+  top: var(--idv-sticky-top, 0px);
+  z-index: 20;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: var(--idv-sticky-bg);
+  border-top: 1px solid var(--ml-color-border);
+  border-bottom: 1px solid var(--ml-color-border);
+  padding: 10px 0;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.ml-idv-tb-left,
+.ml-idv-tb-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ml-idv-progress {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ml-color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-idv-progress strong {
+  color: var(--ml-color-text);
+  font-weight: 600;
+}
+
+/* Segmented Unified / Split Switcher */
+.ml-idv-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--ml-r-8);
+  background: var(--ml-color-surface-subtle);
+  border: 1px solid var(--ml-color-border);
+}
+
+.ml-idv-seg-btn {
+  appearance: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(var(--ml-r-8) - 2px);
+  background: transparent;
+  color: var(--ml-color-text-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--ml-dur-quick) var(--idv-ease), color var(--ml-dur-quick) var(--idv-ease);
+}
+
+.ml-idv-seg-btn:hover {
+  color: var(--ml-color-text);
+}
+
+.ml-idv-seg-btn.is-active {
+  background: var(--ml-color-surface);
+  color: var(--ml-color-text);
+  font-weight: 600;
+  box-shadow: var(--idv-seg-shadow);
+}
+
+/* Unified Button Grammar */
+.ml-idv-btn {
+  appearance: none;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ml-color-border-strong);
+  background: transparent;
+  color: var(--ml-color-text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--ml-dur-quick) var(--idv-ease),
+    border-color var(--ml-dur-quick) var(--idv-ease),
+    color var(--ml-dur-quick) var(--idv-ease),
+    opacity var(--ml-dur-quick) var(--idv-ease);
+}
+
+.ml-idv-btn:hover:not(:disabled) {
+  background: var(--idv-hover);
+}
+
+.ml-idv-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.ml-idv-btn:focus-visible,
+.ml-idv-seg-btn:focus-visible,
+.ml-idv-ctx-expand:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+.ml-idv-btn--ghost {
+  border-color: transparent;
+  color: var(--ml-color-text-secondary);
+}
+
+.ml-idv-btn--ghost:hover:not(:disabled) {
+  color: var(--ml-color-text);
+  background: var(--idv-hover);
+}
+
+.ml-idv-btn--ghost.is-on {
+  background: var(--idv-active);
+  color: var(--ml-color-text);
+}
+
+/* Quiet Secondary Outline Button (De-emphasized "接受剩余" — Never Shouts Over Hunk Review) */
+.ml-idv-btn--quiet-outline {
+  background: transparent;
+  border-color: var(--ml-color-border-strong);
+  color: var(--ml-color-text-secondary);
+}
+
+.ml-idv-btn--quiet-outline:hover:not(:disabled) {
+  color: var(--ml-color-text);
+  border-color: var(--ml-color-border-strong);
+  background: var(--idv-hover);
+}
+
+/* Explicit Host Apply CTA (Shown Only After User Consciously Accepts >= 1 Hunk) */
+.ml-idv-btn--primary {
+  background: var(--idv-cta-bg);
+  color: var(--idv-cta-ink);
+  border-color: transparent;
+}
+
+.ml-idv-btn--primary:hover:not(:disabled) {
+  background: var(--idv-cta-hover);
+}
+
+.ml-idv-btn--accept {
+  background: var(--idv-add-bg);
+  color: var(--idv-add-ink);
+  border-color: var(--idv-add-border);
+}
+
+.ml-idv-btn--accept:hover:not(:disabled) {
+  background: var(--idv-add-word);
+}
+
+.ml-idv-btn--reject {
+  background: transparent;
+  color: var(--ml-color-text-secondary);
+  border-color: var(--ml-color-border-strong);
+}
+
+.ml-idv-btn--reject:hover:not(:disabled) {
+  color: var(--idv-del-ink);
+  border-color: var(--idv-del-border);
+  background: var(--idv-del-bg);
+}
+
+.ml-idv-kbd {
+  font-family: var(--ml-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  opacity: 0.62;
+  margin-left: 1px;
+}
+
+/* ==========================================================================
+   4. SECTION HEADERS (Dynamic Sticky Handoff Under Toolbar)
+   ========================================================================== */
+.ml-idv-section {
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 28px;
+}
+
+.ml-idv-section:last-of-type {
+  margin-bottom: 0;
+}
+
+.ml-idv-sec-head {
+  position: sticky;
+  top: calc(var(--idv-sticky-top, 0px) + var(--idv-toolbar-h, 50px));
+  z-index: 12;
+  background: var(--idv-sticky-bg);
+  padding: 8px 0 9px;
+  border-bottom: 1px solid var(--ml-color-border);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ml-idv-sec-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ml-color-text);
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.ml-idv-sec-path {
+  display: none;
+  font-family: var(--ml-font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ml-color-text-muted);
+  word-break: break-all;
+}
+
+.ml-idv.show-meta .ml-idv-sec-path {
+  display: inline;
+}
+
+.ml-idv-sec-stat {
+  font-size: 12px;
+  color: var(--ml-color-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   5. HUNK BLOCK — BUSINESS INTENT FIRST (#1 READING HIERARCHY)
+   ========================================================================== */
+.ml-idv-hunk {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 16px;
+  padding-left: 16px;
+  border-left: 2px solid var(--ml-color-border-strong);
+  transition: border-color var(--ml-dur-quick) var(--idv-ease);
+}
+
+.ml-idv-hunk.is-focused {
+  border-left-color: var(--ml-color-accent);
+}
+
+.ml-idv-hunk.is-accepted {
+  border-left-color: var(--idv-add-rail);
+}
+
+.ml-idv-hunk.is-rejected {
+  border-left-color: var(--ml-color-border);
+}
+
+.ml-idv-hunk-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.ml-idv-hunk-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* #1 Visual Anchor: Change Reason directly above code/prose diff lines */
+.ml-idv-hunk-reason {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.48;
+  letter-spacing: -0.01em;
+  color: var(--ml-color-text);
+  overflow-wrap: break-word;
+}
+
+/* Quiet Meta Sub-Row: Lifecycle Status Pill Never Overshadows Business Intent */
+.ml-idv-hunk-meta {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.ml-idv-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px;
+  border-radius: var(--ml-r-full);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  background: var(--idv-pending-pill-bg);
+  color: var(--idv-pending-pill-ink);
+}
+
+.ml-idv-status-badge.is-accepted {
+  background: var(--idv-accepted-pill-bg);
+  color: var(--idv-accepted-pill-ink);
+}
+
+.ml-idv-status-badge.is-applied {
+  background: var(--idv-applied-pill-bg);
+  color: var(--idv-applied-pill-ink);
+}
+
+.ml-idv-status-badge.is-rejected {
+  background: var(--idv-rejected-pill-bg);
+  color: var(--idv-rejected-pill-ink);
+}
+
+.ml-idv-hunk-submeta {
+  font-size: 12px;
+  color: var(--ml-color-text-muted);
+}
+
+.ml-idv-hunk-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 100%;
+  padding-top: 1px;
+}
+
+/* Height-Bridged Diff Body */
+.ml-idv-hunk-body {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  transition: height var(--idv-dur) var(--idv-ease);
+}
+
+.ml-idv-ctx-expand {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  margin: 2px 0 4px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ml-color-text-muted);
+  cursor: pointer;
+  border-radius: var(--ml-r-4);
+  transition: color var(--ml-dur-quick) var(--idv-ease);
+}
+
+.ml-idv-ctx-expand:hover {
+  color: var(--ml-color-text);
+}
+
+/* ==========================================================================
+   6. DIFF LINES — INDEPENDENT HORIZONTAL CODE SCROLL & NATURAL PROSE WRAP
+   ========================================================================== */
+.ml-idv-lines {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--ml-r-8);
+  background: var(--idv-ctx-bg);
+  padding: 6px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  font-family: var(--ml-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-idv-lines:not(.is-prose)::-webkit-scrollbar,
+.ml-idv-split:not(.is-prose) .ml-idv-split-col::-webkit-scrollbar {
+  height: 6px;
+}
+
+.ml-idv-lines:not(.is-prose)::-webkit-scrollbar-thumb,
+.ml-idv-split:not(.is-prose) .ml-idv-split-col::-webkit-scrollbar-thumb {
+  background: var(--ml-color-border-strong);
+  border-radius: var(--ml-r-full);
+}
+
+/* Full-width inner track ensures diff tint background covers entire scrolled line */
+.ml-idv-lines-track {
+  display: block;
+  min-width: 100%;
+  width: max-content;
+}
+
+.ml-idv-lines.is-prose {
+  overflow-x: visible;
+  background: transparent;
+  padding: 2px 0;
+  font-family: var(--ml-font-sans);
+  font-variant-numeric: normal;
+}
+
+.ml-idv-lines.is-prose .ml-idv-lines-track {
+  width: 100%;
+  min-width: 0;
+}
+
+.ml-idv-line {
+  display: flex;
+  align-items: baseline;
+  padding: 2.5px 12px;
+  font-size: 12.75px;
+  line-height: 1.65;
+  white-space: pre;
+}
+
+.ml-idv-lines.is-prose .ml-idv-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  font-size: 14px;
+  line-height: 1.72;
+  padding: 5px 10px;
+  border-radius: var(--ml-r-8);
+  margin: 2px 0;
+}
+
+.ml-idv-line.is-ctx {
+  color: var(--ml-color-text-secondary);
+}
+
+.ml-idv-line.is-del {
+  background: var(--idv-del-bg);
+  color: var(--idv-del-ink);
+}
+
+.ml-idv-line.is-add {
+  background: var(--idv-add-bg);
+  color: var(--ml-color-text);
+}
+
+.ml-idv-line.is-resolved {
+  color: var(--ml-color-text);
+}
+
+.ml-idv-line.is-note {
+  color: var(--ml-color-text-muted);
+  font-family: var(--ml-font-sans);
+  font-size: 12.5px;
+  font-style: italic;
+}
+
+.ml-idv-line.is-empty {
+  background: transparent;
+  color: transparent;
+  user-select: none;
+}
+
+.ml-idv-ln {
+  display: none;
+  width: 36px;
+  flex: 0 0 36px;
+  text-align: right;
+  padding-right: 10px;
+  font-family: var(--ml-font-mono);
+  font-size: 11.5px;
+  color: var(--ml-color-text-muted);
+  user-select: none;
+}
+
+.ml-idv.show-meta .ml-idv-ln {
+  display: inline-block;
+}
+
+.ml-idv-sign {
+  width: 16px;
+  flex: 0 0 16px;
+  font-family: var(--ml-font-mono);
+  font-weight: 600;
+  user-select: none;
+  opacity: 0.72;
+}
+
+.ml-idv-text {
+  flex: 1 0 auto;
+}
+
+.ml-idv-lines.is-prose .ml-idv-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ml-idv-word-del {
+  background: var(--idv-del-word);
+  border-radius: 3px;
+  padding: 0 2px;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.ml-idv-word-add {
+  background: var(--idv-add-word);
+  color: var(--idv-add-ink);
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   7. SPLIT MODE SIDE-BY-SIDE GRID
+   ========================================================================== */
+.ml-idv-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--ml-r-8);
+  overflow: hidden;
+  background: var(--idv-ctx-bg);
+  font-family: var(--ml-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-idv-split.is-prose {
+  font-family: var(--ml-font-sans);
+  font-variant-numeric: normal;
+  background: transparent;
+  border-top: 1px solid var(--ml-color-border);
+  border-bottom: 1px solid var(--ml-color-border);
+  border-radius: 0;
+}
+
+.ml-idv-split-col {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  padding: 6px 0;
+}
+
+.ml-idv-split.is-prose .ml-idv-split-col {
+  overflow-x: visible;
+  padding: 8px 6px;
+}
+
+.ml-idv-split-col:first-child {
+  border-right: 1px solid var(--ml-color-border);
+}
+
+.ml-idv-split-label {
+  padding: 2px 12px 6px;
+  font-family: var(--ml-font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ml-color-text-muted);
+}
+
+.ml-idv.is-split .ml-idv-line {
+  font-size: 12.2px;
+  padding: 2.5px 10px;
+}
+
+.ml-idv.is-split .ml-idv-split.is-prose .ml-idv-line {
+  font-size: 13.5px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  padding: 5px 8px;
+}
+
+.ml-idv.is-split .ml-idv-split.is-prose .ml-idv-lines-track {
+  width: 100%;
+  min-width: 0;
+}
+
+.ml-idv.is-split .ml-idv-split.is-prose .ml-idv-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   8. 3-STAGE DECISION & HOST APPLY BAR (All 5 Independent States)
+   ========================================================================== */
+.ml-idv-apply-region {
+  margin-top: 24px;
+}
+
+.ml-idv-apply-region:empty {
+  margin-top: 0;
+}
+
+.ml-idv-status-bar {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--ml-r-12);
+  background: var(--idv-bar-bg);
+  border-left: 3px solid var(--ml-color-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.ml-idv-status-bar.is-ready {
+  border-left-color: var(--idv-add-rail);
+}
+
+.ml-idv-status-bar.is-applying {
+  border-left-color: var(--ml-color-accent);
+}
+
+.ml-idv-status-bar.is-applied {
+  background: var(--idv-add-bg);
+  border-left-color: var(--idv-add-rail);
+}
+
+.ml-idv-status-bar.is-all-rejected {
+  border-left-color: var(--ml-color-border-strong);
+}
+
+.ml-idv-status-bar.is-failed {
+  background: var(--idv-fail-bg);
+  border-left-color: var(--idv-del-rail);
+  border-top: 1px solid var(--idv-fail-border);
+  border-right: 1px solid var(--idv-fail-border);
+  border-bottom: 1px solid var(--idv-fail-border);
+}
+
+.ml-idv-status-copy {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.ml-idv-status-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ml-color-text);
+  line-height: 1.45;
+}
+
+.ml-idv-status-bar.is-failed .ml-idv-status-title {
+  color: var(--idv-del-ink);
+}
+
+.ml-idv-status-bar.is-applied .ml-idv-status-title {
+  color: var(--idv-add-ink);
+}
+
+.ml-idv-status-desc {
+  margin: 3px 0 0;
+  font-size: 12.75px;
+  color: var(--ml-color-text-secondary);
+  line-height: 1.55;
+}
+
+.ml-idv-status-keep {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ml-color-text-muted);
+  line-height: 1.5;
+}
+
+.ml-idv-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+/* Subtle Pulse Dot for Active Host Applying */
+.ml-idv-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ml-r-full);
+  background: var(--ml-color-accent);
+  flex-shrink: 0;
+  animation: mlIdvPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes mlIdvPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.38; transform: scale(0.84); }
+}
+
+/* ==========================================================================
+   9. COMPACT / GALLERY MODE & MOTION LAB PLAYGROUND STAGE HELPERS
+   ========================================================================== */
+.ml-idv.is-compact .ml-idv-header {
+  padding-bottom: 10px;
+}
+
+.ml-idv.is-compact .ml-idv-title {
+  font-size: 15px;
+}
+
+.ml-idv.is-compact .ml-idv-intent {
+  font-size: 12.5px;
+  margin-top: 4px;
+}
+
+.ml-idv.is-compact .ml-idv-toolbar {
+  position: static;
+  padding: 7px 0;
+  margin-bottom: 12px;
+}
+
+.ml-idv.is-compact .ml-idv-sec-head {
+  position: static;
+  padding: 4px 0 6px;
+}
+
+.ml-idv.is-compact .ml-idv-hunk {
+  margin-top: 10px;
+  padding-left: 12px;
+}
+
+.ml-idv.is-compact .ml-idv-hunk-reason {
+  font-size: 13px;
+}
+
+.ml-idv.is-compact .ml-idv-line {
+  font-size: 11.75px;
+  padding: 2px 10px;
+}
+
+.ml-idv.is-compact .ml-idv-apply-region {
+  margin-top: 12px;
+}
+
+.ml-idv.is-compact .ml-idv-status-bar {
+  padding: 10px 12px;
+}
+
+/* Motion Lab Standalone & Context Demo Helpers (Open Editorial Stage, Zero Box-in-Box) */
+.ml-idv-stage {
+  width: 100%;
+  min-width: 0;
+  padding: 18px 20px 24px;
+  background: var(--ml-color-surface);
+  color: var(--ml-color-text);
+  border-radius: var(--ml-r-12);
+}
+
+html[data-theme="dark"] .ml-idv-stage,
+[data-theme="dark"] .ml-idv-stage,
+[data-ml-theme="dark"] .ml-idv-stage {
+  background: var(--ml-color-bg);
+}
+
+.ml-idv-stage--gallery {
+  padding: 12px 14px;
+  background: transparent;
+}
+
+.ml-idv-host-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--ml-color-border);
+  font-size: 12px;
+  color: var(--ml-color-text-muted);
+}
+
+.ml-idv-host-strip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: var(--ml-color-text-secondary);
+}
+
+.ml-idv-host-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--ml-r-8);
+  background: var(--ml-color-surface-subtle);
+  border: 1px solid var(--ml-color-border);
+}
+
+.ml-idv-host-toggle-btn {
+  appearance: none;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: calc(var(--ml-r-8) - 2px);
+  background: transparent;
+  color: var(--ml-color-text-secondary);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ml-idv-host-toggle-btn.is-active {
+  background: var(--ml-color-surface);
+  color: var(--ml-color-text);
+  font-weight: 600;
+}
+
+.ml-idv-ctx-shell {
+  width: 100%;
+  max-width: 920px;
+  min-width: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ml-idv-ctx-agent {
+  min-width: 0;
+  max-width: 100%;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--ml-color-border);
+}
+
+.ml-idv-ctx-kicker {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ml-color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   10. MOBILE RESPONSIVE (<= 640px) — READABLE INTENT + HORIZONTAL CODE SCROLL
+   ========================================================================== */
+@media (max-width: 640px) {
+  .ml-idv-title {
+    font-size: 18.5px;
+  }
+
+  .ml-idv-intent {
+    font-size: 13.5px;
+  }
+
+  .ml-idv-impact-dot {
+    display: none;
+  }
+
+  .ml-idv-toolbar {
+    padding: 8px 0;
+    margin-bottom: 16px;
+    gap: 8px;
+  }
+
+  .ml-idv-tb-left,
+  .ml-idv-tb-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ml-idv-seg[data-idv-desktop-seg] {
+    display: none;
+  }
+
+  .ml-idv-hunk {
+    padding-left: 12px;
+  }
+
+  .ml-idv-hunk-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .ml-idv-hunk-reason {
+    font-size: 13.5px;
+  }
+
+  .ml-idv-hunk-actions {
+    width: 100%;
+  }
+
+  .ml-idv-hunk-actions .ml-idv-btn {
+    flex: 1 1 0;
+    min-height: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .ml-idv-toolbar .ml-idv-btn {
+    min-height: 34px;
+    height: 34px;
+  }
+
+  .ml-idv-kbd {
+    display: none;
+  }
+
+  .ml-idv-line {
+    font-size: 12.25px;
+    padding: 2.5px 10px;
+  }
+
+  .ml-idv-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ml-idv-split-col:first-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--ml-color-border);
+  }
+
+  .ml-idv-status-bar {
+    padding: 12px 13px;
+  }
+
+  .ml-idv-status-actions {
+    width: 100%;
+  }
+
+  .ml-idv-status-actions .ml-idv-btn {
+    flex: 1 1 auto;
+    min-height: 36px;
+    height: 36px;
+  }
+
+  .ml-idv-stage {
+    padding: 12px 12px 18px;
+  }
+}
+
+/* ==========================================================================
+   11. REDUCED MOTION ACCESSIBILITY GUARDS
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ml-idv,
+  .ml-idv *,
+  .ml-idv *::before,
+  .ml-idv *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+.ml-reduced-motion .ml-idv,
+.ml-reduced-motion .ml-idv *,
+.ml-reduced-motion .ml-idv *::before,
+.ml-reduced-motion .ml-idv *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}

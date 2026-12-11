@@ -1,137 +1,684 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Motion Lab — Interactive UI Motion &amp; Component Playground</title>
-  <meta name="description" content="Zero-dependency interactive UI motion studies (12), tactile UI components (8), and easing curves ready to use as a library, Agent Skill, or MCP server with Claude Code, Cursor, and Codex." />
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <link rel="stylesheet" href="./assets/fonts/fonts.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/design-system.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/studies.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/components.css?v=2.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>K motion — 原创交互组件与动效实验室</title>
+  <meta name="description" content="K motion（Motion Lab V3）零依赖原创交互组件与动效实验室：30 个可调参交互组件、44 项动效研究、249 个 Design Tokens、18 个 Primitives 与官方 MCP 接入。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="K motion" />
+  <meta property="og:title" content="K motion — 原创交互组件与动效实验室" />
+  <meta property="og:description" content="K motion（Motion Lab V3）零依赖原创交互组件与动效实验室：30 个可调参交互组件、44 项动效研究、249 个 Design Tokens、18 个 Primitives 与官方 MCP 接入。" />
+  <meta property="og:image" content="https://hmkkaii.github.io/motion-lab/assets/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/media/brand/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/media/brand/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/media/brand/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="./assets/css/design-system.css" />
+  <link rel="stylesheet" href="./assets/css/primitives.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="./assets/css/components/dynamic-status.css" />
+  <link rel="stylesheet" href="./assets/css/components/voice-dictation-bar.css" />
+  <link rel="stylesheet" href="./assets/css/site-shell.css" />
+  <style>
+    /* Editorial Home — Calm Craft Studio · Un-boxed Asymmetric Hierarchy */
+    .home-intro {
+      padding: 40px 0 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .home-intro-copy {
+      max-width: 600px;
+      min-width: 0;
+    }
+
+    .home-h1 {
+      margin: 0;
+      font-size: clamp(28px, 3.4vw, 42px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.034em;
+      color: var(--ml-color-text);
+    }
+
+    .home-lead {
+      margin: 12px 0 0;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--ml-color-text-secondary);
+    }
+
+    .home-intro-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .home-facts {
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ml-color-text-muted);
+      letter-spacing: -0.005em;
+    }
+
+    .home-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Asymmetric Editorial Showcase — 60:40 primary/secondary hierarchy */
+    .home-stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .home-piece {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .home-plate {
+      position: relative;
+      border-radius: var(--ml-r-20);
+      border: 1px solid var(--ml-color-border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .home-plate--primary {
+      min-height: 432px;
+      padding: 36px 28px;
+      background: var(--ml-p-alabaster-200);
+    }
+    [data-theme="dark"] .home-plate--primary {
+      background: var(--ml-p-ink-850);
+    }
+
+    .home-secondary-col {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .home-plate--slate {
+      min-height: 192px;
+      padding: 24px 20px;
+      background: var(--ml-p-alabaster-200);
+      border-color: var(--ml-color-border);
+      align-items: center;
+    }
+    [data-theme="dark"] .home-plate--slate {
+      background: var(--ml-p-ink-850);
+      border-color: var(--ml-color-border);
+    }
+
+    .home-plate--paper {
+      min-height: 192px;
+      padding: 22px 20px;
+      background: var(--ml-color-surface);
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .home-piece-caption {
+      padding: 10px 2px 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .home-piece-meta {
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .home-piece-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ml-color-text);
+    }
+
+    .home-piece-title:hover {
+      color: var(--ml-color-accent);
+    }
+
+    .home-piece-sub {
+      font-size: 12.5px;
+      color: var(--ml-color-text-muted);
+      font-weight: 400;
+    }
+
+    .home-piece-link {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ml-color-text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .home-piece-link:hover {
+      color: var(--ml-color-accent);
+    }
+
+    /* Containment guards for live hero widgets across desktop and narrow mobile */
+    #hero-luma-mount {
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    #hero-luma-mount .uiw-card,
+    #hero-luma-mount .uiw-luma {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    #hero-ds-mount {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    #hero-ds-mount .ml-ds-dock,
+    #hero-ds-mount .ml-ds-vessel {
+      position: relative !important;
+      left: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      margin: 0 auto;
+      max-width: 100%;
+    }
+
+    #hero-vdb-mount {
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    #hero-vdb-mount > div {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .home-vdb-modes {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .home-vdb-chip {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--ml-color-border);
+      background: transparent;
+      color: var(--ml-color-text-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  border-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .home-vdb-chip[aria-pressed="true"] {
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text);
+      border-color: var(--ml-color-border-strong);
+    }
+
+    /* Seamless Transition Directly Into Live Resource Gallery */
+    .home-gallery-section {
+      margin-top: 56px;
+      padding-top: 32px;
+      border-top: 1px solid var(--ml-color-border);
+    }
+
+    .home-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .home-h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -0.022em;
+    }
+
+    .home-section-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Quiet Capability Links Strip */
+    .home-capabilities {
+      margin-top: 56px;
+      padding-top: 28px;
+      border-top: 1px solid var(--ml-color-border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .home-cap-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .home-cap-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ml-color-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .home-cap-item:hover .home-cap-title {
+      color: var(--ml-color-accent);
+    }
+
+    .home-cap-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ml-color-text-secondary);
+    }
+
+    @media (max-width: 1024px) {
+      .home-stage-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .home-intro-right {
+        align-items: flex-start;
+      }
+      .home-plate--primary {
+        min-height: 360px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .home-intro {
+        padding: 24px 0 20px;
+        gap: 16px;
+      }
+      .home-lead {
+        font-size: 14px;
+      }
+      .home-plate--primary {
+        min-height: 300px;
+        padding: 20px 14px;
+      }
+      .home-plate--slate,
+      .home-plate--paper {
+        padding: 18px 14px;
+      }
+      .home-gallery-section {
+        margin-top: 40px;
+        padding-top: 24px;
+      }
+      .home-capabilities {
+        margin-top: 40px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 639px) {
+      #home-gallery-grid .hf-cover {
+        border-radius: 13px;
+      }
+      #home-gallery-grid .hf-cover-scene {
+        padding: 10px;
+      }
+      #home-gallery-grid .cv-pill-dark {
+        padding: 5px 9px;
+        gap: 5px;
+        font-size: 10px;
+        white-space: nowrap;
+      }
+      #home-gallery-grid .cv-diff-line {
+        font-size: 9px;
+        padding: 2px 5px;
+      }
+      #home-gallery-grid .cv-mini-window {
+        padding: 6px;
+        gap: 4px;
+      }
+      #home-gallery-grid [data-item-id="pulse-climate"] .hf-cover-scene > div {
+        width: 92px !important;
+        height: 92px !important;
+      }
+      #home-gallery-grid [data-item-id="bottom-action-sheet"] .hf-cover-scene > div {
+        width: 136px !important;
+        border-radius: 11px !important;
+      }
+    }
+  </style>
 </head>
-<body>
-  <header class="ml-header">
-    <div class="ml-container ml-header-inner">
-      <a class="ml-brand" href="./index.html" aria-label="Motion Lab Home">
-        <span class="ml-brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M4.5 18.5C10.5 18.5 9.5 5.5 19.5 5.5" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="4.5" cy="18.5" r="2" fill="#5E8BFF"/>
-            <circle cx="19.5" cy="5.5" r="2" fill="#FFFFFF"/>
-          </svg>
-        </span>
-        <span>Motion Lab</span>
-        <span class="ml-brand-tag">v2.0</span>
-      </a>
+<body class="hf-body">
+  <header id="hf-header"></header>
 
-      <nav class="ml-nav" aria-label="Primary navigation">
-        <a class="ml-nav-link" href="./index.html" aria-current="page">Studies</a>
-        <a class="ml-nav-link" href="./components.html">Components</a>
-        <a class="ml-nav-link" href="./study.html?id=adaptive-card">Workbench</a>
-        <a class="ml-nav-link" href="./tokens.html">Curve Lab</a>
-        <a class="ml-nav-link" href="./ai.html">Skill &amp; MCP</a>
-        <a class="ml-nav-link" href="./about.html">About</a>
-      </nav>
-
-      <div class="ml-header-actions">
-        <button type="button" class="ml-icon-btn" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Dark</span>
-        </button>
-        <button type="button" class="ml-icon-btn ml-menu-btn" data-mobile-menu-btn aria-label="Toggle navigation menu" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M3 6h14M3 10h14M3 14h14"/>
-          </svg>
-        </button>
+  <main class="hf-wrap">
+    <!-- Compact Editorial Opening -->
+    <section class="home-intro" aria-label="实验室定位">
+      <div class="home-intro-copy">
+        <h1 class="home-h1">交互工艺与动效实验室</h1>
+        <p class="home-lead">先亲手感受界面材质、动效细节与真实交互，再直接获取零依赖源码与 AI 接入指令。</p>
       </div>
-    </div>
-  </header>
+      <div class="home-intro-right">
+        <div class="home-facts">30 组件 · 44 动效 · 249 Tokens · 18 Primitives</div>
+        <div class="home-cta-row">
+          <a class="hf-btn hf-btn--primary" href="./components.html">浏览组件</a>
+          <a class="hf-btn" href="./study.html?id=sheet-snap-detents">进入动效工作台</a>
+        </div>
+      </div>
+    </section>
 
-  <nav class="ml-mobile-nav" data-mobile-nav aria-label="Mobile navigation">
-    <a class="ml-nav-link" href="./index.html" aria-current="page">Studies</a>
-    <a class="ml-nav-link" href="./components.html">Components</a>
-    <a class="ml-nav-link" href="./study.html?id=adaptive-card">Workbench</a>
-    <a class="ml-nav-link" href="./tokens.html">Curve Lab</a>
-    <a class="ml-nav-link" href="./ai.html">Skill &amp; MCP</a>
-    <a class="ml-nav-link" href="./about.html">About</a>
-  </nav>
-
-  <main class="ml-main">
-    <section class="ml-hero">
-      <div class="ml-container ml-hero-grid">
-        <div>
-          <div class="ml-eyebrow">
-            <span class="ml-eyebrow-dot" aria-hidden="true"></span>
-            <span>Interactive UI Building Blocks · Library, Skill &amp; MCP</span>
+    <!-- Editorial Asymmetric Curated Showcase (3 Live Formal Flagship Components) -->
+    <section class="home-stage-grid" aria-label="首屏精选实时作品">
+      <!-- Primary Focal Piece: Live Interactive Luma Control -->
+      <div class="home-piece">
+        <div class="home-plate home-plate--primary">
+          <div id="hero-luma-mount"></div>
+        </div>
+        <div class="home-piece-caption">
+          <div class="home-piece-meta">
+            <a class="home-piece-title" href="./component.html?id=luma-control">Luma Control</a>
+            <span class="home-piece-sub">光学色温调光器 · 直接拖动标尺体验</span>
           </div>
-          <h1>Feel every millisecond,<br/>curve, and interrupt.</h1>
-          <p>
-            Motion Lab is an independent, zero-dependency studio with <strong>12 live motion studies</strong>
-            and <strong>8 interactive UI components</strong>. Click, hover, interrupt, tune live parameters
-            in the Workbench, or connect it directly to <strong>Claude Code</strong>, <strong>Cursor</strong>,
-            and <strong>Codex</strong> via <code>llms.txt</code>, Agent Skill, or MCP.
-          </p>
-          <div class="ml-hero-actions">
-            <a class="ml-btn ml-btn-primary" href="#studies">Explore 12 Studies</a>
-            <a class="ml-btn" href="./components.html">8 UI Components</a>
-            <a class="ml-btn" href="./ai.html">Skill &amp; MCP Setup</a>
+          <a class="home-piece-link" href="./component.html?id=luma-control">打开详情 →</a>
+        </div>
+      </div>
+
+      <!-- Secondary Editorial Column: Two distinct active-state pieces -->
+      <div class="home-secondary-col">
+        <div class="home-piece">
+          <div class="home-plate home-plate--slate">
+            <div id="hero-ds-mount"></div>
+          </div>
+          <div class="home-piece-caption">
+            <div class="home-piece-meta">
+              <a class="home-piece-title" href="./component.html?id=dynamic-status">Dynamic Status</a>
+              <span class="home-piece-sub">多任务连续变形胶囊 · 点击展开队列</span>
+            </div>
+            <a class="home-piece-link" href="./component.html?id=dynamic-status">详情 →</a>
           </div>
         </div>
 
-        <div class="ml-hero-metrics" aria-label="Lab highlights">
-          <div class="ml-metric">
-            <div class="ml-metric-val">20</div>
-            <div class="ml-metric-label">Live Blocks</div>
+        <div class="home-piece">
+          <div class="home-plate home-plate--paper">
+            <div id="hero-vdb-mount"></div>
+            <div class="home-vdb-modes" role="group" aria-label="切换语音演示状态">
+              <button type="button" class="home-vdb-chip" data-vdb-state="listening" aria-pressed="true">听写声纹</button>
+              <button type="button" class="home-vdb-chip" data-vdb-state="review" aria-pressed="false">转写审阅</button>
+            </div>
           </div>
-          <div class="ml-metric">
-            <div class="ml-metric-val">6</div>
-            <div class="ml-metric-label">Easing Curves</div>
-          </div>
-          <div class="ml-metric">
-            <div class="ml-metric-val">MCP</div>
-            <div class="ml-metric-label">AI Ready</div>
+          <div class="home-piece-caption">
+            <div class="home-piece-meta">
+              <a class="home-piece-title" href="./component.html?id=voice-dictation-bar">Voice Dictation Bar</a>
+              <span class="home-piece-sub">声纹听写与光标插入 · 实时状态</span>
+            </div>
+            <a class="home-piece-link" href="./component.html?id=voice-dictation-bar">详情 →</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="ml-container" id="studies" aria-label="Interactive motion studies">
-      <div class="ml-toolbar">
-        <div class="ml-filter-pills" id="ml-filters" role="group" aria-label="Filter by category"></div>
-        <div style="display:flex;align-items:center;gap:10px;flex:0 1 340px;justify-content:flex-end;">
-          <span class="ml-card-spec" id="ml-visible-count">12 / 12</span>
-          <div class="ml-search-wrap">
-            <svg class="ml-search-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/>
-            </svg>
-            <input id="ml-search" class="ml-search-input" type="search" placeholder="Search studies..." aria-label="Search motion studies" />
+    <!-- Direct Transition Into Resource Gallery -->
+    <section class="home-gallery-section" aria-label="作品画廊">
+      <div class="home-section-head">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <h2 class="home-h2">精选作品画廊</h2>
+          <div class="hf-seg" role="tablist" aria-label="切换组件或动效">
+            <button type="button" class="hf-seg-btn" id="home-tab-comp" role="tab" aria-selected="true">组件 30</button>
+            <button type="button" class="hf-seg-btn" id="home-tab-study" role="tab" aria-selected="false">动效 44</button>
           </div>
+        </div>
+        <div class="home-section-actions">
+          <a class="hf-btn hf-btn--sm" id="home-view-all-link" href="./components.html">查看全部 30 个组件 →</a>
         </div>
       </div>
 
-      <div class="ml-gallery" id="ml-gallery"></div>
+      <div class="hf-grid" id="home-gallery-grid"></div>
+    </section>
+
+    <!-- Quiet Capability Links -->
+    <section class="home-capabilities" aria-label="实验室基础设施">
+      <a class="home-cap-item" href="./tokens.html#curves">
+        <span class="home-cap-title"><span>Curve Lab</span><span>→</span></span>
+        <p class="home-cap-desc">6 条核心缓动曲线同台对比，支持一键同步出发验证物理减速与弹性过冲手感。</p>
+      </a>
+      <a class="home-cap-item" href="./tokens.html">
+        <span class="home-cap-title"><span>Design System</span><span>→</span></span>
+        <p class="home-cap-desc">查阅 249 个 --ml-* 语义与基础 Token 及 18 个零依赖 Primitives 实时交互规范。</p>
+      </a>
+      <a class="home-cap-item" href="./ai.html">
+        <span class="home-cap-title"><span>Skill &amp; MCP</span><span>→</span></span>
+        <p class="home-cap-desc">提供 Python 与 Node 官方 NDJSON MCP 服务（8 工具 / 4 资源）及结构化 AI 集成指令。</p>
+      </a>
     </section>
   </main>
 
-  <footer class="ml-footer">
-    <div class="ml-container ml-footer-inner">
-      <div>
-        <strong>Motion Lab v2.0</strong> — Independent interactive UI motion workbench by <strong>kai</strong>.
-      </div>
-      <div>
-        <a href="./llms.txt">llms.txt</a> ·
-        <a href="./registry.json">registry.json</a> ·
-        <a href="./ai.html">Skill &amp; MCP</a> ·
-        <a href="./about.html">Licenses</a> ·
-        <a href="https://github.com/hmkkaii/motion-lab" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </div>
-    </div>
-  </footer>
+  <footer id="hf-footer"></footer>
 
-  <script src="./assets/js/app.js?v=2.0.0"></script>
-  <script src="./assets/js/studies-data.js?v=2.0.0"></script>
-  <script src="./assets/js/studies-runtime.js?v=2.0.0"></script>
-  <script src="./assets/js/home.js?v=2.0.0"></script>
+  <script src="./assets/js/site-shell.js"></script>
+  <script src="./assets/js/preview-covers.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const HF = window.KMotionSite;
+      if (!window.MotionLabApp && HF) {
+        window.MotionLabApp = {
+          escapeHtml: HF.esc,
+          copyText: HF.copyText,
+          showToast: HF.showToast,
+          applyTheme: HF.applyTheme,
+          isReducedMotion(el) {
+            if (document.body && document.body.classList.contains("ml-reduced-motion")) return true;
+            if (el && el.closest && el.closest(".ml-reduced-motion")) return true;
+            return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+          }
+        };
+      }
+    })();
+  </script>
+  <script src="./assets/js/components/registry.js"></script>
+  <script src="./assets/js/components/luma-control.js"></script>
+  <script src="./assets/js/components/dynamic-status.js"></script>
+  <script src="./assets/js/components/voice-dictation-bar.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const HF = window.KMotionSite;
+      const CV = window.MotionLabCovers;
+      if (!HF || !CV) return;
+      HF.mountShell("home");
+
+      // 1. Mount REAL formal Luma Control on the primary warm-stone plinth
+      const lumaMount = document.getElementById("hero-luma-mount");
+      if (window.MotionLabComponents && lumaMount) {
+        window.MotionLabComponents.mountComponent("luma-control", lumaMount, { mode: "preview" });
+      }
+
+      // 2. Mount REAL formal Dynamic Status in active 2-task state (never idle)
+      const dsMount = document.getElementById("hero-ds-mount");
+      if (window.MotionLabDynamicStatus && dsMount) {
+        const dsInst = window.MotionLabDynamicStatus.create(dsMount, {
+          theme: "dark",
+          autoDismissMs: 0
+        });
+        dsInst.upsertTask({
+          id: "t-1",
+          title: "motion-assets.zip",
+          label: "motion-assets.zip",
+          status: "running",
+          progressMode: "determinate",
+          percent: 68,
+          detail: "2.4 / 3.5 MB"
+        });
+        dsInst.upsertTask({
+          id: "t-2",
+          title: "design-tokens.json",
+          label: "design-tokens.json",
+          status: "running",
+          progressMode: "determinate",
+          percent: 84,
+          detail: "正在校验语义色对"
+        });
+        window.addEventListener("beforeunload", () => dsInst && dsInst.destroy && dsInst.destroy());
+      }
+
+      // 3. Mount REAL formal Voice Dictation Bar in active listening state with toggle to review
+      const vdbMount = document.getElementById("hero-vdb-mount");
+      let vdbInst = null;
+      if (window.MotionLabVoiceDictationBar && vdbMount) {
+        const hiddenTarget = document.createElement("textarea");
+        hiddenTarget.hidden = true;
+        hiddenTarget.value = "请根据 K motion 设计系统收紧首页留白。";
+        vdbMount.appendChild(hiddenTarget);
+
+        const vdbSlot = document.createElement("div");
+        vdbSlot.style.width = "100%";
+        vdbSlot.style.display = "flex";
+        vdbSlot.style.justifyContent = "center";
+        vdbMount.appendChild(vdbSlot);
+
+        vdbInst = window.MotionLabVoiceDictationBar.create(vdbSlot, {
+          variant: "standalone",
+          theme: "auto",
+          showDisclosure: false,
+          reviewMaxWidth: 420,
+          targetEl: hiddenTarget,
+          targetLabel: "首页草稿"
+        });
+        vdbInst.start();
+
+        document.querySelectorAll("[data-vdb-state]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const st = btn.dataset.vdbState;
+            document.querySelectorAll("[data-vdb-state]").forEach((b) => {
+              b.setAttribute("aria-pressed", String(b === btn));
+            });
+            if (!vdbInst) return;
+            if (st === "review") {
+              const cur = vdbInst.getState().phase;
+              if (cur === "idle") vdbInst.start();
+              window.setTimeout(() => {
+                if (vdbInst && (vdbInst.getState().phase === "listening" || vdbInst.getState().phase === "paused")) {
+                  vdbInst.stop();
+                }
+              }, 80);
+            } else {
+              vdbInst.cancel();
+              vdbInst.start();
+            }
+          });
+        });
+        window.addEventListener("beforeunload", () => vdbInst && vdbInst.destroy && vdbInst.destroy());
+      }
+
+      // 4. Resource Gallery showing 8 OTHER flagship works (not duplicating hero 3)
+      const grid = document.getElementById("home-gallery-grid");
+      const tabComp = document.getElementById("home-tab-comp");
+      const tabStudy = document.getElementById("home-tab-study");
+      const viewAllLink = document.getElementById("home-view-all-link");
+      const mqMobile = window.matchMedia("(max-width: 520px)");
+      let activeKind = "component";
+      let catalog = { components: [], motions: [] };
+
+      const HERO_IDS = new Set(["luma-control", "dynamic-status", "voice-dictation-bar"]);
+      const HOME_GALLERY_COMP_ORDER = [
+        "product-card",
+        "pulse-climate",
+        "inline-diff-viewer",
+        "bottom-action-sheet",
+        "ai-composer",
+        "artifact-preview",
+        "file-tree-explorer",
+        "optical-control"
+      ];
+
+      function sortCurated(list, order) {
+        const idx = new Map(order.map((id, i) => [id, i]));
+        return list.slice().sort((a, b) => {
+          const ia = idx.has(a.id) ? idx.get(a.id) : 999;
+          const ib = idx.has(b.id) ? idx.get(b.id) : 999;
+          return ia - ib;
+        });
+      }
+
+      function paintGallery() {
+        const compactMobile = mqMobile.matches;
+        const list = activeKind === "component"
+          ? sortCurated(catalog.components.filter((c) => !HERO_IDS.has(c.id)), HOME_GALLERY_COMP_ORDER).slice(0, 8)
+          : sortCurated(catalog.motions, CV.STUDY_CURATED_ORDER).slice(0, 8);
+        grid.innerHTML = list.map((item) => CV.renderGalleryItemHtml(item, { kind: activeKind, compactMobile })).join("");
+        CV.wireInteractiveCovers(grid);
+        CV.bindBookmarkDelegates(grid);
+        tabComp.setAttribute("aria-selected", String(activeKind === "component"));
+        tabStudy.setAttribute("aria-selected", String(activeKind === "study"));
+        viewAllLink.href = activeKind === "component" ? "./components.html" : "./studies.html";
+        viewAllLink.textContent = activeKind === "component"
+          ? `查看全部 ${catalog.components.length || 30} 个组件 →`
+          : `查看全部 ${catalog.motions.length || 44} 项动效 →`;
+      }
+
+      tabComp.addEventListener("click", () => { activeKind = "component"; paintGallery(); });
+      tabStudy.addEventListener("click", () => { activeKind = "study"; paintGallery(); });
+      if (mqMobile.addEventListener) mqMobile.addEventListener("change", paintGallery);
+
+      HF.loadCatalog().then((cat) => {
+        catalog = cat;
+        paintGallery();
+      });
+    })();
+  </script>
 </body>
 </html>

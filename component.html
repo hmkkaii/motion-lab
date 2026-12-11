@@ -1,0 +1,3982 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>组件详情 — K motion</title>
+  <meta name="description" content="K motion 交互组件实时体验舞台：按需加载组件运行时，支持紧凑器件与完整产品场景自适应展示、实时调参、零依赖源码导出与 AI 接入指令。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="K motion" />
+  <meta property="og:title" content="组件详情 — K motion" />
+  <meta property="og:description" content="K motion 交互组件实时体验舞台：按需加载组件运行时，支持紧凑器件与完整产品场景自适应展示、实时调参、零依赖源码导出与 AI 接入指令。" />
+  <meta property="og:image" content="https://hmkkaii.github.io/motion-lab/assets/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/media/brand/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/media/brand/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/media/brand/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="./assets/css/design-system.css" />
+  <link rel="stylesheet" href="./assets/css/primitives.css" />
+  <link rel="stylesheet" href="./assets/css/site-shell.css" />
+  <style>
+    /* ==========================================================================
+     * K motion · Unified Adaptive Component Detail Page
+     * - Compact Mode: Natural physical scale on architectural plinth/obsidian/canvas
+     * - Context Mode: Full 1280px pure product canvas (ZERO dot-grid) + overlay drawer
+     * - Mobile Mode (<= 639px): Large tactile stage + 1px accordions + safe-area CTA bar
+     * ========================================================================== */
+    .ml-reduced-motion *,
+    .ml-reduced-motion *::before,
+    .ml-reduced-motion *::after {
+      animation-delay: 0ms !important;
+      transition-delay: 0ms !important;
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    .cp-main {
+      flex: 1 0 auto;
+      padding: var(--ml-space-6) 0 var(--ml-space-10);
+    }
+
+    /* Non-destructive fallback notice for unknown ?id= */
+    .cp-fallback-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      margin-bottom: var(--ml-space-4);
+      border-radius: var(--ml-r-12);
+      border: 1px solid color-mix(in srgb, var(--ml-color-accent) 28%, var(--ml-color-border));
+      background: var(--ml-color-accent-soft);
+      color: var(--ml-color-text);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .cp-fallback-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cp-fallback-link {
+      font-weight: 600;
+      color: var(--ml-color-accent);
+      white-space: nowrap;
+    }
+
+    .cp-fallback-link:hover {
+      text-decoration: underline;
+    }
+
+    .cp-fallback-dismiss {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--ml-color-text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .cp-fallback-dismiss:hover {
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text);
+    }
+
+    /* Top Return Row + Switcher + Context Quick Scenarios */
+    .cp-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-3);
+      flex-wrap: wrap;
+      margin-bottom: var(--ml-space-5);
+    }
+
+    .cp-crumbs {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ml-space-2);
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .cp-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 10px 0 6px;
+      border-radius: var(--ml-r-8);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ml-color-text-secondary);
+      white-space: nowrap;
+      transition: background-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .cp-back-link:hover {
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text);
+    }
+
+    .cp-sep {
+      color: var(--ml-color-text-muted);
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .cp-sep:has(+ #cp-scenario-seg[hidden]) {
+      display: none;
+    }
+
+    .cp-switcher-wrap {
+      width: 246px;
+      max-width: 100%;
+    }
+
+    .cp-switcher-wrap .ml-p-select {
+      height: 34px;
+      font-size: 13px;
+      font-weight: 500;
+      border-color: var(--ml-color-border);
+      background: var(--ml-color-surface);
+    }
+
+    .cp-topbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .cp-slug-badge {
+      font-family: var(--ml-font-mono);
+      font-size: 11.5px;
+      color: var(--ml-color-text-muted);
+    }
+
+    .cp-bookmark-btn[aria-pressed="true"] {
+      color: var(--ml-color-accent);
+      border-color: var(--ml-color-accent);
+    }
+
+    /* Header: Title + 1-line Subtitle + Mode-Specific Action Hierarchy */
+    .cp-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--ml-space-5);
+      flex-wrap: wrap;
+      padding-bottom: var(--ml-space-5);
+    }
+
+    .cp-title-col {
+      min-width: 0;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cp-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cp-h1 {
+      margin: 0;
+      font-size: clamp(24px, 2.7vw, 31px);
+      font-weight: 680;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ml-color-text);
+    }
+
+    .cp-cat {
+      font-size: 12.5px;
+      color: var(--ml-color-text-muted);
+      font-weight: 500;
+    }
+
+    .cp-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ml-color-text-secondary);
+    }
+
+    .cp-mob-reset {
+      display: none;
+    }
+
+    .cp-toolbar {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ml-space-2);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .cp-param-toggle[aria-expanded="true"] {
+      background: var(--ml-color-surface-subtle);
+      border-color: var(--ml-color-border-strong);
+      color: var(--ml-color-text);
+    }
+
+    .cp-param-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ml-color-accent);
+      display: none;
+    }
+
+    .cp-param-toggle[aria-expanded="true"] .cp-param-dot {
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+     * COMPACT MODE STAGE + ON-DEMAND RIGHT PARAMETER RAIL
+     * ========================================================================== */
+    .cp-compact-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ml-space-6);
+      align-items: start;
+    }
+
+    .cp-compact-workspace.has-params {
+      grid-template-columns: minmax(0, 1fr) 312px;
+    }
+
+    @media (max-width: 1024px) {
+      .cp-compact-workspace.has-params {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .cp-compact-wrap {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cp-compact-stage {
+      position: relative;
+      min-height: 488px;
+      padding: var(--ml-space-10) var(--ml-space-6);
+      border-radius: var(--ml-r-16);
+      border: 1px solid var(--ml-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: clip;
+      transition: background-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  border-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .cp-compact-stage.is-plinth {
+      background: var(--ml-p-alabaster-200);
+    }
+    html[data-theme="dark"] .cp-compact-stage.is-plinth {
+      background: var(--ml-p-ink-850);
+    }
+
+    .cp-compact-stage.is-obsidian {
+      background: var(--ml-p-ink-900);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: var(--ml-p-ink-100);
+    }
+    html[data-theme="dark"] .cp-compact-stage.is-obsidian {
+      background: var(--ml-p-ink-950);
+      border-color: var(--ml-color-border);
+    }
+
+    .cp-compact-stage.is-canvas {
+      background: var(--ml-color-surface);
+    }
+
+    .cp-mount-slot {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Clean centered inline layout for Dynamic Status & Voice Dictation Bar compact stages */
+    #cp-compact-mount .ml-ds-dock {
+      position: relative !important;
+      left: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      margin: 0 auto;
+      max-width: 100%;
+    }
+
+    .cp-vdb-stage {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .cp-vdb-slot {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .cp-vdb-modes {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cp-vdb-chip {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--ml-color-border);
+      background: transparent;
+      color: var(--ml-color-text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  border-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .cp-vdb-chip:hover {
+      color: var(--ml-color-text);
+      border-color: var(--ml-color-border-strong);
+    }
+
+    .cp-vdb-chip[aria-pressed="true"] {
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text);
+      border-color: var(--ml-color-border-strong);
+    }
+
+    .cp-stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-3);
+      flex-wrap: wrap;
+      padding: 12px 2px 0;
+      font-size: 12.5px;
+      color: var(--ml-color-text-muted);
+    }
+
+    .cp-state-readout {
+      font-family: var(--ml-font-mono);
+      font-size: 12px;
+      color: var(--ml-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+
+    .cp-stage-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .cp-quiet-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ml-color-text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  border-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .cp-quiet-btn:hover {
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text);
+    }
+
+    .cp-quiet-btn[aria-pressed="true"] {
+      background: var(--ml-color-accent-soft);
+      border-color: color-mix(in srgb, var(--ml-color-accent) 30%, transparent);
+      color: var(--ml-color-accent);
+    }
+
+    .cp-param-rail {
+      min-width: 0;
+      border-left: 1px solid var(--ml-color-border);
+      padding: 4px 0 4px var(--ml-space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--ml-space-4);
+    }
+
+    @media (max-width: 1024px) {
+      .cp-param-rail {
+        border-left: 0;
+        border-top: 1px solid var(--ml-color-border);
+        padding: var(--ml-space-5) 0 0;
+      }
+    }
+
+    .cp-rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-2);
+    }
+
+    .cp-rail-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 620;
+      color: var(--ml-color-text);
+    }
+
+    .cp-rail-hint {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ml-color-text-muted);
+    }
+
+    .cp-controls-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ml-space-4);
+    }
+
+    .cp-ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cp-ctrl-label {
+      font-size: var(--ml-text-caption-size);
+      color: var(--ml-color-text-secondary);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+     * CONTEXT MODE STAGE (1280px Pure Product Surface · ZERO Dot-Grid)
+     * ========================================================================== */
+    .cp-stage-shell {
+      position: relative;
+      width: 100%;
+      border-radius: var(--ml-r-16);
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-surface);
+      overflow: hidden;
+    }
+
+    .cp-stage-shell.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      border-radius: 0;
+      border: 0;
+      background: var(--ml-color-surface);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cp-fs-bar {
+      display: none;
+      height: 52px;
+      padding: 0 var(--ml-space-6);
+      border-bottom: 1px solid var(--ml-color-border);
+      background: var(--ml-color-surface);
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-3);
+      flex-shrink: 0;
+    }
+
+    .cp-stage-shell.is-fullscreen .cp-fs-bar {
+      display: flex;
+    }
+
+    .cp-fs-title {
+      font-size: 14px;
+      font-weight: 620;
+      color: var(--ml-color-text);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cp-fs-sub {
+      font-size: 12px;
+      font-weight: 450;
+      color: var(--ml-color-text-muted);
+    }
+
+    .cp-stage-body {
+      width: 100%;
+      min-height: 520px;
+      background: var(--ml-color-surface);
+    }
+
+    .cp-stage-shell.is-fullscreen .cp-stage-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .cp-standalone-wrap {
+      min-height: 480px;
+      padding: var(--ml-space-10) var(--ml-space-6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ml-color-bg);
+    }
+
+    .cp-standalone-inner {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .cp-generic-ctx {
+      padding: var(--ml-space-6) var(--ml-space-5);
+      background: var(--ml-color-surface);
+      min-height: 480px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .cp-generic-ctx > * {
+      width: 100%;
+      max-width: 1120px;
+      min-width: 0;
+      margin-inline: auto;
+    }
+
+    .cp-loading {
+      min-height: 260px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--ml-color-text-muted);
+      padding: 36px 16px;
+      text-align: center;
+    }
+
+    /* Scenario 1: Product Card 4-Col Pure Storefront */
+    .dcx-storefront {
+      padding: var(--ml-space-6) var(--ml-space-6) var(--ml-space-8);
+      background: var(--ml-color-surface);
+    }
+
+    .dcx-store-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-4);
+      flex-wrap: wrap;
+      padding-bottom: var(--ml-space-5);
+      margin-bottom: var(--ml-space-6);
+      border-bottom: 1px solid var(--ml-color-border);
+    }
+
+    .dcx-store-brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dcx-store-brand strong {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ml-color-text);
+    }
+
+    .dcx-store-brand span {
+      font-size: 12.5px;
+      color: var(--ml-color-text-muted);
+    }
+
+    .dcx-bag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--ml-r-full);
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-surface);
+      color: var(--ml-color-text);
+      font-size: 12.5px;
+      font-weight: 550;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  background-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .dcx-bag-pill:hover {
+      border-color: var(--ml-color-border-strong);
+      background: var(--ml-color-surface-subtle);
+    }
+
+    .dcx-bag-count {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--ml-r-full);
+      background: var(--ml-color-text);
+      color: var(--ml-color-surface);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dcx-bag-count.is-empty {
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text-muted);
+    }
+
+    .dcx-bag-tray {
+      margin-top: var(--ml-space-6);
+      padding-top: var(--ml-space-4);
+      border-top: 1px solid var(--ml-color-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dcx-bag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .dcx-bag-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .dcx-bag-thumb {
+      width: 34px;
+      height: 42px;
+      border-radius: 5px;
+      object-fit: cover;
+      background: var(--ml-p-alabaster-200);
+      flex-shrink: 0;
+    }
+
+    .dcx-bag-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--ml-color-border);
+      font-size: 12.5px;
+      color: var(--ml-color-text-muted);
+    }
+
+    .dcx-bag-foot strong {
+      color: var(--ml-color-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Scenario 2: Inline Diff Viewer Full-Width Open Surface */
+    .dcx-diff-wrap {
+      padding: var(--ml-space-6) var(--ml-space-8) var(--ml-space-8);
+      background: var(--ml-color-surface);
+    }
+
+    /* Scenario 3: AI Composer + Artifact Preview Resizable Split Workspace */
+    .dcx-ai-workbench {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      background: var(--ml-color-surface);
+    }
+
+    .dcx-ai-topbar {
+      min-height: 46px;
+      padding: 8px 18px;
+      border-bottom: 1px solid var(--ml-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--ml-color-surface);
+    }
+
+    .dcx-ai-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 620;
+      color: var(--ml-color-text);
+    }
+
+    .dcx-ai-meta {
+      font-size: 12px;
+      color: var(--ml-color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dcx-ai-split {
+      display: grid;
+      grid-template-columns: minmax(320px, var(--ap-left-pct, 46%)) 9px minmax(340px, 1fr);
+      min-height: 620px;
+    }
+
+    .cp-stage-shell.is-fullscreen .dcx-ai-split {
+      min-height: calc(100vh - 98px);
+    }
+
+    .dcx-ai-split.is-collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dcx-ai-split.is-collapsed .ap-resizer,
+    .dcx-ai-split.is-collapsed .dcx-ai-right {
+      display: none;
+    }
+
+    .dcx-ai-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--ml-color-surface);
+    }
+
+    .dcx-ai-split.is-collapsed .dcx-ai-left {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .dcx-ai-thread {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 20px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 410px;
+    }
+
+    .cp-stage-shell.is-fullscreen .dcx-ai-thread {
+      max-height: none;
+    }
+
+    .dcx-chat-user {
+      align-self: flex-end;
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .dcx-chat-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .dcx-chat-tag {
+      font-family: var(--ml-font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--ml-color-surface);
+      border: 1px solid var(--ml-color-border);
+      color: var(--ml-color-text-secondary);
+    }
+
+    .dcx-chat-ai {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--ml-color-text);
+    }
+
+    .dcx-chat-ai-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--ml-color-text-muted);
+    }
+
+    .dcx-artifact-chip {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-bg);
+      color: var(--ml-color-text);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .dcx-artifact-chip:hover {
+      border-color: var(--ml-color-border-strong);
+      background: var(--ml-color-surface-subtle);
+    }
+
+    .dcx-ai-context-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 0 20px 8px;
+    }
+
+    .dcx-ctx-pill {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: var(--ml-r-full);
+      border: 1px solid var(--ml-color-border);
+      background: transparent;
+      color: var(--ml-color-text-secondary);
+      font-family: var(--ml-font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .dcx-ctx-pill:hover {
+      border-color: var(--ml-color-border-strong);
+      color: var(--ml-color-text);
+    }
+
+    .dcx-ai-dock {
+      padding: 8px 18px 18px;
+      margin-top: auto;
+    }
+
+    .dcx-ai-right {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--ml-color-surface);
+    }
+
+    .dcx-ai-right .ap-root {
+      min-height: 620px;
+      flex: 1 1 auto;
+    }
+
+    @media (max-width: 880px) {
+      .dcx-ai-split {
+        grid-template-columns: minmax(0, 1fr) !important;
+        min-height: 500px;
+      }
+      .dcx-ai-split .ap-resizer {
+        display: none !important;
+      }
+      .dcx-ai-split[data-mobile-view="chat"] .dcx-ai-right {
+        display: none;
+      }
+      .dcx-ai-split[data-mobile-view="preview"] .dcx-ai-left {
+        display: none;
+      }
+      .dcx-ai-right .ap-root {
+        min-height: 460px;
+      }
+    }
+
+    /* Slide-Out Overlay Drawer (Context Mode — NEVER Squeezes Stage!) */
+    .dcx-drawer-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 170;
+      background: var(--ml-color-scrim);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .dcx-drawer-scrim.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .dcx-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(384px, 92vw);
+      z-index: 180;
+      background: var(--ml-color-surface);
+      border-left: 1px solid var(--ml-color-border-strong);
+      box-shadow: var(--ml-elevation-lg);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      visibility: hidden;
+      transition: transform var(--ml-dur-base) var(--ml-ease-smooth-out),
+                  visibility 0ms linear var(--ml-dur-base);
+    }
+
+    .dcx-drawer.is-open {
+      transform: translateX(0);
+      visibility: visible;
+      transition: transform var(--ml-dur-base) var(--ml-ease-smooth-out),
+                  visibility 0ms linear 0ms;
+    }
+
+    .dcx-drawer-head {
+      height: 56px;
+      padding: 0 var(--ml-space-5);
+      border-bottom: 1px solid var(--ml-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .dcx-drawer-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 620;
+      color: var(--ml-color-text);
+    }
+
+    .dcx-drawer-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: var(--ml-space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--ml-space-6);
+    }
+
+    .dcx-drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ml-space-4);
+    }
+
+    .dcx-drawer-section + .dcx-drawer-section {
+      padding-top: var(--ml-space-5);
+      border-top: 1px solid var(--ml-color-border);
+    }
+
+    .dcx-drawer-label {
+      font-size: 12px;
+      font-weight: 620;
+      color: var(--ml-color-text-muted);
+    }
+
+    .dcx-drawer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+     * DESKTOP BOTTOM SOURCE & DESIGN NOTES (1px Hairline, Zero Box-in-Box)
+     * ========================================================================== */
+    .cp-section {
+      margin-top: var(--ml-space-10);
+      padding-top: var(--ml-space-8);
+      border-top: 1px solid var(--ml-color-border);
+      scroll-margin-top: 76px;
+    }
+
+    .cp-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-4);
+      flex-wrap: wrap;
+      margin-bottom: var(--ml-space-4);
+    }
+
+    .cp-sec-left {
+      display: flex;
+      align-items: center;
+      gap: var(--ml-space-4);
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .cp-sec-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 640;
+      letter-spacing: -0.02em;
+      color: var(--ml-color-text);
+    }
+
+    .cp-sec-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ml-space-2);
+      flex-wrap: wrap;
+    }
+
+    .cp-code-lead {
+      margin: 0 0 var(--ml-space-3);
+      font-size: 13px;
+      color: var(--ml-color-text-secondary);
+      line-height: 1.55;
+    }
+
+    .cp-code-pre {
+      margin: 0;
+      padding: var(--ml-space-5);
+      border-radius: var(--ml-r-12);
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-surface);
+      color: var(--ml-color-text);
+      font-family: var(--ml-font-mono);
+      font-size: 12px;
+      line-height: 1.62;
+      max-height: 440px;
+      overflow: auto;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    .cp-code-pre.is-prompt {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cp-notes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--ml-space-8) var(--ml-space-10);
+      margin-top: var(--ml-space-5);
+    }
+
+    @media (max-width: 760px) {
+      .cp-notes-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--ml-space-6);
+      }
+    }
+
+    .cp-note-col h3 {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      font-weight: 620;
+      color: var(--ml-color-text);
+    }
+
+    .cp-note-col p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ml-color-text-secondary);
+    }
+
+    .cp-note-col ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ml-color-text-secondary);
+    }
+
+    .cp-fold {
+      margin-top: var(--ml-space-6);
+      padding-top: var(--ml-space-4);
+      border-top: 1px solid var(--ml-color-border);
+    }
+
+    .cp-fold summary {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ml-color-text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    .cp-fold summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .cp-fold summary::after {
+      content: "+";
+      font-family: var(--ml-font-mono);
+      font-size: 14px;
+      color: var(--ml-color-text-muted);
+    }
+
+    .cp-fold[open] summary::after {
+      content: "−";
+    }
+
+    /* ==========================================================================
+     * MOBILE ACCORDIONS + STICKY SAFE-AREA DUAL CTA BAR (<= 639px)
+     * ========================================================================== */
+    .cp-mob-accordions,
+    .cp-mob-bottom-bar {
+      display: none;
+    }
+
+    /* Keep overflow safety without stretching natural physical widths of compact widgets on desktop */
+    .cp-mount-slot > *,
+    .cp-stage-body > * {
+      min-width: 0;
+    }
+
+    .cp-stage-body .ml-idv-scroll,
+    .cp-stage-body .ml-idv-code-wrap,
+    .cp-stage-body pre {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 639px) {
+      .cp-mount-slot > *,
+      .cp-stage-body > *,
+      .cp-mount-slot .uiw-card,
+      .cp-mount-slot .uiw-luma,
+      .cp-stage-body .uiw-card,
+      .cp-stage-body .uiw-luma {
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .cp-main {
+        padding: 12px 0 calc(108px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .cp-topbar {
+        margin-bottom: 10px;
+        gap: 8px;
+      }
+
+      .cp-sep,
+      .cp-slug-badge,
+      #cp-scenario-seg,
+      .cp-toolbar,
+      .cp-param-rail,
+      .cp-desktop-only,
+      #hf-footer {
+        display: none !important;
+      }
+
+      .cp-crumbs {
+        flex: 0 0 auto;
+      }
+
+      .cp-topbar-right {
+        flex: 1 1 auto;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+      }
+
+      .cp-switcher-wrap {
+        width: auto;
+        flex: 1 1 auto;
+        max-width: 214px;
+        min-width: 0;
+      }
+
+      .cp-header {
+        padding-bottom: 14px;
+        gap: 6px;
+      }
+
+      .cp-h1 {
+        font-size: clamp(23px, 6.2vw, 28px);
+      }
+
+      .cp-title-col {
+        width: 100%;
+      }
+
+      .cp-desc {
+        font-size: 13.5px;
+      }
+
+      .cp-mob-reset {
+        display: inline-flex;
+        align-items: center;
+        border: 0;
+        background: transparent;
+        padding: 4px 6px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ml-color-text-muted);
+        cursor: pointer;
+        white-space: nowrap;
+        margin-left: auto;
+      }
+
+      .cp-compact-stage {
+        min-height: 276px;
+        padding: 20px 12px;
+      }
+
+      .cp-stage-body {
+        min-height: 276px;
+      }
+
+      .dcx-storefront,
+      .dcx-diff-wrap,
+      .cp-generic-ctx,
+      .cp-standalone-wrap {
+        padding: 14px 12px;
+        min-height: 260px;
+      }
+
+      .dcx-store-bar {
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+        gap: 10px;
+      }
+
+      .dcx-store-bar .hf-seg {
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .dcx-ai-topbar {
+        padding: 8px 12px;
+      }
+
+      .dcx-ai-meta {
+        display: none;
+      }
+
+      .dcx-ai-thread {
+        padding: 14px 12px 10px;
+        max-height: 280px;
+      }
+
+      .dcx-ai-context-bar {
+        padding: 0 12px 8px;
+      }
+
+      .dcx-ai-dock {
+        padding: 6px 12px 12px;
+      }
+
+      .cp-stage-bar {
+        padding-top: 10px;
+      }
+
+      .cp-stage-tools {
+        display: none;
+      }
+
+      /* 1px Hairline Collapsed Accordions */
+      .cp-mob-accordions {
+        display: block;
+        margin-top: 16px;
+        border-top: 1px solid var(--ml-color-border);
+      }
+
+      .cp-acc-item {
+        border-bottom: 1px solid var(--ml-color-border);
+      }
+
+      .cp-acc-trigger {
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 2px;
+        border: 0;
+        background: transparent;
+        color: var(--ml-color-text);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .cp-acc-label {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: var(--ml-color-text);
+      }
+
+      .cp-acc-meta {
+        margin-left: 8px;
+        font-size: 12px;
+        font-weight: 450;
+        color: var(--ml-color-text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .cp-acc-plus {
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ml-color-text-muted);
+        flex-shrink: 0;
+        transition: transform var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                    color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+      }
+
+      .cp-acc-trigger[aria-expanded="true"] .cp-acc-plus {
+        transform: rotate(45deg);
+        color: var(--ml-color-text);
+      }
+
+      .cp-acc-body {
+        padding: 2px 0 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .cp-acc-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--ml-color-border);
+        font-size: 12px;
+        color: var(--ml-color-text-muted);
+      }
+
+      .cp-mob-code-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+
+      .cp-mob-code-tab {
+        height: 28px;
+        padding: 0 9px;
+        border-radius: 6px;
+        border: 1px solid var(--ml-color-border);
+        background: transparent;
+        color: var(--ml-color-text-secondary);
+        font-family: var(--ml-font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .cp-mob-code-tab[aria-selected="true"] {
+        background: var(--ml-color-text);
+        border-color: var(--ml-color-text);
+        color: var(--ml-color-surface);
+      }
+
+      .cp-mob-pre {
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: 240px;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 12px;
+        border-radius: var(--ml-r-12);
+        border: 1px solid var(--ml-color-border);
+        background: var(--ml-color-surface);
+        color: var(--ml-color-text);
+        font-family: var(--ml-font-mono);
+        font-size: 11.5px;
+        line-height: 1.55;
+        white-space: pre;
+      }
+
+      /* Safe-Area Fixed Bottom Dual 44px CTA Bar */
+      .cp-mob-bottom-bar {
+        display: block;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: var(--ml-z-sticky);
+        pointer-events: none;
+      }
+
+      .cp-mob-bottom-tray {
+        pointer-events: auto;
+        width: 100%;
+        background: var(--ml-color-surface);
+        border-top: 1px solid var(--ml-color-border);
+        border-top-left-radius: 18px;
+        border-top-right-radius: 18px;
+        box-shadow: 0 -8px 26px -14px rgba(14, 16, 20, 0.14);
+        padding: 12px 16px max(12px, env(safe-area-inset-bottom, 12px));
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      [data-theme="dark"] .cp-mob-bottom-tray {
+        box-shadow: 0 -10px 30px -10px rgba(0, 0, 0, 0.55);
+      }
+
+      .cp-mob-cta {
+        height: 44px;
+        width: 100%;
+        min-width: 0;
+        padding: 0 12px;
+        border-radius: 11px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+
+      .cp-mob-cta--primary {
+        border: 1px solid var(--ml-color-text);
+        background: var(--ml-color-text);
+        color: var(--ml-color-surface);
+      }
+
+      .cp-mob-cta--secondary {
+        border: 1px solid var(--ml-color-border-strong);
+        background: var(--ml-color-surface);
+        color: var(--ml-color-text);
+      }
+
+      .hf-toast {
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    @media (max-width: 359px) {
+      .hf-wrap {
+        padding-inline: 12px;
+      }
+      .cp-switcher-wrap {
+        max-width: 136px;
+      }
+      .cp-compact-stage {
+        padding: 14px 8px;
+      }
+      .cp-mob-bottom-tray {
+        padding: 10px 12px max(10px, env(safe-area-inset-bottom, 10px));
+        gap: 8px;
+      }
+    }
+
+    /* Mobile Bottom Source Code Sheet Drawer */
+    .md-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 190;
+      background: var(--ml-color-scrim);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .md-sheet {
+      width: 100%;
+      max-width: 768px;
+      max-height: 82vh;
+      background: var(--ml-color-surface);
+      border-top: 1px solid var(--ml-color-border-strong);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      box-shadow: var(--ml-elevation-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: max(14px, env(safe-area-inset-bottom, 14px));
+    }
+
+    .md-sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--ml-color-border-strong);
+      margin: 10px auto 4px;
+      flex-shrink: 0;
+    }
+
+    .md-sheet-head {
+      padding: 8px 16px 12px;
+      border-bottom: 1px solid var(--ml-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .md-sheet-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--ml-color-text);
+    }
+
+    .md-sheet-body {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .md-sheet-code {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 46vh;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px;
+      border-radius: var(--ml-r-12);
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-bg);
+      color: var(--ml-color-text);
+      font-family: var(--ml-font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      white-space: pre;
+    }
+
+    .md-sheet-foot {
+      padding: 10px 16px 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="hf-body">
+  <header id="hf-header"></header>
+
+  <main class="cp-main">
+    <div class="hf-wrap">
+      <!-- Non-destructive fallback notice for unknown ?id= -->
+      <div class="cp-fallback-banner" id="cp-fallback-banner" role="status" hidden>
+        <span id="cp-fallback-msg"></span>
+        <span class="cp-fallback-actions">
+          <a class="cp-fallback-link" href="./components.html">浏览全部 30 个组件 →</a>
+          <button type="button" class="cp-fallback-dismiss" id="cp-fallback-dismiss" aria-label="关闭提示">×</button>
+        </span>
+      </div>
+
+      <!-- Return Row + Flagship Context Quick Switch + 30-Component Switcher -->
+      <div class="cp-topbar">
+        <div class="cp-crumbs">
+          <a class="cp-back-link" href="./components.html">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+            <span id="cp-back-label">返回组件</span>
+          </a>
+          <span class="cp-sep" aria-hidden="true">/</span>
+          <div class="hf-seg" role="group" aria-label="代表性复杂产品场景" id="cp-scenario-seg" hidden>
+            <button type="button" class="hf-seg-btn" data-scenario="product-card" aria-pressed="false">Product Card 货架</button>
+            <button type="button" class="hf-seg-btn" data-scenario="inline-diff-viewer" aria-pressed="false">Inline Diff 审阅台</button>
+            <button type="button" class="hf-seg-btn" data-scenario="ai-composer" aria-pressed="false">AI 创作分栏</button>
+          </div>
+        </div>
+
+        <div class="cp-topbar-right">
+          <div class="ml-p-select-wrap cp-switcher-wrap">
+            <select class="ml-p-select" id="cp-switcher" aria-label="切换全部 30 个交互组件"></select>
+            <span class="ml-p-select-chevron" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+            </span>
+          </div>
+          <span class="cp-slug-badge" id="cp-slug-badge"></span>
+          <button type="button" class="hf-icon-btn cp-bookmark-btn" id="cp-bookmark" aria-pressed="false" aria-label="收藏组件">☆</button>
+        </div>
+      </div>
+
+      <!-- Title + Adaptive Toolbar -->
+      <div class="cp-header">
+        <div class="cp-title-col">
+          <div class="cp-title-row">
+            <h1 class="cp-h1" id="cp-title">Luma Control</h1>
+            <span class="cp-cat" id="cp-category">Controls</span>
+            <button type="button" class="cp-mob-reset" id="cp-mob-reset">重置体验</button>
+          </div>
+          <p class="cp-desc" id="cp-desc"></p>
+        </div>
+
+        <!-- Compact Mode Toolbar (Strict 3-Tier Hierarchy) -->
+        <div class="cp-toolbar" id="cp-toolbar-compact">
+          <button type="button" class="hf-btn hf-btn--ghost cp-param-toggle" id="cp-btn-params" aria-expanded="false" aria-controls="cp-param-rail">
+            <span class="cp-param-dot" aria-hidden="true"></span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 11.5h11"/><circle cx="6" cy="4.5" r="1.7" fill="var(--ml-color-bg)"/><circle cx="10.5" cy="11.5" r="1.7" fill="var(--ml-color-bg)"/></svg>
+            <span>参数</span>
+          </button>
+          <button type="button" class="hf-btn" data-cp-scroll-source>获取源码</button>
+          <button type="button" class="hf-btn hf-btn--primary" data-cp-copy-ai>复制 AI 指令</button>
+        </div>
+
+        <!-- Context Mode Toolbar (Full Product Context <-> Standalone, Fullscreen, Overlay Drawer) -->
+        <div class="cp-toolbar" id="cp-toolbar-context" hidden>
+          <div class="hf-seg" role="group" aria-label="预览模式切换" id="cp-view-seg">
+            <button type="button" class="hf-seg-btn" data-view="context" aria-pressed="true">完整产品场景</button>
+            <button type="button" class="hf-seg-btn" data-view="standalone" aria-pressed="false">独立组件</button>
+          </div>
+          <button type="button" class="hf-btn hf-btn--sm" id="cp-btn-fullscreen" aria-pressed="false">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+            <span>全屏体验</span>
+          </button>
+          <button type="button" class="hf-btn hf-btn--sm" id="cp-btn-drawer" aria-expanded="false" aria-controls="dcx-drawer">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 11.5h11"/><circle cx="6" cy="4.5" r="1.7" fill="var(--ml-color-surface)"/><circle cx="10.5" cy="11.5" r="1.7" fill="var(--ml-color-surface)"/></svg>
+            <span>参数与调试</span>
+          </button>
+          <button type="button" class="hf-btn hf-btn--sm" data-cp-scroll-source>获取源码</button>
+          <button type="button" class="hf-btn hf-btn--primary" data-cp-copy-ai>复制 AI 指令</button>
+        </div>
+      </div>
+
+      <!-- MODE A: Compact Sculptural Stage + Optional On-Demand Parameter Rail -->
+      <section class="cp-compact-workspace" id="cp-compact-workspace" aria-label="紧凑组件自然尺寸交互舞台">
+        <div class="cp-compact-wrap">
+          <div class="cp-compact-stage is-plinth" id="cp-compact-stage">
+            <div class="cp-mount-slot" id="cp-compact-mount">
+              <div class="cp-loading">正在按需加载组件运行时…</div>
+            </div>
+          </div>
+
+          <div class="cp-stage-bar">
+            <span class="cp-state-readout" id="cp-compact-state" aria-live="polite"></span>
+            <div class="cp-stage-tools">
+              <button type="button" class="cp-quiet-btn" id="cp-act-reset">重置</button>
+              <button type="button" class="cp-quiet-btn" id="cp-act-replay" hidden>重放</button>
+              <button type="button" class="cp-quiet-btn" id="cp-act-pause" aria-pressed="false" hidden>暂停</button>
+              <button type="button" class="cp-quiet-btn" id="cp-act-rm" aria-pressed="false">减弱动效</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="cp-param-rail" id="cp-param-rail" aria-label="实时参数调节" hidden>
+          <div class="cp-rail-head">
+            <h2 class="cp-rail-title">实时参数</h2>
+            <button type="button" class="cp-quiet-btn" id="cp-params-reset">恢复默认</button>
+          </div>
+          <p class="cp-rail-hint">修改参数实时作用于当前器件，并同步写入下方独立 HTML 与 AI 指令。</p>
+          <div class="cp-controls-list" id="cp-controls-list"></div>
+        </aside>
+      </section>
+
+      <!-- MODE B: Full 1280px Pure Product Context Stage (ZERO Dot-Grid) -->
+      <section id="cp-context-workspace" aria-label="完整产品场景交互区" hidden>
+        <div class="cp-stage-shell" id="cp-stage-shell">
+          <div class="cp-fs-bar">
+            <div class="cp-fs-title">
+              <span id="cp-fs-name">Product Card</span>
+              <span class="cp-fs-sub">全屏体验 · 按 Esc 退出</span>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:8px;">
+              <button type="button" class="hf-btn hf-btn--sm" id="cp-fs-drawer">参数与调试</button>
+              <button type="button" class="hf-btn hf-btn--primary hf-btn--sm" id="cp-fs-exit">退出全屏 (Esc)</button>
+            </div>
+          </div>
+          <div class="cp-stage-body" id="cp-context-body">
+            <div class="cp-loading">正在按需加载组件运行时…</div>
+          </div>
+        </div>
+
+        <div class="cp-stage-bar">
+          <span class="cp-state-readout" id="cp-context-state" aria-live="polite"></span>
+          <span class="cp-desktop-only" style="font-size:12px;">测试状态与参数开关已隔离至右上角「参数与调试」抽屉，画布保持纯净产品界面。</span>
+        </div>
+      </section>
+
+      <!-- MOBILE ONLY: 1px Hairline Collapsed Accordions (实时参数 + 使用与源码) -->
+      <section class="cp-mob-accordions" aria-label="移动端参数与源码说明">
+        <div class="cp-acc-item">
+          <button type="button" class="cp-acc-trigger" id="cp-mob-acc-params-btn" aria-expanded="false" aria-controls="cp-mob-acc-params-panel">
+            <span>
+              <span class="cp-acc-label">实时参数</span>
+              <span class="cp-acc-meta" id="cp-mob-params-count"></span>
+            </span>
+            <span class="cp-acc-plus" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </button>
+          <div class="cp-acc-body" id="cp-mob-acc-params-panel" role="region" aria-labelledby="cp-mob-acc-params-btn" hidden>
+            <div class="cp-controls-list" id="cp-mob-controls-list"></div>
+            <div class="cp-acc-foot">
+              <span>修改参数实时同步导出源码</span>
+              <button type="button" class="cp-quiet-btn" id="cp-mob-params-reset">恢复默认</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cp-acc-item">
+          <button type="button" class="cp-acc-trigger" id="cp-mob-acc-usage-btn" aria-expanded="false" aria-controls="cp-mob-acc-usage-panel">
+            <span class="cp-acc-label">使用与源码</span>
+            <span class="cp-acc-plus" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </button>
+          <div class="cp-acc-body" id="cp-mob-acc-usage-panel" role="region" aria-labelledby="cp-mob-acc-usage-btn" hidden>
+            <div id="cp-mob-usage-body"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:600;color:var(--ml-color-text);">源码与 AI 指令预览</span>
+              <div class="cp-mob-code-tabs" role="tablist" aria-label="移动端源码格式切换" id="cp-mob-inline-tabs">
+                <button type="button" class="cp-mob-code-tab" role="tab" aria-selected="true" data-mob-tab="fullHtml">Full HTML</button>
+                <button type="button" class="cp-mob-code-tab" role="tab" aria-selected="false" data-mob-tab="aiPrompt">AI Prompt</button>
+              </div>
+            </div>
+            <pre class="cp-mob-pre" id="cp-mob-inline-code"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- DESKTOP: Flat Hairline Source & AI Prompt Section -->
+      <section class="cp-section cp-desktop-only" id="cp-source-section" aria-label="独立源码与 AI 接入指令">
+        <div class="cp-sec-head">
+          <div class="cp-sec-left">
+            <h2 class="cp-sec-title">源码与导出</h2>
+            <div class="hf-seg" role="tablist" aria-label="源码格式切换" id="cp-code-tabs">
+              <button type="button" class="hf-seg-btn" role="tab" aria-selected="true" data-code-tab="fullHtml">Full HTML</button>
+              <button type="button" class="hf-seg-btn" role="tab" aria-selected="false" data-code-tab="html">HTML</button>
+              <button type="button" class="hf-seg-btn" role="tab" aria-selected="false" data-code-tab="css">CSS</button>
+              <button type="button" class="hf-seg-btn" role="tab" aria-selected="false" data-code-tab="js">JS</button>
+              <button type="button" class="hf-seg-btn" role="tab" aria-selected="false" data-code-tab="hostApi" id="cp-tab-hostapi">Host API</button>
+              <button type="button" class="hf-seg-btn" role="tab" aria-selected="false" data-code-tab="aiPrompt">AI Prompt</button>
+            </div>
+          </div>
+          <div class="cp-sec-actions">
+            <button type="button" class="hf-btn hf-btn--sm" id="cp-copy-tab">复制当前内容</button>
+            <button type="button" class="hf-btn hf-btn--sm" id="cp-copy-full">复制独立 HTML</button>
+          </div>
+        </div>
+        <p class="cp-code-lead" id="cp-code-lead">零依赖单文件导出，已实时同步当前参数状态。将 Full HTML 保存为本地 <code>.html</code> 文件即可独立运行。</p>
+        <pre class="cp-code-pre" id="cp-code-output"></pre>
+      </section>
+
+      <!-- DESKTOP: Flat Hairline Design Notes & Integration Details -->
+      <section class="cp-section cp-desktop-only" id="cp-notes-section" aria-label="设计说明与无障碍要点">
+        <div class="cp-sec-head">
+          <h2 class="cp-sec-title" id="cp-notes-title">使用说明与设计要点</h2>
+          <span class="cp-slug-badge" id="cp-source-file"></span>
+        </div>
+        <div class="cp-notes-grid" id="cp-notes-grid"></div>
+
+        <details class="cp-fold" id="cp-integration-fold" hidden>
+          <summary>外部宿主接入 API（Host Integration）</summary>
+          <div id="cp-integration-body" style="padding-top:14px;"></div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <!-- Context Mode Right Slide-Out Overlay Drawer (Default Collapsed, Zero Stage Compression) -->
+  <div class="dcx-drawer-scrim" id="dcx-drawer-scrim" aria-hidden="true"></div>
+  <aside class="dcx-drawer" id="dcx-drawer" role="dialog" aria-modal="true" aria-labelledby="dcx-drawer-title" aria-hidden="true">
+    <div class="dcx-drawer-head">
+      <h2 class="dcx-drawer-title" id="dcx-drawer-title">参数与调试</h2>
+      <button type="button" class="hf-icon-btn" id="dcx-drawer-close" aria-label="关闭参数抽屉">×</button>
+    </div>
+    <div class="dcx-drawer-body" id="dcx-drawer-body"></div>
+  </aside>
+
+  <!-- Mobile Safe-Area Sticky Bottom Dual 44px CTA Bar -->
+  <div class="cp-mob-bottom-bar" role="region" aria-label="快速复制与获取源码">
+    <div class="cp-mob-bottom-tray">
+      <button type="button" class="cp-mob-cta cp-mob-cta--primary" id="cp-mob-copy-ai">复制 AI 指令</button>
+      <button type="button" class="cp-mob-cta cp-mob-cta--secondary" id="cp-mob-open-source">获取源码</button>
+    </div>
+  </div>
+
+  <footer id="hf-footer"></footer>
+
+  <script src="./assets/js/site-shell.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const HF = window.KMotionSite;
+      if (!HF) return;
+      const esc = HF.esc;
+
+      HF.mountShell("components");
+
+      // Lightweight MotionLabApp compatibility shim for formal components (zero app.js request)
+      if (!window.MotionLabApp) {
+        window.MotionLabApp = {
+          escapeHtml: esc,
+          copyText: (t, msg) => HF.copyText(t, msg),
+          showToast: (m) => HF.showToast(m),
+          applyTheme: (t) => HF.applyTheme(t),
+          isReducedMotion(el) {
+            if (document.body && document.body.classList.contains("ml-reduced-motion")) return true;
+            if (el && el.closest && el.closest(".ml-reduced-motion")) return true;
+            return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+          },
+          bindTablistKeys(tablist, getBtns, getIdx, onSelect) {
+            if (!tablist) return { sync() {}, destroy() {} };
+            function syncTabIndex(activeIdx) {
+              const tabs = getBtns() || [];
+              tabs.forEach((t, i) => t.setAttribute("tabindex", i === activeIdx ? "0" : "-1"));
+            }
+            syncTabIndex(getIdx());
+            const onKey = (e) => {
+              const btns = getBtns();
+              if (!btns || !btns.length) return;
+              const cur = getIdx();
+              let next = null;
+              if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (cur + 1) % btns.length;
+              else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (cur - 1 + btns.length) % btns.length;
+              else if (e.key === "Home") next = 0;
+              else if (e.key === "End") next = btns.length - 1;
+              if (next !== null) {
+                e.preventDefault();
+                onSelect(next);
+                syncTabIndex(next);
+                btns[next]?.focus();
+              }
+            };
+            tablist.addEventListener("keydown", onKey);
+            return {
+              sync: syncTabIndex,
+              destroy() { tablist.removeEventListener("keydown", onKey); }
+            };
+          }
+        };
+      }
+
+      const COMP_ZH_SUBTITLE = {
+        "luma-control": "光学色温与 7 层材质解耦调光器",
+        "product-card": "四列器物货架、色板切换与无阻断加购",
+        "dynamic-status": "底部单容器连续变形多任务状态胶囊",
+        "voice-dictation-bar": "12 段声纹包络听写、转写审阅与光标插入",
+        "inline-diff-viewer": "意图优先的代码变更审阅与宿主应用闭环",
+        "bottom-action-sheet": "三档惯性吸附、滚顶交接与橡皮筋阻尼面板",
+        "ai-composer": "附件、指令与流式生成的统一 AI 输入容器",
+        "artifact-preview": "CSP 隔离沙箱预览、双视口与代码切页工作区",
+        "pulse-climate": "温控圆环旋钮与舒适区间微反馈表盘",
+        "command-palette": "⌘K 模糊检索、分组命令与键盘即时跳转",
+        "file-tree-explorer": "键盘导航、三态落点拖拽与稳定 ID 同步目录树",
+        "streaming-response": "AI 流式输出、阅读锚点锁定与停止恢复",
+        "orbit-flight": "深蓝光学质感登机牌与实时航程曲线",
+        "media-inspector": "2× 平滑缩放、视频检索与安全全屏演示灯箱",
+        "multi-select-actions": "跨筛选持久勾选、高对比悬浮栏与部分失败撤回",
+        "morphing-sidebar": "展开工作栏与窄图标轨的连续空间变形",
+        "optical-control": "1/3 EV 曝光刻度与微距对焦光学滚轮",
+        "resource-filter": "多维分面计数筛选、URL 同步与零结果放宽",
+        "smart-upload": "并发队列、断点重试与收起态进度托盘",
+        "floating-toolbar": "正文划词浮层工具条与原地 AI 改写",
+        "ai-context-picker": "按 @ 检索引用文件并实时管理上下文预算",
+        "agent-execution": "多步智能体工具调用链与可折叠执行轨迹",
+        "atlas-gallery": "双视图作品索引与比例感知画廊排版",
+        "tempo-audio": "五段谐波频谱与节拍律动音频控制器",
+        "focus-timer": "极简计时表盘与节奏分段专注器",
+        "telemetry-matrix": "高密度实时指标矩阵与静音采集模式",
+        "chroma-mesh": "可调锚点与色相插值网格调色板",
+        "forge-deploy": "流水线构建阶段追踪、暂停恢复与重新部署",
+        "shelf-books": "三张扇形书封展陈与键盘切页",
+        "relay-triage": "键盘单手分流、归档与延后处理收件箱"
+      };
+
+      const FLAGSHIP_SCENARIO_IDS = new Set([
+        "product-card", "inline-diff-viewer", "ai-composer"
+      ]);
+      const OBSIDIAN_IDS = new Set([
+        "orbit-flight", "tempo-audio", "forge-deploy"
+      ]);
+      const CANVAS_IDS = new Set(["voice-dictation-bar", "floating-toolbar"]);
+      const MEDIA_P6 = "./assets/media/phase06";
+      const CHEVRON_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>';
+      const BAG_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+
+      // DOM References
+      const elFallbackBanner = document.getElementById("cp-fallback-banner");
+      const elFallbackMsg = document.getElementById("cp-fallback-msg");
+      const elScenarioSeg = document.getElementById("cp-scenario-seg");
+      const elSwitcher = document.getElementById("cp-switcher");
+      const elSlugBadge = document.getElementById("cp-slug-badge");
+      const elBookmark = document.getElementById("cp-bookmark");
+      const elTitle = document.getElementById("cp-title");
+      const elCat = document.getElementById("cp-category");
+      const elDesc = document.getElementById("cp-desc");
+      const elToolbarCompact = document.getElementById("cp-toolbar-compact");
+      const elToolbarContext = document.getElementById("cp-toolbar-context");
+      const elViewSeg = document.getElementById("cp-view-seg");
+
+      // Compact stage elements
+      const elCompactWs = document.getElementById("cp-compact-workspace");
+      const elCompactStage = document.getElementById("cp-compact-stage");
+      const elCompactMount = document.getElementById("cp-compact-mount");
+      const elCompactState = document.getElementById("cp-compact-state");
+      const elParamRail = document.getElementById("cp-param-rail");
+      const elControlsList = document.getElementById("cp-controls-list");
+      const btnParams = document.getElementById("cp-btn-params");
+      const btnActReset = document.getElementById("cp-act-reset");
+      const btnActReplay = document.getElementById("cp-act-replay");
+      const btnActPause = document.getElementById("cp-act-pause");
+      const btnActRm = document.getElementById("cp-act-rm");
+      const btnParamsReset = document.getElementById("cp-params-reset");
+
+      // Context stage elements
+      const elContextWs = document.getElementById("cp-context-workspace");
+      const elStageShell = document.getElementById("cp-stage-shell");
+      const elContextBody = document.getElementById("cp-context-body");
+      const elContextState = document.getElementById("cp-context-state");
+      const elFsName = document.getElementById("cp-fs-name");
+      const btnFullscreen = document.getElementById("cp-btn-fullscreen");
+      const btnFsExit = document.getElementById("cp-fs-exit");
+      const btnFsDrawer = document.getElementById("cp-fs-drawer");
+      const btnDrawer = document.getElementById("cp-btn-drawer");
+      const elDrawerScrim = document.getElementById("dcx-drawer-scrim");
+      const elDrawer = document.getElementById("dcx-drawer");
+      const elDrawerTitle = document.getElementById("dcx-drawer-title");
+      const elDrawerBody = document.getElementById("dcx-drawer-body");
+      const btnDrawerClose = document.getElementById("dcx-drawer-close");
+
+      // Source & Notes elements
+      const elCodeTabs = document.getElementById("cp-code-tabs");
+      const elTabHostApi = document.getElementById("cp-tab-hostapi");
+      const elCodeLead = document.getElementById("cp-code-lead");
+      const elCodeOut = document.getElementById("cp-code-output");
+      const elNotesTitle = document.getElementById("cp-notes-title");
+      const elNotesGrid = document.getElementById("cp-notes-grid");
+      const elSourceFile = document.getElementById("cp-source-file");
+      const elIntegFold = document.getElementById("cp-integration-fold");
+      const elIntegBody = document.getElementById("cp-integration-body");
+      const codeTabBtns = Array.from(elCodeTabs.querySelectorAll("[data-code-tab]"));
+
+      // Mobile elements
+      const elMobControlsList = document.getElementById("cp-mob-controls-list");
+      const elMobParamsCount = document.getElementById("cp-mob-params-count");
+      const elMobUsageBody = document.getElementById("cp-mob-usage-body");
+      const elMobInlineCode = document.getElementById("cp-mob-inline-code");
+      const mobInlineTabBtns = Array.from(document.querySelectorAll("[data-mob-tab]"));
+
+      // Runtime State
+      let catalog = null;
+      let activeEntry = null;
+      let activeComp = null;
+      let activePresentation = "compact"; // "compact" | "context"
+      let activeView = "context";         // "context" | "standalone" (when presentation === "context")
+      let activeCodeTab = "fullHtml";
+      let activeMobTab = "fullHtml";
+      let currentParams = {};
+      let currentBundle = { fullHtml: "", html: "", css: "", js: "" };
+      let currentPrompt = "";
+      let currentStateText = "";
+      let currentPromptStateText = "";
+      let paramsOpen = false;
+      let reducedMotionOn = false;
+      let isFullscreen = false;
+      let isDrawerOpen = false;
+      let drawerReturnFocus = null;
+      let fsReturnFocus = null;
+      let loadSeq = 0;
+
+      let activeCleanups = [];
+      let activeController = null; // { setParam, reset, replay, setPaused, buildDrawer }
+
+      function addCleanup(fn) {
+        if (typeof fn === "function") activeCleanups.push(fn);
+      }
+
+      function runCleanups() {
+        while (activeCleanups.length) {
+          const fn = activeCleanups.pop();
+          try { fn(); } catch (_) {}
+        }
+        activeController = null;
+      }
+
+      function getCompApi() {
+        return window.MotionLabComponents;
+      }
+
+      function setStateReadout(text, promptTextOpt) {
+        currentStateText = String(text || "");
+        currentPromptStateText = promptTextOpt !== undefined ? String(promptTextOpt || "") : currentStateText;
+        const display = currentStateText ? `状态 · ${currentStateText}` : ((activeComp && activeComp.triggers) || "");
+        elCompactState.textContent = display;
+        elContextState.textContent = display;
+        const compApi = getCompApi();
+        if (activeComp && compApi) {
+          currentPrompt = compApi.buildAiPrompt(activeComp, currentParams, currentPromptStateText);
+          if (activeCodeTab === "aiPrompt") elCodeOut.textContent = currentPrompt;
+          if (activeMobTab === "aiPrompt") elMobInlineCode.textContent = currentPrompt;
+        }
+      }
+
+      function updateExports() {
+        const compApi = getCompApi();
+        if (!activeComp || !compApi) return;
+        currentBundle = compApi.getExportBundle(activeComp, currentParams);
+        currentPrompt = compApi.buildAiPrompt(activeComp, currentParams, currentPromptStateText);
+        const hostSnippet = (activeComp.integrationGuide && activeComp.integrationGuide.hostSnippet) || "";
+
+        elTabHostApi.hidden = !hostSnippet;
+        if (activeCodeTab === "hostApi" && !hostSnippet) {
+          activeCodeTab = "fullHtml";
+          codeTabBtns.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.codeTab === activeCodeTab)));
+        }
+
+        const isPrompt = activeCodeTab === "aiPrompt";
+        elCodeOut.classList.toggle("is-prompt", isPrompt);
+        if (isPrompt) {
+          elCodeLead.textContent = "已实时绑定当前组件的参数、交互状态与宿主集成代码，可直接发给 AI 编程助手实现。";
+          elCodeOut.textContent = currentPrompt;
+        } else if (activeCodeTab === "hostApi") {
+          elCodeLead.textContent = "零依赖外部宿主工厂接入示例（支持多实例挂载、回调与完整 destroy 清理）。";
+          elCodeOut.textContent = hostSnippet;
+        } else {
+          elCodeLead.innerHTML = '零依赖单文件导出，已实时同步当前参数状态。将 <code>Full HTML</code> 保存为本地 <code>.html</code> 文件即可独立运行。';
+          elCodeOut.textContent = currentBundle[activeCodeTab] || "";
+        }
+
+        elMobInlineCode.textContent = activeMobTab === "aiPrompt" ? currentPrompt : (currentBundle.fullHtml || "");
+      }
+
+      function selectCodeTab(tabKey) {
+        activeCodeTab = tabKey;
+        codeTabBtns.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.codeTab === activeCodeTab)));
+        updateExports();
+      }
+
+      function syncBookmarkButton() {
+        if (!activeComp) return;
+        const saved = HF.isBookmarked(`component:${activeComp.id}`);
+        elBookmark.setAttribute("aria-pressed", String(saved));
+        elBookmark.setAttribute("aria-label", `${saved ? "取消收藏" : "收藏"} ${activeComp.title}`);
+        elBookmark.textContent = saved ? "★" : "☆";
+      }
+
+      function syncUrlParams(id, viewMode) {
+        const u = new URL(window.location.href);
+        u.searchParams.set("id", id);
+        if (viewMode) u.searchParams.set("view", viewMode);
+        else u.searchParams.delete("view");
+        window.history.replaceState(null, "", u.toString());
+      }
+
+      function populateSwitcher(selectedId) {
+        if (!catalog) return;
+        const comps = catalog.components || [];
+        const contextList = comps.filter((c) => c.presentationMode === "context");
+        const compactList = comps.filter((c) => c.presentationMode !== "context");
+        const makeOpts = (arr) => arr
+          .map((c) => `<option value="${esc(c.id)}"${c.id === selectedId ? " selected" : ""}>${esc(c.title)} · ${esc(c.category)}</option>`)
+          .join("");
+        elSwitcher.innerHTML =
+          `<optgroup label="紧凑交互器件 (${compactList.length})">${makeOpts(compactList)}</optgroup>` +
+          `<optgroup label="完整产品场景 (${contextList.length})">${makeOpts(contextList)}</optgroup>`;
+        elScenarioSeg.querySelectorAll("[data-scenario]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.scenario === selectedId));
+        });
+      }
+
+      function renderControlsInto(targetEl, def, paramsObj, idPrefix, onParamChange) {
+        const compApi = getCompApi();
+        const controls = (def && def.controls) || [];
+        const easings = (compApi && compApi.EASINGS) || [];
+        targetEl.innerHTML = "";
+
+        if (!controls.length) {
+          targetEl.innerHTML = '<div style="font-size:12.5px;color:var(--ml-color-text-muted);">该组件无外置参数配置，直接在上方舞台交互体验即可。</div>';
+          return;
+        }
+
+        controls.forEach((ctrl) => {
+          const val = paramsObj[ctrl.key];
+          const cid = `${idPrefix}-${ctrl.key}`;
+          if (ctrl.type === "range") {
+            const wrap = document.createElement("div");
+            wrap.className = "ml-p-slider";
+            wrap.innerHTML = `
+              <div class="ml-p-slider-head">
+                <label for="${esc(cid)}">${esc(ctrl.label)}</label>
+                <span class="ml-p-slider-val" data-val>${esc(val)}${esc(ctrl.unit || "")}</span>
+              </div>
+              <input id="${esc(cid)}" data-param-key="${esc(ctrl.key)}" class="ml-p-slider-input" type="range" min="${esc(ctrl.min)}" max="${esc(ctrl.max)}" step="${esc(ctrl.step)}" value="${esc(val)}" />
+            `;
+            const inp = wrap.querySelector("input");
+            const valSpan = wrap.querySelector("[data-val]");
+            inp.addEventListener("input", () => {
+              const parsed = Number(inp.value);
+              valSpan.textContent = `${parsed}${ctrl.unit || ""}`;
+              onParamChange(ctrl.key, parsed);
+            });
+            targetEl.appendChild(wrap);
+          } else if (ctrl.type === "select" || ctrl.type === "easing") {
+            const opts = ctrl.type === "easing"
+              ? easings.map((e) => ({ value: e.value, label: e.name }))
+              : (ctrl.options || []).map((o) => (typeof o === "object" ? o : { value: o, label: o }));
+            const wrap = document.createElement("div");
+            wrap.className = "cp-ctrl-group";
+            wrap.innerHTML = `
+              <label class="cp-ctrl-label" for="${esc(cid)}">${esc(ctrl.label)}</label>
+              <div class="ml-p-select-wrap">
+                <select id="${esc(cid)}" data-param-key="${esc(ctrl.key)}" class="ml-p-select">
+                  ${opts.map((o) => `<option value="${esc(o.value)}"${String(o.value) === String(val) ? " selected" : ""}>${esc(o.label)}</option>`).join("")}
+                </select>
+                <span class="ml-p-select-chevron" aria-hidden="true">${CHEVRON_SVG}</span>
+              </div>
+            `;
+            wrap.querySelector("select").addEventListener("change", (e) => {
+              onParamChange(ctrl.key, e.target.value);
+            });
+            targetEl.appendChild(wrap);
+          }
+        });
+      }
+
+      function syncControlInputs(key, val) {
+        if (!activeComp) return;
+        const ctrl = (activeComp.controls || []).find((c) => c.key === key);
+        if (!ctrl) return;
+        document.querySelectorAll(`[data-param-key="${CSS.escape(key)}"]`).forEach((inp) => {
+          if (String(inp.value) !== String(val)) inp.value = String(val);
+          if (ctrl.type === "range") {
+            const span = inp.closest(".ml-p-slider")?.querySelector("[data-val]");
+            if (span) span.textContent = `${val}${ctrl.unit || ""}`;
+          }
+        });
+      }
+
+      function rebuildAllParamPanels() {
+        if (!activeComp) return;
+        const controls = activeComp.controls || [];
+        elMobParamsCount.textContent = controls.length ? `${controls.length} 项可调` : "无外置参数";
+        const handler = (k, v) => {
+          if (activeController && activeController.setParam) activeController.setParam(k, v);
+          syncControlInputs(k, v);
+        };
+        renderControlsInto(elControlsList, activeComp, currentParams, "cp-rail", handler);
+        renderControlsInto(elMobControlsList, activeComp, currentParams, "cp-mob", handler);
+        if (isDrawerOpen) rebuildDrawerContent();
+      }
+
+      function renderNotes() {
+        if (!activeComp) return;
+        const n = activeComp.designNotes || {};
+        const ig = activeComp.integrationGuide || null;
+        const ul = (arr) =>
+          Array.isArray(arr) && arr.length
+            ? `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
+            : "<p>—</p>";
+
+        elSourceFile.textContent = activeComp.sourceFile || "";
+        elNotesTitle.textContent = activePresentation === "context" ? "设计说明与宿主集成契约" : "使用说明与设计要点";
+
+        elNotesGrid.innerHTML = `
+          <div class="cp-note-col">
+            <h3>设计意图与动效原则</h3>
+            <p>${esc(n.problem || activeComp.tagline || "")}</p>
+            ${n.motionPrinciple ? `<p style="margin-top:10px;">${esc(n.motionPrinciple)}</p>` : ""}
+          </div>
+          <div class="cp-note-col">
+            <h3>核心交互状态</h3>
+            ${ul(n.states)}
+          </div>
+          <div class="cp-note-col">
+            <h3>${ig && ig.configSchema ? "宿主配置项（Config Schema）" : "适用场景"}</h3>
+            ${ig && ig.configSchema ? ul(ig.configSchema) : ul(n.useWhen)}
+          </div>
+          <div class="cp-note-col">
+            <h3>${ig && ig.events ? "事件回调与无障碍保障" : "避免使用与无障碍要点"}</h3>
+            ${ul(((ig && ig.events ? ig.events.slice(0, 3) : (n.avoidWhen || []))).concat(n.accessibility || []).slice(0, 5))}
+          </div>
+        `;
+
+        if (ig && (ig.summary || ig.hostSnippet)) {
+          elIntegFold.hidden = false;
+          elIntegFold.open = false;
+          elIntegBody.innerHTML = `
+            <p class="cp-code-lead">${esc(ig.summary || "")}</p>
+            ${ig.hostSnippet ? `<pre class="cp-code-pre" style="max-height:260px;">${esc(ig.hostSnippet)}</pre>` : ""}
+          `;
+        } else {
+          elIntegFold.hidden = true;
+        }
+
+        // Mobile compact usage documentation inside accordion
+        const useItems = (n.useWhen || []).slice(0, 3);
+        elMobUsageBody.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--ml-color-border);">
+            <div style="font-size:12px;font-weight:600;color:var(--ml-color-text);">使用场景与交互方式</div>
+            <p style="margin:0;font-size:13px;line-height:1.58;color:var(--ml-color-text-secondary);">${esc(n.problem || activeComp.tagline || "")}</p>
+            ${activeComp.triggers ? `<p style="margin:0;font-size:12.5px;color:var(--ml-color-text-secondary);"><strong>交互触发：</strong>${esc(activeComp.triggers)}</p>` : ""}
+            ${useItems.length ? `<ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--ml-color-text-secondary);">${useItems.map((u) => `<li>${esc(u)}</li>`).join("")}</ul>` : ""}
+          </div>
+        `;
+      }
+
+      function appendGlobalDebugSection(bodyEl, onReset) {
+        const sec = document.createElement("div");
+        sec.className = "dcx-drawer-section";
+        sec.innerHTML = `
+          <div class="dcx-drawer-label">运行环境校验</div>
+          <div class="dcx-drawer-actions">
+            <button type="button" class="hf-btn hf-btn--sm" id="drw-toggle-rm" aria-pressed="${reducedMotionOn}">
+              ${reducedMotionOn ? "减弱动效：已开启" : "开启减弱动效（Reduced Motion）"}
+            </button>
+            <button type="button" class="hf-btn hf-btn--sm" id="drw-reset-all">重置参数与场景状态</button>
+          </div>
+        `;
+        bodyEl.appendChild(sec);
+
+        sec.querySelector("#drw-toggle-rm").addEventListener("click", (e) => {
+          setReducedMotion(!reducedMotionOn);
+          e.currentTarget.setAttribute("aria-pressed", String(reducedMotionOn));
+          e.currentTarget.textContent = reducedMotionOn ? "减弱动效：已开启" : "开启减弱动效（Reduced Motion）";
+        });
+
+        sec.querySelector("#drw-reset-all").addEventListener("click", () => {
+          if (typeof onReset === "function") onReset();
+          rebuildAllParamPanels();
+          HF.showToast("已重置参数与当前场景");
+        });
+      }
+
+      function setReducedMotion(on) {
+        reducedMotionOn = Boolean(on);
+        document.body.classList.toggle("ml-reduced-motion", reducedMotionOn);
+        elCompactStage.classList.toggle("ml-reduced-motion", reducedMotionOn);
+        elStageShell.classList.toggle("ml-reduced-motion", reducedMotionOn);
+        btnActRm.setAttribute("aria-pressed", String(reducedMotionOn));
+      }
+
+      /* ======================================================================
+       * MODE A: COMPACT COMPONENT MOUNT
+       * ====================================================================== */
+      function mountCompactDynamicStatus() {
+        const compApi = getCompApi();
+        elCompactMount.innerHTML = "";
+        let morphDurationMs = Number(currentParams.morphDuration || 280);
+        const dsInst = window.MotionLabDynamicStatus.create(elCompactMount, {
+          theme: currentParams.theme === "light" ? "light" : "dark",
+          autoDismissMs: 0,
+          morphDurationMs,
+          isReducedMotion: () => reducedMotionOn || Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+          onStateChange(snap) {
+            setStateReadout(`${snap.vesselState} · ${snap.taskCount} tasks · ${morphDurationMs}ms`);
+          }
+        });
+
+        function applyDsState(st) {
+          dsInst.clearAll();
+          if (st === "single-progress") {
+            dsInst.upsertTask({
+              id: "t-1",
+              title: "motion-assets.zip",
+              label: "motion-assets.zip",
+              status: "running",
+              progressMode: "determinate",
+              percent: 68,
+              detail: "2.4 / 3.5 MB",
+              statusText: "进行中",
+              locateLabel: "定位任务",
+              onLocate: () => HF.showToast("已定位至「motion-assets.zip」传输队列"),
+              onCancel: () => dsInst.removeTask("t-1")
+            });
+          } else if (st === "single-unknown") {
+            dsInst.upsertTask({
+              id: "t-2",
+              title: "design-tokens.json",
+              label: "design-tokens.json",
+              status: "running",
+              progressMode: "indeterminate",
+              percent: null,
+              statusText: "校验中",
+              locateLabel: "查看详情",
+              onLocate: () => HF.showToast("已定位至「design-tokens.json」校验面板"),
+              onCancel: () => dsInst.removeTask("t-2")
+            });
+          } else if (st === "failed") {
+            dsInst.upsertTask({
+              id: "t-1",
+              title: "motion-assets.zip",
+              label: "motion-assets.zip",
+              status: "failed",
+              progressMode: "indeterminate",
+              percent: null,
+              errorReason: "校验中断，请重试",
+              locateLabel: "查看详情",
+              onLocate: () => HF.showToast("已定位至「motion-assets.zip」错误日志"),
+              onRetry: () => {
+                dsInst.upsertTask({
+                  id: "t-1",
+                  title: "motion-assets.zip",
+                  label: "motion-assets.zip",
+                  status: "running",
+                  progressMode: "determinate",
+                  percent: 68,
+                  detail: "2.4 / 3.5 MB",
+                  statusText: "重试中",
+                  locateLabel: "定位任务",
+                  onLocate: () => HF.showToast("已定位至「motion-assets.zip」传输队列"),
+                  onCancel: () => dsInst.removeTask("t-1")
+                });
+              }
+            });
+            dsInst.upsertTask({
+              id: "t-2",
+              title: "design-tokens.json",
+              label: "design-tokens.json",
+              status: "running",
+              progressMode: "determinate",
+              percent: 84,
+              detail: "正在校验语义色对",
+              statusText: "进行中",
+              locateLabel: "查看详情",
+              onLocate: () => HF.showToast("已定位至「design-tokens.json」校验面板"),
+              onCancel: () => dsInst.removeTask("t-2")
+            });
+          } else if (st === "completed") {
+            dsInst.upsertTask({
+              id: "t-1",
+              title: "motion-assets.zip",
+              label: "motion-assets.zip",
+              status: "completed",
+              progressMode: "determinate",
+              percent: 100,
+              statusText: "已完成",
+              locateLabel: "查看结果",
+              onLocate: () => HF.showToast("已定位至「motion-assets.zip」完成结果")
+            });
+            dsInst.upsertTask({
+              id: "t-2",
+              title: "design-tokens.json",
+              label: "design-tokens.json",
+              status: "completed",
+              progressMode: "determinate",
+              percent: 100,
+              statusText: "已完成",
+              locateLabel: "查看结果",
+              onLocate: () => HF.showToast("已定位至「design-tokens.json」校验报告")
+            });
+          } else if (st !== "idle") {
+            dsInst.upsertTask({
+              id: "t-1",
+              title: "motion-assets.zip",
+              label: "motion-assets.zip",
+              status: "running",
+              progressMode: "determinate",
+              percent: 68,
+              detail: "2.4 / 3.5 MB",
+              statusText: "进行中",
+              locateLabel: "定位任务",
+              onLocate: () => HF.showToast("已定位至「motion-assets.zip」传输队列"),
+              onCancel: () => dsInst.removeTask("t-1")
+            });
+            dsInst.upsertTask({
+              id: "t-2",
+              title: "design-tokens.json",
+              label: "design-tokens.json",
+              status: "running",
+              progressMode: "determinate",
+              percent: 84,
+              detail: "正在校验语义色对",
+              statusText: "进行中",
+              locateLabel: "查看详情",
+              onLocate: () => HF.showToast("已定位至「design-tokens.json」校验面板"),
+              onCancel: () => dsInst.removeTask("t-2")
+            });
+          }
+          if (st !== "idle" && currentParams.expanded === "expanded") {
+            dsInst.setExpanded(true, { instant: true });
+          }
+          const snap = dsInst.getSnapshot();
+          setStateReadout(`${snap.vesselState} · ${snap.taskCount} tasks · ${morphDurationMs}ms`);
+        }
+
+        applyDsState(currentParams.demoState || "multi-running");
+        addCleanup(() => {
+          if (dsInst && typeof dsInst.destroy === "function") dsInst.destroy();
+        });
+
+        activeController = {
+          setParam(key, val) {
+            currentParams[key] = val;
+            if (key === "demoState") {
+              applyDsState(String(val));
+            } else if (key === "expanded") {
+              dsInst.setExpanded(val === "expanded");
+            } else if (key === "morphDuration") {
+              morphDurationMs = Number(val) || 280;
+              dsInst.setOptions({ morphDurationMs });
+            } else if (key === "theme") {
+              dsInst.setOptions({ theme: val === "auto" ? "dark" : String(val) });
+            }
+            updateExports();
+          },
+          reset() {
+            const defaults = compApi.getDefaultParams(activeComp);
+            Object.keys(defaults).forEach((k) => { currentParams[k] = defaults[k]; });
+            morphDurationMs = Number(defaults.morphDuration || 280);
+            dsInst.setOptions({ theme: "dark", morphDurationMs });
+            dsInst.setExpanded(false);
+            applyDsState("multi-running");
+            rebuildAllParamPanels();
+            updateExports();
+          }
+        };
+      }
+
+      function mountCompactVoiceDictation() {
+        const compApi = getCompApi();
+        elCompactMount.innerHTML = "";
+
+        const stageWrap = document.createElement("div");
+        stageWrap.className = "cp-vdb-stage";
+
+        const hiddenTarget = document.createElement("textarea");
+        hiddenTarget.hidden = true;
+        hiddenTarget.value = "请根据 K motion 设计系统收紧页面留白，并保持单层表面层级。";
+        stageWrap.appendChild(hiddenTarget);
+
+        const vdbSlot = document.createElement("div");
+        vdbSlot.className = "cp-vdb-slot";
+        stageWrap.appendChild(vdbSlot);
+
+        const modeBar = document.createElement("div");
+        modeBar.className = "cp-vdb-modes";
+        modeBar.setAttribute("role", "group");
+        modeBar.setAttribute("aria-label", "切换语音演示状态");
+        modeBar.innerHTML = `
+          <button type="button" class="cp-vdb-chip" data-cp-vdb-state="listening" aria-pressed="true">听写声纹</button>
+          <button type="button" class="cp-vdb-chip" data-cp-vdb-state="review" aria-pressed="false">转写审阅</button>
+        `;
+        stageWrap.appendChild(modeBar);
+        elCompactMount.appendChild(stageWrap);
+
+        let switchTimer = null;
+        let morphDurationMs = Number(currentParams.morphDuration || 260);
+        const simAdapter = window.MotionLabVoiceDictationBar.createSimulatedAdapter({
+          supportsPause: currentParams.supportsPause !== "off",
+          simulateError: currentParams.simulateFault && currentParams.simulateFault !== "none" ? currentParams.simulateFault : null
+        });
+
+        const modeBtns = Array.from(modeBar.querySelectorAll("[data-cp-vdb-state]"));
+        function syncModePills(phase) {
+          const isReviewLike = phase === "review" || phase === "transcribing" || phase === "inserted";
+          modeBtns.forEach((b) => {
+            const want = b.dataset.cpVdbState === "review" ? isReviewLike : !isReviewLike;
+            b.setAttribute("aria-pressed", String(want));
+          });
+        }
+
+        const vdbInst = window.MotionLabVoiceDictationBar.create(vdbSlot, {
+          variant: "standalone",
+          theme: currentParams.theme || "auto",
+          showDisclosure: false,
+          reviewMaxWidth: 480,
+          morphDurationMs,
+          adapter: simAdapter,
+          targetEl: hiddenTarget,
+          targetLabel: "当前输入框",
+          isReducedMotion: () => reducedMotionOn || Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+          onStateChange(st) {
+            syncModePills(st.phase);
+            setStateReadout(`${st.phase} · ${st.supportsPause ? "pause on" : "pause off"} · ${morphDurationMs}ms`);
+          }
+        });
+
+        vdbInst.start();
+        syncModePills(vdbInst.getState().phase);
+        setStateReadout(`${vdbInst.getState().phase} · ${currentParams.supportsPause !== "off" ? "pause on" : "pause off"} · ${morphDurationMs}ms`);
+
+        modeBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            window.clearTimeout(switchTimer);
+            const targetState = btn.dataset.cpVdbState;
+            modeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+            if (targetState === "review") {
+              const cur = vdbInst.getState().phase;
+              if (cur === "idle" || cur === "inserted" || cur === "error") {
+                vdbInst.start();
+              }
+              switchTimer = window.setTimeout(() => {
+                const ph = vdbInst.getState().phase;
+                if (ph === "listening" || ph === "paused") vdbInst.stop();
+              }, 80);
+            } else {
+              vdbInst.cancel();
+              vdbInst.start();
+            }
+          });
+        });
+
+        addCleanup(() => {
+          window.clearTimeout(switchTimer);
+          if (vdbInst && typeof vdbInst.destroy === "function") vdbInst.destroy();
+          if (simAdapter && typeof simAdapter.destroy === "function") simAdapter.destroy();
+        });
+
+        activeController = {
+          setParam(key, val) {
+            currentParams[key] = val;
+            window.clearTimeout(switchTimer);
+            if (key === "supportsPause") {
+              simAdapter.setSupportsPause(val !== "off");
+              vdbInst.setOptions({});
+            } else if (key === "simulateFault") {
+              simAdapter.setSimulateError(val === "none" ? null : String(val));
+            } else if (key === "morphDuration") {
+              morphDurationMs = Number(val) || 260;
+              vdbInst.setOptions({ morphDurationMs });
+            } else if (key === "theme") {
+              vdbInst.setOptions({ theme: val === "light" || val === "dark" ? val : "auto" });
+            } else if (key === "initialPhase") {
+              if (val === "idle") vdbInst.cancel();
+              else if (val === "listening") { vdbInst.cancel(); vdbInst.start(); }
+              else if (val === "paused") {
+                vdbInst.cancel();
+                vdbInst.start();
+                switchTimer = window.setTimeout(() => vdbInst.pause(), 60);
+              } else if (val === "transcribing" || val === "review") {
+                vdbInst.cancel();
+                vdbInst.start();
+                switchTimer = window.setTimeout(() => vdbInst.stop(), 80);
+              } else if (val === "error") {
+                simAdapter.setSimulateError("timeout");
+                vdbInst.cancel();
+                vdbInst.start();
+                switchTimer = window.setTimeout(() => vdbInst.stop(), 80);
+              }
+            }
+            updateExports();
+          },
+          reset() {
+            window.clearTimeout(switchTimer);
+            const defaults = compApi.getDefaultParams(activeComp);
+            Object.keys(defaults).forEach((k) => { currentParams[k] = defaults[k]; });
+            morphDurationMs = Number(defaults.morphDuration || 260);
+            simAdapter.setSupportsPause(true);
+            simAdapter.setSimulateError(null);
+            vdbInst.setOptions({ theme: "auto", morphDurationMs });
+            vdbInst.cancel();
+            vdbInst.start();
+            syncModePills("listening");
+            rebuildAllParamPanels();
+            updateExports();
+          }
+        };
+      }
+
+      function mountCompactComponent() {
+        const compApi = getCompApi();
+        elCompactStage.classList.remove("is-plinth", "is-obsidian", "is-canvas");
+        if (OBSIDIAN_IDS.has(activeComp.id)) elCompactStage.classList.add("is-obsidian");
+        else if (CANVAS_IDS.has(activeComp.id)) elCompactStage.classList.add("is-canvas");
+        else elCompactStage.classList.add("is-plinth");
+
+        const caps = activeComp.capabilities || { reset: true, replay: false, pause: false };
+        btnActReset.hidden = !caps.reset;
+        btnActReplay.hidden = !caps.replay;
+        btnActPause.hidden = !caps.pause;
+        btnActPause.setAttribute("aria-pressed", "false");
+        btnActPause.textContent = "暂停";
+        elCompactStage.classList.toggle("ml-reduced-motion", reducedMotionOn);
+
+        if (activeComp.id === "dynamic-status" && window.MotionLabDynamicStatus) {
+          mountCompactDynamicStatus();
+          return;
+        }
+        if (activeComp.id === "voice-dictation-bar" && window.MotionLabVoiceDictationBar) {
+          mountCompactVoiceDictation();
+          return;
+        }
+
+        elCompactMount.innerHTML = "";
+        const inst = compApi.mountComponent(activeComp.id, elCompactMount, {
+          mode: "preview",
+          initialParams: currentParams,
+          onStateChange(summary) {
+            setStateReadout(summary);
+          },
+          onParamSync(key, val) {
+            currentParams[key] = val;
+            syncControlInputs(key, val);
+            updateExports();
+          }
+        });
+
+        addCleanup(() => {
+          if (inst && typeof inst.destroy === "function") inst.destroy();
+        });
+
+        setStateReadout(inst.getStateSummary ? inst.getStateSummary() : "");
+
+        activeController = {
+          setParam(key, val) {
+            currentParams[key] = val;
+            if (inst && typeof inst.setParam === "function") inst.setParam(key, val);
+            updateExports();
+          },
+          reset() {
+            const defaults = compApi.getDefaultParams(activeComp);
+            Object.keys(defaults).forEach((k) => {
+              currentParams[k] = defaults[k];
+              if (inst && inst.setParam) inst.setParam(k, defaults[k]);
+            });
+            if (inst && inst.reset) inst.reset();
+            btnActPause.setAttribute("aria-pressed", "false");
+            btnActPause.textContent = "暂停";
+            setStateReadout(inst.getStateSummary ? inst.getStateSummary() : "");
+            rebuildAllParamPanels();
+            updateExports();
+          },
+          replay() {
+            if (inst && inst.replay) inst.replay();
+          },
+          setPaused(nextPaused) {
+            if (inst && inst.setPaused) inst.setPaused(nextPaused);
+          }
+        };
+      }
+
+      /* ======================================================================
+       * MODE B SCENARIO 1: Product Card — 4-Col Sora Objects Storefront
+       * ====================================================================== */
+      function mountProductCardScenario() {
+        const compApi = getCompApi();
+        const allProducts = window.MotionLabProductCard.createDefaultProducts(MEDIA_P6);
+        let activeCat = "all";
+        let mode = currentParams.mode === "configurable" ? "configurable" : "browse";
+        let showSku = currentParams.showSku === "true" || currentParams.showSku === true;
+        const isMobile = window.innerWidth <= 639;
+        const isStandalone = activeView === "standalone";
+
+        if (isStandalone) {
+          elContextBody.innerHTML = `
+            <div class="cp-standalone-wrap">
+              <div class="cp-standalone-inner" style="max-width:680px;flex-direction:column;gap:18px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--ml-color-border);">
+                  <div class="dcx-store-brand"><strong>SORA OBJECTS</strong><span>独立组件模式 · 2 款精选</span></div>
+                  <button type="button" class="dcx-bag-pill" id="pc-bag-btn">${BAG_SVG}<span>购物袋</span><span class="dcx-bag-count is-empty" id="pc-bag-count">0</span></button>
+                </div>
+                <div id="pc-grid-mount"></div>
+              </div>
+            </div>
+          `;
+        } else {
+          elContextBody.innerHTML = `
+            <div class="dcx-storefront">
+              <div class="dcx-store-bar">
+                <div class="dcx-store-brand">
+                  <strong>SORA OBJECTS</strong>
+                  <span>素岚器物 · 4 款在售</span>
+                </div>
+                <div class="hf-seg" role="group" aria-label="商品分类" id="pc-cat-seg">
+                  <button type="button" class="hf-seg-btn" data-pcat="all" aria-pressed="true">全部作品</button>
+                  <button type="button" class="hf-seg-btn" data-pcat="lighting" aria-pressed="false">桌面照明</button>
+                  <button type="button" class="hf-seg-btn" data-pcat="objects" aria-pressed="false">器物与收纳</button>
+                  <button type="button" class="hf-seg-btn" data-pcat="audio" aria-pressed="false">声学设备</button>
+                </div>
+                <button type="button" class="dcx-bag-pill" id="pc-bag-btn" aria-expanded="false">
+                  ${BAG_SVG}<span>购物袋</span><span class="dcx-bag-count is-empty" id="pc-bag-count">0</span>
+                </button>
+              </div>
+              <div id="pc-grid-mount"></div>
+              <div class="dcx-bag-tray" id="pc-bag-tray" hidden></div>
+            </div>
+          `;
+        }
+
+        const bagBtn = document.getElementById("pc-bag-btn");
+        const bagCount = document.getElementById("pc-bag-count");
+        const bagTray = document.getElementById("pc-bag-tray");
+        const gridMount = document.getElementById("pc-grid-mount");
+
+        function renderTray(cart) {
+          bagCount.textContent = String(cart.totalQty);
+          bagCount.classList.toggle("is-empty", cart.totalQty === 0);
+          setStateReadout(`${isStandalone ? "独立 2 卡" : "4 列货架"} · ${mode === "configurable" ? "Configurable" : "Browse"} · 购物袋 ${cart.totalQty} 件`);
+          if (!bagTray) return;
+          if (!cart.items.length) {
+            bagTray.innerHTML = '<div class="dcx-bag-foot"><span>购物袋为空 · 本地模拟数据，不连接真实支付</span><strong>¥0</strong></div>';
+            return;
+          }
+          bagTray.innerHTML = cart.items.map((it) => `
+            <div class="dcx-bag-row">
+              <div class="dcx-bag-meta">
+                <img class="dcx-bag-thumb" src="${esc(it.image)}" alt="${esc(it.title)}" />
+                <span><strong>${esc(it.title)}</strong> · ${esc(it.colorName)} / ${esc(it.specLabel)} × ${it.qty}</span>
+              </div>
+              <span style="font-variant-numeric:tabular-nums;">¥${Number(it.price * it.qty).toLocaleString("zh-CN")}</span>
+            </div>
+          `).join("") + `<div class="dcx-bag-foot"><span>模拟购物袋 · 支持切换规格与幂等防重</span><strong>小计 ¥${Number(cart.subtotal).toLocaleString("zh-CN")}</strong></div>`;
+        }
+
+        const pcInst = window.MotionLabProductCard.create(gridMount, {
+          products: isStandalone ? allProducts.slice(0, 2) : allProducts,
+          assetBase: MEDIA_P6,
+          columns: isStandalone || isMobile ? 2 : 4,
+          mode,
+          showSku,
+          cartAnchorEl: bagBtn,
+          isReducedMotion: () => reducedMotionOn,
+          onVariantChange: () => renderTray(pcInst.getCart()),
+          onCartChange: renderTray
+        });
+        addCleanup(() => pcInst.destroy());
+        renderTray(pcInst.getCart());
+
+        if (bagTray) {
+          bagBtn.addEventListener("click", () => {
+            const nextOpen = bagTray.hidden;
+            bagTray.hidden = !nextOpen;
+            bagBtn.setAttribute("aria-expanded", String(nextOpen));
+          });
+        }
+
+        const catSeg = document.getElementById("pc-cat-seg");
+        if (catSeg) {
+          catSeg.querySelectorAll("[data-pcat]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              activeCat = btn.dataset.pcat;
+              catSeg.querySelectorAll("[data-pcat]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pcat === activeCat)));
+              pcInst.setCategory(activeCat);
+            });
+          });
+        }
+
+        function applyDemoState(st) {
+          currentParams.demoState = st;
+          if (st === "quick-buy-open") {
+            pcInst.selectVariant("arc-01-lamp", "sage", "std");
+            pcInst.setQuickOpen("arc-01-lamp", true);
+          } else if (st === "unavailable-variant") {
+            pcInst.selectVariant("arc-01-lamp", "obsidian", "gift");
+            pcInst.setQuickOpen("arc-01-lamp", true);
+          } else {
+            pcInst.selectVariant("arc-01-lamp", "sage", "std");
+            pcInst.setQuickOpen("arc-01-lamp", false);
+          }
+          updateExports();
+        }
+
+        if (currentParams.demoState && currentParams.demoState !== "default") {
+          applyDemoState(currentParams.demoState);
+        }
+
+        function setParam(key, val) {
+          currentParams[key] = val;
+          if (key === "mode") {
+            mode = val === "configurable" ? "configurable" : "browse";
+            pcInst.setMode(mode);
+            showSku = mode === "configurable";
+            currentParams.showSku = String(showSku);
+            pcInst.setShowSku(showSku);
+            renderTray(pcInst.getCart());
+          } else if (key === "showSku") {
+            showSku = val === "true" || val === true;
+            pcInst.setShowSku(showSku);
+          } else if (key === "demoState") {
+            applyDemoState(String(val));
+          }
+          updateExports();
+        }
+
+        function reset() {
+          currentParams = compApi.getDefaultParams(activeComp);
+          mode = "browse";
+          showSku = false;
+          pcInst.setMode("browse");
+          pcInst.setShowSku(false);
+          pcInst.clearCart();
+          if (catSeg) {
+            activeCat = "all";
+            pcInst.setCategory("all");
+            catSeg.querySelectorAll("[data-pcat]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pcat === "all")));
+          }
+          applyDemoState("default");
+          renderTray(pcInst.getCart());
+          rebuildAllParamPanels();
+          updateExports();
+        }
+
+        activeController = {
+          setParam,
+          reset,
+          buildDrawer(body) {
+            const sec1 = document.createElement("div");
+            sec1.className = "dcx-drawer-section";
+            sec1.innerHTML = '<div class="dcx-drawer-label">组件参数（实时同步导出代码）</div>';
+            const ctrlBox = document.createElement("div");
+            ctrlBox.className = "cp-controls-list";
+            renderControlsInto(ctrlBox, activeComp, currentParams, "drw", (k, v) => {
+              setParam(k, v);
+              syncControlInputs(k, v);
+              if (k === "mode") rebuildDrawerContent();
+            });
+            sec1.appendChild(ctrlBox);
+            body.appendChild(sec1);
+
+            const sec2 = document.createElement("div");
+            sec2.className = "dcx-drawer-section";
+            sec2.innerHTML = `
+              <div class="dcx-drawer-label">快捷测试状态（不混入货架画布）</div>
+              <div class="dcx-drawer-actions">
+                <button type="button" class="hf-btn hf-btn--sm" id="drw-pc-open">展开「Arc 01 台灯」快速选购</button>
+                <button type="button" class="hf-btn hf-btn--sm" id="drw-pc-oos">切至缺货组合（哑光曜石 + 礼盒装）</button>
+                <button type="button" class="hf-btn hf-btn--sm" id="drw-pc-clear">清空购物袋</button>
+              </div>
+            `;
+            body.appendChild(sec2);
+            sec2.querySelector("#drw-pc-open").addEventListener("click", () => { applyDemoState("quick-buy-open"); closeDrawer(); });
+            sec2.querySelector("#drw-pc-oos").addEventListener("click", () => { applyDemoState("unavailable-variant"); closeDrawer(); });
+            sec2.querySelector("#drw-pc-clear").addEventListener("click", () => { pcInst.clearCart(); renderTray(pcInst.getCart()); });
+            appendGlobalDebugSection(body, reset);
+          }
+        };
+      }
+
+      /* ======================================================================
+       * MODE B SCENARIO 2: Inline Diff Viewer — Full-Width Open Review
+       * ====================================================================== */
+      function buildDiffDocument(isStandalone) {
+        const retrySection = {
+          id: "sec-retry",
+          title: "重试退避与幂等保护",
+          path: "src/network/retryPolicy.ts",
+          kind: "code",
+          hunks: [
+            {
+              id: "h-backoff",
+              why: "为 429 / 503 瞬时故障启用指数退避与 25% 随机抖动，避免下游恢复瞬间触发重试风暴",
+              status: "pending",
+              rows: [
+                { kind: "ctx", oldLn: 14, newLn: 14, plain: "export function nextRetryDelay(statusCode: number, attempt: number, policy: RetryPolicy) {" },
+                { kind: "del", oldLn: 15, newLn: null, segs: ["  const base = policy.baseDelayMs * ", { t: "attempt", hi: true }, ";"] },
+                { kind: "add", oldLn: null, newLn: 15, segs: ["  const base = Math.min(policy.maxDelayMs, policy.baseDelayMs * ", { t: "2 ** (attempt - 1)", hi: true }, ");"] },
+                { kind: "add", oldLn: null, newLn: 16, segs: ["  return Math.round(base * (0.75 + Math.random() * ", { t: "0.25", hi: true }, "));"] },
+                { kind: "ctx", oldLn: 16, newLn: 17, plain: "}" }
+              ]
+            },
+            {
+              id: "h-idempotent",
+              why: "仅允许携带 Idempotency-Key 的 POST 写入请求参与自动重试，避免产生重复订单",
+              status: "pending",
+              rows: [
+                { kind: "ctx", oldLn: 31, newLn: 32, plain: "export function isRetryableRequest(method: string, headers: Headers) {" },
+                { kind: "del", oldLn: 32, newLn: null, segs: ["  return method === 'GET' || ", { t: "method === 'POST'", hi: true }, ";"] },
+                { kind: "add", oldLn: null, newLn: 33, segs: ["  const hasKey = Boolean(headers.get(", { t: "'Idempotency-Key'", hi: true }, "));"] },
+                { kind: "add", oldLn: null, newLn: 34, segs: ["  return method === 'GET' || (method === 'POST' && ", { t: "hasKey", hi: true }, ");"] },
+                { kind: "ctx", oldLn: 33, newLn: 35, plain: "}" }
+              ]
+            }
+          ]
+        };
+
+        const docsSection = {
+          id: "sec-docs",
+          title: "变更说明与回滚指引",
+          path: "docs/release/retry-guardrails.md",
+          kind: "prose",
+          hunks: [
+            {
+              id: "h-note",
+              why: "同步更新发布说明，明确单次请求超时阈值从 30s 收紧至 6s",
+              status: "pending",
+              rows: [
+                { kind: "del", oldLn: 8, newLn: null, segs: ["默认请求超时 ", { t: "30 秒", hi: true }, "，所有失败请求均自动重试 ", { t: "5 次", hi: true }, "。"] },
+                { kind: "add", oldLn: null, newLn: 8, segs: ["默认请求超时收紧至 ", { t: "6 秒", hi: true }, "，仅对幂等请求执行最多 ", { t: "2 次", hi: true }, " 指数退避重试。"] }
+              ]
+            }
+          ]
+        };
+
+        return {
+          id: "ctx-retry-review",
+          title: "收紧 API 重试退避上限并隔离非幂等写入",
+          reason: "逐块按业务意图审阅 AI 提交的补丁；审阅决策与实际宿主写入严格分离。",
+          impact: isStandalone ? "src/network/retryPolicy.ts" : "2 个文件 · 3 处业务改动",
+          applyStatus: "idle",
+          sections: isStandalone ? [retrySection] : [retrySection, docsSection]
+        };
+      }
+
+      function mountInlineDiffScenario() {
+        const compApi = getCompApi();
+        let viewMode = currentParams.viewMode === "split" ? "split" : "unified";
+        let hostOutcome = currentParams.hostOutcome === "fail" ? "fail" : "verified";
+        let resolveDuration = Number(currentParams.resolveDuration || 220);
+        let showMeta = currentParams.showMeta === "expanded";
+        let hostTimer = null;
+
+        if (activeView === "standalone") {
+          elContextBody.innerHTML = '<div class="cp-standalone-wrap"><div class="cp-standalone-inner" style="max-width:780px;"><div id="idv-mount" style="width:100%;background:var(--ml-color-surface);padding:24px;border-radius:12px;border:1px solid var(--ml-color-border);"></div></div></div>';
+        } else {
+          elContextBody.innerHTML = '<div class="dcx-diff-wrap"><div id="idv-mount"></div></div>';
+        }
+
+        const idvInst = window.MotionLabInlineDiff.create(document.getElementById("idv-mount"), {
+          viewMode,
+          showMeta,
+          showHeader: true,
+          showViewToggle: true,
+          resolveDuration,
+          onViewModeChange(nextMode) {
+            viewMode = nextMode;
+            currentParams.viewMode = nextMode;
+            syncControlInputs("viewMode", nextMode);
+            updateExports();
+            const counts = idvInst.getCounts();
+            setStateReadout(`${viewMode} · 待审 ${counts.pending} / 接受 ${counts.accepted} / 拒绝 ${counts.rejected}`);
+          },
+          onDecisionChange(_doc, counts) {
+            setStateReadout(`${viewMode} · 待审 ${counts.pending} / 接受 ${counts.accepted} / 拒绝 ${counts.rejected}`);
+          },
+          onApplyResolved(payload, hostApi) {
+            window.clearTimeout(hostTimer);
+            const delay = reducedMotionOn ? 120 : 480;
+            hostTimer = window.setTimeout(() => {
+              if (hostOutcome === "fail" && !payload.isRetry) {
+                hostApi.markFailed({
+                  title: "工作区校验未通过，未写入改动",
+                  reason: "检测到 retryPolicy.ts 存在较新远端提交，已完整保留您的全部审阅选择。",
+                  canRetry: true
+                });
+                setStateReadout("宿主写入失败 · 已保留全部审阅决策");
+              } else {
+                hostApi.markApplied(`已写入 ${payload.counts.accepted} 处核准改动并通过类型与测试校验。`);
+                setStateReadout(`已写入工作区 · 接受 ${payload.counts.accepted} 处`);
+              }
+            }, delay);
+          }
+        });
+
+        idvInst.loadDocument(buildDiffDocument(activeView === "standalone"));
+        const initCounts = idvInst.getCounts();
+        setStateReadout(`${viewMode} · 待审 ${initCounts.pending} / 接受 ${initCounts.accepted} / 拒绝 ${initCounts.rejected}`);
+
+        addCleanup(() => {
+          window.clearTimeout(hostTimer);
+          idvInst.destroy();
+        });
+
+        function setParam(key, val) {
+          currentParams[key] = val;
+          if (key === "viewMode") {
+            viewMode = val === "split" ? "split" : "unified";
+            idvInst.switchViewMode(viewMode);
+          } else if (key === "hostOutcome") {
+            hostOutcome = val === "fail" ? "fail" : "verified";
+          } else if (key === "resolveDuration") {
+            resolveDuration = Number(val) || 220;
+            idvInst.setOptions({ resolveDuration });
+          } else if (key === "showMeta") {
+            showMeta = val === "expanded";
+            idvInst.setOptions({ showMeta });
+          }
+          updateExports();
+        }
+
+        function reset() {
+          window.clearTimeout(hostTimer);
+          currentParams = compApi.getDefaultParams(activeComp);
+          viewMode = "unified";
+          hostOutcome = "verified";
+          resolveDuration = 220;
+          showMeta = false;
+          idvInst.switchViewMode("unified");
+          idvInst.setOptions({ showMeta: false, resolveDuration: 220 });
+          idvInst.loadDocument(buildDiffDocument(activeView === "standalone"));
+          const c = idvInst.getCounts();
+          setStateReadout(`unified · 待审 ${c.pending} / 接受 ${c.accepted} / 拒绝 ${c.rejected}`);
+          rebuildAllParamPanels();
+          updateExports();
+        }
+
+        activeController = {
+          setParam,
+          reset,
+          buildDrawer(body) {
+            const sec1 = document.createElement("div");
+            sec1.className = "dcx-drawer-section";
+            sec1.innerHTML = '<div class="dcx-drawer-label">审阅视图与宿主回调参数</div>';
+            const ctrlBox = document.createElement("div");
+            ctrlBox.className = "cp-controls-list";
+            renderControlsInto(ctrlBox, activeComp, currentParams, "drw", (k, v) => {
+              setParam(k, v);
+              syncControlInputs(k, v);
+            });
+            sec1.appendChild(ctrlBox);
+            body.appendChild(sec1);
+
+            const sec2 = document.createElement("div");
+            sec2.className = "dcx-drawer-section";
+            sec2.innerHTML = `
+              <div class="dcx-drawer-label">审阅动作快捷测试</div>
+              <div class="dcx-drawer-actions">
+                <button type="button" class="hf-btn hf-btn--sm" id="drw-idv-accept">接受剩余全部改动块</button>
+                <button type="button" class="hf-btn hf-btn--sm" id="drw-idv-reject">全部拒绝（保持工作区原样）</button>
+              </div>
+            `;
+            body.appendChild(sec2);
+            sec2.querySelector("#drw-idv-accept").addEventListener("click", () => { idvInst.acceptRemaining(); closeDrawer(); });
+            sec2.querySelector("#drw-idv-reject").addEventListener("click", () => { idvInst.rejectAll(); closeDrawer(); });
+            appendGlobalDebugSection(body, reset);
+          }
+        };
+      }
+
+      /* ======================================================================
+       * MODE B SCENARIO 3: AI Composer + Artifact Preview Resizable Split
+       * ====================================================================== */
+      function mountAiCreationWorkbench() {
+        const compApi = getCompApi();
+        if (activeView === "standalone") {
+          mountGenericContextScenario();
+          return;
+        }
+
+        const apState = { mode: "preview", viewport: "desktop", version: "v1", status: "ready" };
+        elContextBody.innerHTML = `
+          <div class="dcx-ai-workbench">
+            <div class="dcx-ai-topbar">
+              <div class="dcx-ai-brand">
+                <span>Lumen Studio</span>
+                <span style="color:var(--ml-color-text-muted);font-weight:400;">·</span>
+                <span style="font-weight:500;color:var(--ml-color-text-secondary);">AI 创作分栏工作台</span>
+              </div>
+              <div class="ap-mobile-switch" role="group" aria-label="移动端视图切换" id="dcx-ai-mob-seg">
+                <button type="button" class="ap-mobile-tab" data-mob="chat" aria-pressed="true">对话输入</button>
+                <button type="button" class="ap-mobile-tab" data-mob="preview" aria-pressed="false">沙箱预览</button>
+              </div>
+              <span class="dcx-ai-meta" id="dcx-ai-draft-meta">Artifact v1 · AI Composer + Artifact Preview</span>
+            </div>
+
+            <div class="dcx-ai-split" id="dcx-ai-split" data-mobile-view="chat">
+              <div class="dcx-ai-left">
+                <div class="dcx-ai-thread" id="dcx-ai-thread">
+                  <div class="dcx-chat-user">
+                    <div class="dcx-chat-tags"><span class="dcx-chat-tag">pricing-tokens.css</span></div>
+                    生成一版克制编辑风的 Lumen 定价页，支持月付/年付切换与 375px 移动端检查。
+                  </div>
+                  <div class="dcx-chat-ai">
+                    <div class="dcx-chat-ai-meta"><span>Kestrel 4.5 Pro</span><span>·</span><span>已同步右侧沙箱</span></div>
+                    <div>已在右侧沙箱渲染 <strong>Pricing page (v1)</strong>。你可以直接切换 Preview / Code 或 Desktop / Mobile；在下方发送修改指令即可触发持续更新至 v2。</div>
+                    <button type="button" class="dcx-artifact-chip" id="dcx-restore-artifact">
+                      <div>
+                        <div style="font-size:13px;font-weight:600;">&lt;/&gt; Pricing page</div>
+                        <div style="font-size:11.5px;color:var(--ml-color-text-muted);" id="dcx-artifact-chip-sub">HTML · v1 · 隔离沙箱预览</div>
+                      </div>
+                      <span aria-hidden="true" style="color:var(--ml-color-text-muted);">↗</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="dcx-ai-context-bar" aria-label="快速挂载上下文文件">
+                  <span style="font-size:11.5px;color:var(--ml-color-text-muted);">快速引用：</span>
+                  <button type="button" class="dcx-ctx-pill" data-attach-file="brand-palette.json">+ brand-palette.json</button>
+                  <button type="button" class="dcx-ctx-pill" data-attach-file="team-plan-copy.md">+ team-plan-copy.md</button>
+                </div>
+
+                <div class="dcx-ai-dock" id="dcx-composer-slot"></div>
+              </div>
+
+              <div class="ap-resizer" id="dcx-ai-resizer" title="拖拽调整分栏比例"></div>
+              <div class="dcx-ai-right" id="dcx-artifact-slot"></div>
+            </div>
+          </div>
+        `;
+
+        const splitEl = document.getElementById("dcx-ai-split");
+        const resizerEl = document.getElementById("dcx-ai-resizer");
+        const threadEl = document.getElementById("dcx-ai-thread");
+        const draftMetaEl = document.getElementById("dcx-ai-draft-meta");
+        const chipSubEl = document.getElementById("dcx-artifact-chip-sub");
+        const composerSlot = document.getElementById("dcx-composer-slot");
+        const artifactSlot = document.getElementById("dcx-artifact-slot");
+
+        const resizer = window.MotionLabArtifactPreview.bindSplitResizer({
+          workspaceEl: splitEl,
+          resizerEl,
+          defaultPct: 46,
+          minLeftPx: 320,
+          minRightPx: 340
+        });
+        addCleanup(() => resizer.destroy());
+
+        let streamTimer = null;
+        let activeReplyEl = null;
+
+        const artifactInst = window.MotionLabArtifactPreview.create(artifactSlot, {
+          title: "Pricing page",
+          version: apState.version,
+          html: window.MotionLabArtifactPreview.buildLumenPageHtml(apState.version),
+          mode: apState.mode,
+          viewport: apState.viewport,
+          status: apState.status,
+          embedded: true,
+          allowCollapse: true,
+          onCollapseChange(collapsed) {
+            splitEl.classList.toggle("is-collapsed", collapsed);
+            chipSubEl.textContent = collapsed
+              ? `HTML · ${apState.version} · 点击恢复右侧沙箱`
+              : `HTML · ${apState.version} · 隔离沙箱预览`;
+          },
+          onStateChange(st) {
+            apState.mode = st.mode;
+            apState.viewport = st.viewport;
+            apState.version = st.version;
+            apState.status = st.status;
+            draftMetaEl.textContent = `Artifact ${st.version} · ${st.mode === "code" ? "Code" : "Preview"} (${st.viewport})`;
+            chipSubEl.textContent = st.collapsed
+              ? `HTML · ${st.version} · 点击恢复右侧沙箱`
+              : `HTML · ${st.version} · 隔离沙箱预览`;
+            syncWorkbenchState();
+          }
+        });
+        addCleanup(() => artifactInst.destroy());
+
+        const composerInst = window.MotionLabAIComposer.create(composerSlot, {
+          value: "补充团队共享空间说明，并把右侧页面迭代到 v2 深度植物绿配色。",
+          placeholder: "输入修改意见、输入 / 调用指令，或拖拽文件至此…",
+          allowDraftWhileStreaming: currentParams.draftWhileStreaming !== "lock",
+          durations: {
+            menu: Number(currentParams.menuDuration || 180),
+            grow: Number(currentParams.growDuration || 200),
+            easing: String(currentParams.easing || "cubic-bezier(0.22, 1, 0.36, 1)")
+          },
+          onSubmit(payload) {
+            window.clearInterval(streamTimer);
+            composerInst.setStatus("streaming");
+
+            const uDiv = document.createElement("div");
+            uDiv.className = "dcx-chat-user";
+            const tagHtml = (payload.attachments || []).map((a) => `<span class="dcx-chat-tag">${esc(a.name)}</span>`).join("");
+            uDiv.innerHTML = `${tagHtml ? `<div class="dcx-chat-tags">${tagHtml}</div>` : ""}${esc(payload.text || "已附带上下文文件，更新右侧沙箱预览。")}`;
+            threadEl.appendChild(uDiv);
+
+            const nextVer = apState.version === "v1" ? "v2" : "v1";
+            const aDiv = document.createElement("div");
+            aDiv.className = "dcx-chat-ai";
+            aDiv.innerHTML = `
+              <div class="dcx-chat-ai-meta"><span>${esc(payload.modelLabel || payload.model)}</span><span>·</span><span>持续更新至 ${nextVer}</span></div>
+              <div data-stream-body></div>
+            `;
+            threadEl.appendChild(aDiv);
+            activeReplyEl = aDiv.querySelector("[data-stream-body]");
+            threadEl.scrollTop = threadEl.scrollHeight;
+
+            artifactInst.setCollapsed(false);
+            artifactInst.setStatus("updating");
+
+            const fullMsg = nextVer === "v2"
+              ? "已依据你的指令将右侧 Pricing page 升级至 v2：加深植物绿主视觉层次，补充团队共享空间与 90 天历史版本说明，并保持 CSP 隔离沙箱与双视口切换。"
+              : "已将右侧 Pricing page 切换回 v1 轻浅植物风基线版本，方便对比留白节奏与定价卡片层级。";
+
+            if (reducedMotionOn) {
+              activeReplyEl.textContent = fullMsg;
+              activeReplyEl = null;
+              composerInst.setStatus("idle");
+              artifactInst.setArtifact({
+                title: "Pricing page",
+                version: nextVer,
+                html: window.MotionLabArtifactPreview.buildLumenPageHtml(nextVer)
+              }, { continuousUpdate: false });
+              syncWorkbenchState();
+              return;
+            }
+
+            let pos = 0;
+            streamTimer = window.setInterval(() => {
+              pos += 4;
+              if (!activeReplyEl) {
+                window.clearInterval(streamTimer);
+                return;
+              }
+              if (pos >= fullMsg.length) {
+                window.clearInterval(streamTimer);
+                activeReplyEl.textContent = fullMsg;
+                activeReplyEl = null;
+                composerInst.setStatus("idle");
+                artifactInst.setArtifact({
+                  title: "Pricing page",
+                  version: nextVer,
+                  html: window.MotionLabArtifactPreview.buildLumenPageHtml(nextVer)
+                }, { continuousUpdate: true });
+                syncWorkbenchState();
+              } else {
+                activeReplyEl.textContent = fullMsg.slice(0, pos) + "▍";
+                threadEl.scrollTop = threadEl.scrollHeight;
+              }
+            }, 32);
+            syncWorkbenchState();
+          },
+          onStop() {
+            window.clearInterval(streamTimer);
+            if (activeReplyEl) {
+              activeReplyEl.textContent = (activeReplyEl.textContent || "").replace(/▍$/, "") + " · 已手动停止";
+              activeReplyEl = null;
+            }
+            artifactInst.setStatus("ready");
+            syncWorkbenchState();
+          },
+          onAttachmentsChange: syncWorkbenchState,
+          onModeChange: syncWorkbenchState,
+          onError: syncWorkbenchState
+        });
+
+        addCleanup(() => {
+          window.clearInterval(streamTimer);
+          composerInst.destroy();
+        });
+
+        function syncWorkbenchState() {
+          const cs = composerInst.getState();
+          const as = artifactInst.getState();
+          const composerState = cs.disabled ? "disabled" : cs.status;
+          const attCount = (cs.attachments || []).length;
+          const composerOnly = `Composer ${composerState}${attCount ? ` · ${attCount} attachments` : ""}`;
+          setStateReadout(`${composerOnly} · 右侧沙箱 ${as.mode}/${as.viewport}/${as.version}`, composerOnly);
+        }
+
+        document.getElementById("dcx-restore-artifact").addEventListener("click", () => {
+          artifactInst.setCollapsed(false);
+          splitEl.dataset.mobileView = "preview";
+          document.querySelectorAll("#dcx-ai-mob-seg [data-mob]").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b.dataset.mob === "preview"));
+          });
+        });
+
+        document.querySelectorAll("#dcx-ai-mob-seg [data-mob]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            splitEl.dataset.mobileView = btn.dataset.mob;
+            document.querySelectorAll("#dcx-ai-mob-seg [data-mob]").forEach((b) => {
+              b.setAttribute("aria-pressed", String(b === btn));
+            });
+          });
+        });
+
+        document.querySelectorAll("[data-attach-file]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const name = btn.dataset.attachFile;
+            const cur = composerInst.getState().attachments || [];
+            if (!cur.some((a) => a.name === name)) {
+              composerInst.setAttachments(cur.concat([{ id: `ctx-${Date.now()}`, name, size: 4280, kind: "code" }]));
+            }
+            composerInst.focus();
+          });
+        });
+
+        function applyComposerDemoState(st) {
+          window.clearInterval(streamTimer);
+          if (st === "streaming") {
+            composerInst.setDisabled(false);
+            composerInst.clearError();
+            composerInst.setStatus("streaming");
+          } else if (st === "error") {
+            composerInst.setDisabled(false);
+            composerInst.setStatus("idle");
+            composerInst.triggerError({
+              code: "FILE_TOO_LARGE",
+              message: "prototype-export.fig 超出 25 MB 限制（42.8 MB），已保留当前草稿。",
+              file: { name: "prototype-export.fig", size: 44879052 }
+            });
+          } else if (st === "disabled") {
+            composerInst.clearError();
+            composerInst.setStatus("idle");
+            composerInst.setDisabled(true);
+          } else {
+            composerInst.setDisabled(false);
+            composerInst.clearError();
+            composerInst.setStatus("idle");
+          }
+        }
+
+        function setParam(key, val) {
+          currentParams[key] = val;
+          if (key === "menuDuration") composerInst.setConfig({ durations: { menu: Number(val) } });
+          else if (key === "growDuration") composerInst.setConfig({ durations: { grow: Number(val) } });
+          else if (key === "easing") composerInst.setConfig({ durations: { easing: String(val) } });
+          else if (key === "draftWhileStreaming") composerInst.setConfig({ allowDraftWhileStreaming: val !== "lock" });
+          else if (key === "demoState") applyComposerDemoState(String(val));
+          syncWorkbenchState();
+          updateExports();
+        }
+
+        function reset() {
+          window.clearInterval(streamTimer);
+          currentParams = compApi.getDefaultParams(activeComp);
+          composerInst.reset();
+          composerInst.setValue("补充团队共享空间说明，并把右侧页面迭代到 v2 深度植物绿配色。");
+          resizer.setPct(46);
+          artifactInst.setCollapsed(false);
+          artifactInst.setMode("preview");
+          artifactInst.setViewport("desktop");
+          artifactInst.setStatus("ready");
+          artifactInst.setArtifact({
+            title: "Pricing page",
+            version: "v1",
+            html: window.MotionLabArtifactPreview.buildLumenPageHtml("v1")
+          });
+          syncWorkbenchState();
+          rebuildAllParamPanels();
+          updateExports();
+        }
+
+        syncWorkbenchState();
+
+        activeController = {
+          setParam,
+          reset,
+          buildDrawer(body) {
+            const sec1 = document.createElement("div");
+            sec1.className = "dcx-drawer-section";
+            sec1.innerHTML = '<div class="dcx-drawer-label">左侧 AI Composer 参数（同步导出源码）</div>';
+            const ctrlBox = document.createElement("div");
+            ctrlBox.className = "cp-controls-list";
+            renderControlsInto(ctrlBox, activeComp, currentParams, "drw", (k, v) => {
+              setParam(k, v);
+              syncControlInputs(k, v);
+            });
+            sec1.appendChild(ctrlBox);
+            body.appendChild(sec1);
+
+            const sec2 = document.createElement("div");
+            sec2.className = "dcx-drawer-section";
+            sec2.innerHTML = `
+              <div class="dcx-drawer-label">右侧 Artifact Preview 沙箱控制</div>
+              <div class="cp-ctrl-group">
+                <label class="cp-ctrl-label" for="drw-ap-mode">视图模式</label>
+                <div class="ml-p-select-wrap">
+                  <select id="drw-ap-mode" class="ml-p-select">
+                    <option value="preview"${apState.mode === "preview" ? " selected" : ""}>Preview（实时沙箱）</option>
+                    <option value="code"${apState.mode === "code" ? " selected" : ""}>Code（只读源码）</option>
+                  </select>
+                  <span class="ml-p-select-chevron" aria-hidden="true">${CHEVRON_SVG}</span>
+                </div>
+              </div>
+              <div class="cp-ctrl-group">
+                <label class="cp-ctrl-label" for="drw-ap-vp">沙箱视口</label>
+                <div class="ml-p-select-wrap">
+                  <select id="drw-ap-vp" class="ml-p-select">
+                    <option value="desktop"${apState.viewport === "desktop" ? " selected" : ""}>Desktop（边缘铺满）</option>
+                    <option value="mobile"${apState.viewport === "mobile" ? " selected" : ""}>Mobile（375px 画框）</option>
+                  </select>
+                  <span class="ml-p-select-chevron" aria-hidden="true">${CHEVRON_SVG}</span>
+                </div>
+              </div>
+              <div class="cp-ctrl-group">
+                <label class="cp-ctrl-label" for="drw-ap-ver">页面版本</label>
+                <div class="ml-p-select-wrap">
+                  <select id="drw-ap-ver" class="ml-p-select">
+                    <option value="v1"${apState.version === "v1" ? " selected" : ""}>v1 · Lumen Light Botanical</option>
+                    <option value="v2"${apState.version === "v2" ? " selected" : ""}>v2 · Lumen Deep Botanical + Team</option>
+                  </select>
+                  <span class="ml-p-select-chevron" aria-hidden="true">${CHEVRON_SVG}</span>
+                </div>
+              </div>
+              <div class="cp-ctrl-group">
+                <label class="cp-ctrl-label" for="drw-ap-status">生命周期状态</label>
+                <div class="ml-p-select-wrap">
+                  <select id="drw-ap-status" class="ml-p-select">
+                    <option value="ready"${apState.status === "ready" ? " selected" : ""}>Ready（就绪）</option>
+                    <option value="generating"${apState.status === "generating" ? " selected" : ""}>Generating（骨架屏）</option>
+                    <option value="updating"${apState.status === "updating" ? " selected" : ""}>Updating（增量更新中）</option>
+                    <option value="error"${apState.status === "error" ? " selected" : ""}>Error（加载失败恢复）</option>
+                  </select>
+                  <span class="ml-p-select-chevron" aria-hidden="true">${CHEVRON_SVG}</span>
+                </div>
+              </div>
+            `;
+            body.appendChild(sec2);
+
+            sec2.querySelector("#drw-ap-mode").addEventListener("change", (e) => artifactInst.setMode(e.target.value));
+            sec2.querySelector("#drw-ap-vp").addEventListener("change", (e) => artifactInst.setViewport(e.target.value));
+            sec2.querySelector("#drw-ap-ver").addEventListener("change", (e) => {
+              const v = e.target.value;
+              artifactInst.setCollapsed(false);
+              artifactInst.setArtifact({ title: "Pricing page", version: v, html: window.MotionLabArtifactPreview.buildLumenPageHtml(v) }, { continuousUpdate: true });
+            });
+            sec2.querySelector("#drw-ap-status").addEventListener("change", (e) => artifactInst.setStatus(e.target.value));
+            appendGlobalDebugSection(body, reset);
+          }
+        };
+      }
+
+      /* ======================================================================
+       * MODE B UNIVERSAL HANDLER: All Other Context Components
+       * ====================================================================== */
+      function mountGenericContextScenario() {
+        const compApi = getCompApi();
+        const useContext = activeView === "context" && typeof activeComp.mountContext === "function";
+        elContextBody.innerHTML = useContext
+          ? '<div class="cp-generic-ctx" id="cp-generic-slot"></div>'
+          : '<div class="cp-standalone-wrap"><div class="cp-standalone-inner" id="cp-generic-slot"></div></div>';
+
+        const slot = document.getElementById("cp-generic-slot");
+        const inst = compApi.mountComponent(activeComp.id, slot, {
+          mode: useContext ? "context" : "preview",
+          initialParams: currentParams,
+          onStateChange(summary) {
+            setStateReadout(summary);
+          },
+          onParamSync(k, v) {
+            currentParams[k] = v;
+            syncControlInputs(k, v);
+            updateExports();
+          }
+        });
+
+        addCleanup(() => {
+          if (inst && inst.destroy) inst.destroy();
+        });
+
+        setStateReadout((inst.getStateSummary && inst.getStateSummary()) || (useContext ? "完整产品场景" : "独立组件"));
+
+        function setParam(key, val) {
+          currentParams[key] = val;
+          if (inst && inst.setParam) inst.setParam(key, val);
+          updateExports();
+        }
+
+        function reset() {
+          currentParams = compApi.getDefaultParams(activeComp);
+          Object.keys(currentParams).forEach((k) => {
+            if (inst && inst.setParam) inst.setParam(k, currentParams[k]);
+          });
+          if (inst && inst.reset) inst.reset();
+          setStateReadout((inst.getStateSummary && inst.getStateSummary()) || "");
+          rebuildAllParamPanels();
+          updateExports();
+        }
+
+        activeController = {
+          setParam,
+          reset,
+          buildDrawer(body) {
+            const sec = document.createElement("div");
+            sec.className = "dcx-drawer-section";
+            sec.innerHTML = '<div class="dcx-drawer-label">实时参数（同步导出代码）</div>';
+            const ctrlBox = document.createElement("div");
+            ctrlBox.className = "cp-controls-list";
+            renderControlsInto(ctrlBox, activeComp, currentParams, "drw", (k, v) => {
+              setParam(k, v);
+              syncControlInputs(k, v);
+            });
+            sec.appendChild(ctrlBox);
+            body.appendChild(sec);
+            appendGlobalDebugSection(body, reset);
+          }
+        };
+      }
+
+      /* ======================================================================
+       * Drawer, Fullscreen & Mobile Source Sheet Helpers
+       * ====================================================================== */
+      function setParamsOpen(open) {
+        paramsOpen = Boolean(open);
+        elParamRail.hidden = !paramsOpen;
+        elCompactWs.classList.toggle("has-params", paramsOpen);
+        btnParams.setAttribute("aria-expanded", String(paramsOpen));
+      }
+
+      function rebuildDrawerContent() {
+        elDrawerBody.innerHTML = "";
+        if (activeController && typeof activeController.buildDrawer === "function") {
+          activeController.buildDrawer(elDrawerBody);
+        }
+      }
+
+      function openDrawer(triggerEl) {
+        drawerReturnFocus = triggerEl || document.activeElement;
+        elDrawerTitle.textContent = `${activeComp ? activeComp.title : "组件"} · 参数与调试`;
+        rebuildDrawerContent();
+        isDrawerOpen = true;
+        elDrawer.classList.add("is-open");
+        elDrawerScrim.classList.add("is-open");
+        elDrawer.setAttribute("aria-hidden", "false");
+        elDrawerScrim.setAttribute("aria-hidden", "false");
+        btnDrawer.setAttribute("aria-expanded", "true");
+        btnDrawerClose.focus();
+      }
+
+      function closeDrawer(restoreFocus) {
+        if (!isDrawerOpen) return;
+        isDrawerOpen = false;
+        elDrawer.classList.remove("is-open");
+        elDrawerScrim.classList.remove("is-open");
+        elDrawer.setAttribute("aria-hidden", "true");
+        elDrawerScrim.setAttribute("aria-hidden", "true");
+        btnDrawer.setAttribute("aria-expanded", "false");
+        if (restoreFocus && drawerReturnFocus && typeof drawerReturnFocus.focus === "function") {
+          drawerReturnFocus.focus();
+        }
+      }
+
+      function setFullscreen(on, triggerEl) {
+        const next = Boolean(on);
+        if (next === isFullscreen) return;
+        isFullscreen = next;
+        if (isFullscreen) {
+          fsReturnFocus = triggerEl || btnFullscreen;
+          elStageShell.classList.add("is-fullscreen");
+          document.body.style.overflow = "hidden";
+          btnFullscreen.setAttribute("aria-pressed", "true");
+          btnFsExit.focus();
+        } else {
+          elStageShell.classList.remove("is-fullscreen");
+          document.body.style.overflow = "";
+          btnFullscreen.setAttribute("aria-pressed", "false");
+          if (fsReturnFocus && typeof fsReturnFocus.focus === "function") {
+            fsReturnFocus.focus();
+          }
+        }
+      }
+
+      function openMobileSourceSheet(triggerEl) {
+        if (!activeComp || document.getElementById("md-source-drawer")) return;
+        updateExports();
+        const returnFocus = triggerEl || document.getElementById("cp-mob-open-source");
+        let sheetTab = "fullHtml";
+
+        const backdrop = document.createElement("div");
+        backdrop.id = "md-source-drawer";
+        backdrop.className = "md-sheet-backdrop";
+        backdrop.innerHTML = `
+          <div class="md-sheet" role="dialog" aria-modal="true" aria-labelledby="md-sheet-title">
+            <div class="md-sheet-handle" aria-hidden="true"></div>
+            <div class="md-sheet-head">
+              <h2 class="md-sheet-title" id="md-sheet-title">${esc(activeComp.title)} · 零依赖源码</h2>
+              <button type="button" class="hf-icon-btn" id="md-sheet-close" aria-label="关闭源码抽屉">×</button>
+            </div>
+            <div class="md-sheet-body">
+              <div class="cp-mob-code-tabs" role="tablist" aria-label="源码分页">
+                <button type="button" class="cp-mob-code-tab" role="tab" aria-selected="true" data-sheet-tab="fullHtml">Full HTML</button>
+                <button type="button" class="cp-mob-code-tab" role="tab" aria-selected="false" data-sheet-tab="html">HTML</button>
+                <button type="button" class="cp-mob-code-tab" role="tab" aria-selected="false" data-sheet-tab="css">CSS</button>
+                <button type="button" class="cp-mob-code-tab" role="tab" aria-selected="false" data-sheet-tab="js">JS</button>
+              </div>
+              <pre class="md-sheet-code" id="md-sheet-pre"></pre>
+            </div>
+            <div class="md-sheet-foot">
+              <button type="button" class="cp-mob-cta cp-mob-cta--primary" id="md-sheet-copy">复制当前源码</button>
+              <button type="button" class="cp-mob-cta cp-mob-cta--secondary" id="md-sheet-done">完成关闭</button>
+            </div>
+          </div>
+        `;
+
+        const preEl = backdrop.querySelector("#md-sheet-pre");
+        const tabBtns = Array.from(backdrop.querySelectorAll("[data-sheet-tab]"));
+        const closeBtn = backdrop.querySelector("#md-sheet-close");
+        const doneBtn = backdrop.querySelector("#md-sheet-done");
+        const copyBtn = backdrop.querySelector("#md-sheet-copy");
+
+        function updateSheetCode() {
+          preEl.textContent = currentBundle[sheetTab] || "";
+        }
+
+        function closeSheet() {
+          backdrop.remove();
+          document.removeEventListener("keydown", onKey, true);
+          if (returnFocus && typeof returnFocus.focus === "function") returnFocus.focus();
+        }
+
+        function onKey(e) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            closeSheet();
+          }
+        }
+
+        tabBtns.forEach((b) => {
+          b.addEventListener("click", () => {
+            sheetTab = b.dataset.sheetTab;
+            tabBtns.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+            updateSheetCode();
+          });
+        });
+
+        copyBtn.addEventListener("click", () => {
+          const labels = { fullHtml: "Full HTML", html: "HTML", css: "CSS", js: "JavaScript" };
+          HF.copyText(currentBundle[sheetTab] || "", `已复制 ${labels[sheetTab]} 源码`);
+        });
+
+        closeBtn.addEventListener("click", closeSheet);
+        doneBtn.addEventListener("click", closeSheet);
+        backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeSheet(); });
+        document.addEventListener("keydown", onKey, true);
+
+        updateSheetCode();
+        document.body.appendChild(backdrop);
+        closeBtn.focus();
+      }
+
+      /* ======================================================================
+       * MAIN ON-DEMAND LOADER & ADAPTIVE PRESENTATION ORCHESTRATOR
+       * ====================================================================== */
+      async function loadComponentById(requestedId, opts) {
+        const o = opts || {};
+        const seq = ++loadSeq;
+        closeDrawer(false);
+        if (isFullscreen) setFullscreen(false);
+        runCleanups();
+
+        const comps = (catalog && catalog.components) || [];
+        let entry = comps.find((c) => c.id === requestedId);
+        let unknownId = null;
+
+        if (!entry) {
+          if (requestedId) unknownId = requestedId;
+          entry = comps.find((c) => c.id === "luma-control") || comps[0];
+        }
+        if (!entry) return;
+
+        if (unknownId) {
+          elFallbackMsg.innerHTML = `未找到组件 <code>${esc(unknownId)}</code>，已为你展示默认作品 <strong>${esc(entry.title)}</strong>。`;
+          elFallbackBanner.hidden = false;
+        } else if (o.clearFallback) {
+          elFallbackBanner.hidden = true;
+        }
+
+        activeEntry = entry;
+        const explicitView = o.viewOverride; // "context" | "standalone" | null
+        const isContextNative = entry.presentationMode === "context";
+
+        if (explicitView === "context") {
+          activePresentation = "context";
+          activeView = "context";
+        } else if (explicitView === "standalone") {
+          activePresentation = isContextNative ? "context" : "compact";
+          activeView = "standalone";
+        } else {
+          activePresentation = isContextNative ? "context" : "compact";
+          activeView = "context";
+        }
+
+        // Toggle layout shells immediately so loading state matches final presentation
+        const showContextShell = activePresentation === "context";
+        elScenarioSeg.hidden = !(showContextShell && FLAGSHIP_SCENARIO_IDS.has(entry.id));
+        elToolbarCompact.hidden = showContextShell;
+        elToolbarContext.hidden = !showContextShell;
+        elCompactWs.hidden = showContextShell;
+        elContextWs.hidden = !showContextShell;
+        if (showContextShell) {
+          elContextBody.innerHTML = '<div class="cp-loading">正在按需加载组件运行时…</div>';
+        } else {
+          elCompactMount.innerHTML = '<div class="cp-loading">正在按需加载组件运行时…</div>';
+        }
+
+        populateSwitcher(entry.id);
+        elSlugBadge.textContent = entry.id;
+
+        // On-demand dynamic CSS + JS loading (ONLY requested component!)
+        try {
+          const jobs = [HF.loadComponentRuntime(entry.id, catalog)];
+          if (entry.id === "bottom-action-sheet") {
+            jobs.push(HF.loadComponentRuntime("product-card", catalog));
+          }
+          const [def] = await Promise.all(jobs);
+          if (seq !== loadSeq) return;
+          if (!def) throw new Error("Component module did not register: " + entry.id);
+          activeComp = def;
+        } catch (err) {
+          if (seq !== loadSeq) return;
+          const msg = `<div class="cp-loading">加载组件运行时失败：${esc(err.message)}</div>`;
+          if (showContextShell) elContextBody.innerHTML = msg;
+          else elCompactMount.innerHTML = msg;
+          return;
+        }
+
+        const compApi = getCompApi();
+        currentParams = compApi.getDefaultParams(activeComp);
+        currentStateText = "";
+        currentPromptStateText = "";
+
+        // Sync URL cleanly (preserving ?view= override for context mode or explicit override)
+        if (o.updateUrl !== false) {
+          const urlView = showContextShell
+            ? (activeView === "standalone" ? "standalone" : (o.explicitUrlView ? "context" : null))
+            : null;
+          syncUrlParams(activeComp.id, urlView);
+        }
+
+        const displayTitle = showContextShell && activeComp.id === "ai-composer" && activeView === "context"
+          ? "AI Composer + Artifact Preview"
+          : activeComp.title;
+
+        document.title = `${displayTitle} — K motion`;
+        elTitle.textContent = displayTitle;
+        elFsName.textContent = displayTitle;
+        elCat.textContent = activeComp.category;
+        elDesc.textContent = showContextShell && activeComp.id === "ai-composer" && activeView === "context"
+          ? "左侧 AI Composer 承接上下文引用与流式对话，右侧 Artifact Preview 实时渲染隔离沙箱网页，中间以 1px 细线自由拖拽分栏。"
+          : (COMP_ZH_SUBTITLE[activeComp.id] || activeComp.tagline || "");
+        syncBookmarkButton();
+
+        if (showContextShell) {
+          elStageShell.classList.toggle("ml-reduced-motion", reducedMotionOn);
+          elViewSeg.querySelectorAll("[data-view]").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b.dataset.view === activeView));
+          });
+
+          if (activeComp.id === "product-card" && window.MotionLabProductCard) {
+            mountProductCardScenario();
+          } else if (activeComp.id === "inline-diff-viewer" && window.MotionLabInlineDiff) {
+            mountInlineDiffScenario();
+          } else if (activeComp.id === "ai-composer" && window.MotionLabAIComposer && window.MotionLabArtifactPreview) {
+            mountAiCreationWorkbench();
+          } else {
+            mountGenericContextScenario();
+          }
+        } else {
+          mountCompactComponent();
+        }
+
+        rebuildAllParamPanels();
+        renderNotes();
+        updateExports();
+      }
+
+      // Event Wiring
+      document.getElementById("cp-fallback-dismiss").addEventListener("click", () => {
+        elFallbackBanner.hidden = true;
+      });
+
+      elSwitcher.addEventListener("change", () => {
+        loadComponentById(elSwitcher.value, { updateUrl: true, clearFallback: true });
+      });
+
+      elScenarioSeg.querySelectorAll("[data-scenario]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          loadComponentById(btn.dataset.scenario, { viewOverride: "context", updateUrl: true, clearFallback: true });
+        });
+      });
+
+      elViewSeg.querySelectorAll("[data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextView = btn.dataset.view;
+          if (!activeComp || activeView === nextView) return;
+          activeView = nextView;
+          loadComponentById(activeComp.id, {
+            viewOverride: nextView,
+            updateUrl: true,
+            explicitUrlView: true
+          });
+        });
+      });
+
+      elBookmark.addEventListener("click", () => {
+        if (!activeComp) return;
+        const saved = HF.toggleBookmark(`component:${activeComp.id}`);
+        syncBookmarkButton();
+        HF.showToast(saved ? `已收藏 ${activeComp.title}` : `已取消收藏 ${activeComp.title}`);
+      });
+
+      btnParams.addEventListener("click", () => setParamsOpen(!paramsOpen));
+      btnFullscreen.addEventListener("click", (e) => setFullscreen(!isFullscreen, e.currentTarget));
+      btnFsExit.addEventListener("click", () => setFullscreen(false));
+      btnDrawer.addEventListener("click", (e) => openDrawer(e.currentTarget));
+      btnFsDrawer.addEventListener("click", (e) => openDrawer(e.currentTarget));
+      btnDrawerClose.addEventListener("click", () => closeDrawer(true));
+      elDrawerScrim.addEventListener("click", () => closeDrawer(true));
+
+      document.querySelectorAll("[data-cp-scroll-source]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isFullscreen) setFullscreen(false);
+          document.getElementById("cp-source-section").scrollIntoView({ behavior: reducedMotionOn ? "auto" : "smooth", block: "start" });
+        });
+      });
+
+      document.querySelectorAll("[data-cp-copy-ai]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!activeComp) return;
+          updateExports();
+          HF.copyText(currentPrompt, `已复制「${activeComp.title}」AI 指令`);
+        });
+      });
+
+      document.getElementById("cp-mob-copy-ai").addEventListener("click", () => {
+        if (!activeComp) return;
+        updateExports();
+        HF.copyText(currentPrompt, `已复制「${activeComp.title}」AI 指令`);
+      });
+
+      document.getElementById("cp-mob-open-source").addEventListener("click", (e) => {
+        openMobileSourceSheet(e.currentTarget);
+      });
+
+      document.getElementById("cp-copy-tab").addEventListener("click", () => {
+        if (!activeComp) return;
+        const labels = { fullHtml: "Full HTML", html: "HTML", css: "CSS", js: "JS", hostApi: "Host API", aiPrompt: "AI Prompt" };
+        HF.copyText(elCodeOut.textContent || "", `已复制 ${labels[activeCodeTab] || "当前内容"}`);
+      });
+
+      document.getElementById("cp-copy-full").addEventListener("click", () => {
+        if (!activeComp) return;
+        HF.copyText(currentBundle.fullHtml || "", `已复制「${activeComp.title}」独立 HTML`);
+      });
+
+      codeTabBtns.forEach((b) => b.addEventListener("click", () => selectCodeTab(b.dataset.codeTab)));
+
+      if (window.MotionLabApp && window.MotionLabApp.bindTablistKeys) {
+        window.MotionLabApp.bindTablistKeys(
+          elCodeTabs,
+          () => codeTabBtns.filter((b) => !b.hidden),
+          () => {
+            const vis = codeTabBtns.filter((b) => !b.hidden);
+            return Math.max(0, vis.findIndex((b) => b.dataset.codeTab === activeCodeTab));
+          },
+          (i) => {
+            const vis = codeTabBtns.filter((b) => !b.hidden);
+            if (vis[i]) selectCodeTab(vis[i].dataset.codeTab);
+          }
+        );
+      }
+
+      mobInlineTabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeMobTab = btn.dataset.mobTab;
+          mobInlineTabBtns.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+          updateExports();
+        });
+      });
+
+      function wireAccordion(btnId, panelId) {
+        const btn = document.getElementById(btnId);
+        const panel = document.getElementById(panelId);
+        btn.addEventListener("click", () => {
+          const next = btn.getAttribute("aria-expanded") !== "true";
+          btn.setAttribute("aria-expanded", String(next));
+          panel.hidden = !next;
+        });
+      }
+      wireAccordion("cp-mob-acc-params-btn", "cp-mob-acc-params-panel");
+      wireAccordion("cp-mob-acc-usage-btn", "cp-mob-acc-usage-panel");
+
+      const doReset = () => {
+        if (activeController && activeController.reset) {
+          activeController.reset();
+          HF.showToast("已恢复默认参数与状态");
+        }
+      };
+
+      btnActReset.addEventListener("click", doReset);
+      btnParamsReset.addEventListener("click", doReset);
+      document.getElementById("cp-mob-reset").addEventListener("click", doReset);
+      document.getElementById("cp-mob-params-reset").addEventListener("click", doReset);
+
+      btnActReplay.addEventListener("click", () => {
+        if (activeController && activeController.replay) activeController.replay();
+      });
+
+      btnActPause.addEventListener("click", () => {
+        const nextPaused = btnActPause.getAttribute("aria-pressed") !== "true";
+        btnActPause.setAttribute("aria-pressed", String(nextPaused));
+        btnActPause.textContent = nextPaused ? "继续" : "暂停";
+        if (activeController && activeController.setPaused) activeController.setPaused(nextPaused);
+      });
+
+      btnActRm.addEventListener("click", () => setReducedMotion(!reducedMotionOn));
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (document.getElementById("hf-cmd-backdrop") || document.querySelector(".hf-mobile-drawer") || document.getElementById("md-source-drawer")) {
+          return;
+        }
+        if (isDrawerOpen) {
+          e.preventDefault();
+          closeDrawer(true);
+        } else if (isFullscreen) {
+          e.preventDefault();
+          setFullscreen(false);
+        }
+      });
+
+      window.addEventListener("beforeunload", runCleanups);
+
+      // Boot: read fast catalog-index.json, then load ONLY the requested component!
+      const qp = new URLSearchParams(window.location.search);
+      const reqId = (qp.get("id") || "").trim();
+      const rawView = (qp.get("view") || "").trim().toLowerCase();
+      const viewOverride = rawView === "standalone" || rawView === "preview"
+        ? "standalone"
+        : (rawView === "context" ? "context" : null);
+
+      HF.loadCatalog().then((cat) => {
+        catalog = cat;
+        loadComponentById(reqId || "luma-control", {
+          viewOverride,
+          updateUrl: false
+        });
+      }).catch((err) => {
+        elCompactMount.innerHTML = `<div class="cp-loading">目录索引加载失败：${esc(err.message)}</div>`;
+      });
+    })();
+  </script>
+</body>
+</html>

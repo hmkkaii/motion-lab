@@ -1,124 +1,729 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interactive UI Components — Motion Lab</title>
-  <meta name="description" content="8 original interactive UI components with live controls, tactile spring motion, and Copy-for-AI specs ready for Claude Code, Cursor, and Codex." />
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <link rel="stylesheet" href="./assets/fonts/fonts.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/design-system.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/studies.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/components.css?v=2.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>交互组件画廊 — K motion</title>
+  <meta name="description" content="K motion 30 个零依赖原创交互组件画廊：支持实时检索、10 大分类筛选、本地收藏与快速进入详情调参。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="K motion" />
+  <meta property="og:title" content="交互组件画廊 — K motion" />
+  <meta property="og:description" content="K motion 30 个零依赖原创交互组件画廊：支持实时检索、10 大分类筛选、本地收藏与快速进入详情调参。" />
+  <meta property="og:image" content="https://hmkkaii.github.io/motion-lab/assets/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/media/brand/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/media/brand/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/media/brand/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="./assets/css/design-system.css" />
+  <link rel="stylesheet" href="./assets/css/primitives.css" />
+  <link rel="stylesheet" href="./assets/css/site-shell.css" />
+  <style>
+    .gal-head {
+      padding: 24px 0 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .gal-h1 {
+      margin: 0;
+      font-size: clamp(26px, 2.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+
+    .gal-sub {
+      margin: 8px 0 0;
+      font-size: 14.5px;
+      color: var(--ml-color-text-secondary);
+    }
+
+    .gal-head-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gal-aux-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--ml-r-8);
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-surface);
+      color: var(--ml-color-text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  background-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .gal-aux-toggle:hover {
+      border-color: var(--ml-color-border-strong);
+      color: var(--ml-color-text);
+    }
+
+    .gal-aux-toggle[aria-pressed="true"] {
+      border-color: var(--ml-color-accent);
+      color: var(--ml-color-accent);
+      background: var(--ml-color-accent-soft);
+    }
+
+    .gal-empty {
+      padding: 56px 20px;
+      text-align: center;
+      color: var(--ml-color-text-muted);
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Mobile-only quick switch tabs (组件 30 | 动效 44) */
+    .gal-mob-tabs {
+      display: none;
+    }
+
+    /* ========================================================================
+     * Lightweight Mobile Browse Mode (<= 639px) — matches mobile-browse.html
+     * >= 2 full rows visible above 390x844 fold · 0px overflow across 320-768px
+     * ======================================================================== */
+    @media (max-width: 639px) {
+      .gal-head {
+        display: none;
+      }
+
+      .gal-mob-tabs {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--ml-color-border);
+        margin-top: 2px;
+      }
+
+      .gal-mob-tablist {
+        display: inline-flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .gal-mob-tab {
+        position: relative;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 5px;
+        height: 36px;
+        padding: 0 2px 8px;
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        color: var(--ml-color-text-muted);
+        white-space: nowrap;
+      }
+
+      .gal-mob-tab[aria-current="page"] {
+        color: var(--ml-color-text);
+        font-weight: 650;
+      }
+
+      .gal-mob-tab[aria-current="page"]::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--ml-color-text);
+      }
+
+      .gal-mob-tab-n {
+        font-size: 13px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.78;
+      }
+
+      .gal-mob-count {
+        font-size: 12px;
+        color: var(--ml-color-text-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        padding-bottom: 8px;
+      }
+
+      .hf-filter-stack {
+        border-top: 0;
+        border-bottom: 0;
+        padding: 10px 0 12px;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+
+      .hf-toolbar-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .hf-search-wrap {
+        flex: none;
+        max-width: none;
+        width: 100%;
+      }
+
+      .hf-search-input {
+        height: 42px;
+        border-radius: 12px;
+        font-size: 14px;
+      }
+
+      .hf-toolbar-right {
+        display: none;
+      }
+
+      .hf-cat-btn {
+        height: 30px;
+        padding: 0 11px;
+        font-size: 12.5px;
+        border-color: var(--ml-color-border);
+      }
+
+      .hf-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 12px;
+      }
+
+      .hf-grid .hf-cover {
+        border-radius: 13px;
+      }
+
+      .hf-grid .hf-meta {
+        padding: 7px 2px 0;
+      }
+
+      .hf-grid .hf-item-title {
+        font-size: 13px;
+        line-height: 1.3;
+      }
+
+      .hf-grid .hf-cover-scene {
+        padding: 10px;
+      }
+
+      .hf-grid .cv-pill-dark {
+        padding: 5px 9px;
+        gap: 5px;
+        font-size: 10px;
+        white-space: nowrap;
+      }
+
+      .hf-grid .cv-ring {
+        width: 11px;
+        height: 11px;
+      }
+
+      .hf-grid .cv-diff-line {
+        font-size: 9px;
+        padding: 2px 5px;
+      }
+
+      .hf-grid .cv-mini-window {
+        padding: 6px;
+        gap: 4px;
+      }
+
+      .hf-grid [data-item-id="luma-control"] .hf-cover-scene > div {
+        padding: 8px 10px !important;
+        gap: 5px !important;
+        border-radius: 11px !important;
+      }
+      .hf-grid [data-item-id="luma-control"] .hf-cover-scene > div > div:first-child > div:first-child > div:first-child {
+        font-size: 11px !important;
+        white-space: nowrap;
+      }
+      .hf-grid [data-item-id="luma-control"] .hf-cover-scene > div > div:first-child > div:first-child > div:last-child {
+        font-size: 9.5px !important;
+        white-space: nowrap;
+      }
+      .hf-grid [data-item-id="luma-control"] [data-cv-luma-val] {
+        font-size: 15px !important;
+      }
+      .hf-grid [data-item-id="luma-control"] [data-cv-luma-track] {
+        height: 18px !important;
+        border-radius: 6px !important;
+      }
+
+      .hf-grid [data-item-id="pulse-climate"] .hf-cover-scene > div {
+        width: 94px !important;
+        height: 94px !important;
+      }
+      .hf-grid [data-item-id="pulse-climate"] .hf-cover-scene > div > div:first-of-type {
+        font-size: 16.5px !important;
+      }
+      .hf-grid [data-item-id="pulse-climate"] .hf-cover-scene > div > div:last-of-type {
+        font-size: 9px !important;
+      }
+
+      .hf-grid [data-item-id="dynamic-status"] .hf-cover-scene > div {
+        gap: 6px !important;
+      }
+      .hf-grid [data-item-id="dynamic-status"] .hf-cover-scene > div > div:last-child {
+        width: 96% !important;
+        padding: 5px 7px !important;
+      }
+      .hf-grid [data-item-id="dynamic-status"] .hf-cover-scene > div > div:last-child span {
+        white-space: nowrap;
+        font-size: 9.5px !important;
+      }
+
+      .hf-grid [data-item-id="inline-diff-viewer"] .cv-mini-window > div:first-child {
+        gap: 4px !important;
+      }
+      .hf-grid [data-item-id="inline-diff-viewer"] .cv-mini-window > div:first-child > span:first-child {
+        font-size: 10px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .hf-grid [data-item-id="inline-diff-viewer"] .cv-mini-window > div:first-child > span:last-child {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 9px !important;
+        padding: 1.5px 5px !important;
+      }
+
+      .hf-grid [data-item-id="voice-dictation-bar"] .hf-cover-scene > div {
+        gap: 6px !important;
+      }
+      .hf-grid [data-item-id="voice-dictation-bar"] .hf-cover-scene > div > div:last-child {
+        padding: 5px 7px !important;
+        font-size: 9.5px !important;
+        line-height: 1.35 !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .hf-grid [data-item-id="bottom-action-sheet"] .hf-cover-scene > div {
+        width: 138px !important;
+        border-radius: 11px !important;
+      }
+      .hf-grid [data-item-id="bottom-action-sheet"] .cv-motion-sheet {
+        padding: 6px 8px 8px !important;
+        gap: 5px !important;
+      }
+      .hf-grid [data-item-id="bottom-action-sheet"] .cv-motion-sheet span {
+        white-space: nowrap;
+        font-size: 9px !important;
+        padding: 2px 5px !important;
+      }
+
+      .hf-grid [data-item-id="orbit-flight"] .hf-cover-scene > div {
+        padding: 9px 10px !important;
+      }
+      .hf-grid [data-item-id="orbit-flight"] .hf-cover-scene span[style*="22px"] {
+        font-size: 15px !important;
+      }
+
+      .hf-grid [data-item-id="focus-timer"] .hf-cover-scene div[style*="32px"] {
+        font-size: 23px !important;
+      }
+
+      .hf-grid [data-item-id="shelf-books"] .cv-shelf-fan {
+        height: 82px !important;
+        transform: scale(0.72);
+        transform-origin: center center;
+      }
+
+      .hf-grid [data-item-id="telemetry-matrix"] .hf-cover-scene > div {
+        padding: 7px 8px !important;
+        gap: 3px !important;
+        border-radius: 10px !important;
+      }
+      .hf-grid [data-item-id="telemetry-matrix"] .hf-cover-scene svg {
+        height: 36px !important;
+      }
+
+      .hf-grid [data-item-id="relay-triage"] .hf-cover-scene > div {
+        padding: 7px 8px !important;
+        gap: 4px !important;
+        border-radius: 10px !important;
+      }
+    }
+
+    @media (max-width: 359px) {
+      .hf-wrap {
+        padding-inline: 12px;
+      }
+      .hf-grid {
+        gap: 12px 10px;
+      }
+      .hf-grid .hf-cover-scene {
+        padding: 8px;
+      }
+      .hf-grid [data-item-id="pulse-climate"] .hf-cover-scene > div {
+        width: 78px !important;
+        height: 78px !important;
+      }
+      .hf-grid [data-item-id="pulse-climate"] .hf-cover-scene > div > div:first-of-type {
+        font-size: 14px !important;
+      }
+      .hf-grid [data-item-id="pulse-climate"] .hf-cover-scene > div > div:last-of-type {
+        font-size: 8px !important;
+      }
+      .hf-grid [data-item-id="luma-control"] .hf-cover-scene > div {
+        padding: 7px 8px !important;
+        gap: 4px !important;
+      }
+      .hf-grid [data-item-id="luma-control"] .hf-cover-scene > div > div:first-child > div:first-child > div:first-child {
+        font-size: 9.5px !important;
+      }
+      .hf-grid [data-item-id="luma-control"] .hf-cover-scene > div > div:first-child > div:first-child > div:last-child {
+        font-size: 8.5px !important;
+      }
+      .hf-grid [data-item-id="luma-control"] [data-cv-luma-val] {
+        font-size: 13px !important;
+      }
+      .hf-grid [data-item-id="luma-control"] [data-cv-luma-track] {
+        height: 15px !important;
+      }
+      .hf-grid .cv-pill-dark {
+        padding: 4px 7px;
+        font-size: 9px;
+        gap: 4px;
+      }
+      .hf-grid .hf-item-title {
+        font-size: 12.5px;
+      }
+    }
+  </style>
 </head>
-<body>
-  <header class="ml-header">
-    <div class="ml-container ml-header-inner">
-      <a class="ml-brand" href="./index.html" aria-label="Motion Lab Home">
-        <span class="ml-brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M4.5 18.5C10.5 18.5 9.5 5.5 19.5 5.5" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="4.5" cy="18.5" r="2" fill="#5E8BFF"/>
-            <circle cx="19.5" cy="5.5" r="2" fill="#FFFFFF"/>
-          </svg>
-        </span>
-        <span>Motion Lab</span>
-        <span class="ml-brand-tag">v2.0</span>
-      </a>
+<body class="hf-body">
+  <header id="hf-header"></header>
 
-      <nav class="ml-nav" aria-label="Primary navigation">
-        <a class="ml-nav-link" href="./index.html">Studies</a>
-        <a class="ml-nav-link" href="./components.html" aria-current="page">Components</a>
-        <a class="ml-nav-link" href="./study.html?id=adaptive-card">Workbench</a>
-        <a class="ml-nav-link" href="./tokens.html">Curve Lab</a>
-        <a class="ml-nav-link" href="./ai.html">Skill &amp; MCP</a>
-        <a class="ml-nav-link" href="./about.html">About</a>
-      </nav>
-
-      <div class="ml-header-actions">
-        <button type="button" class="ml-icon-btn" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Dark</span>
-        </button>
-        <button type="button" class="ml-icon-btn ml-menu-btn" data-mobile-menu-btn aria-label="Toggle navigation menu" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M3 6h14M3 10h14M3 14h14"/>
-          </svg>
-        </button>
+  <main class="hf-wrap">
+    <section class="gal-head">
+      <div>
+        <h1 class="gal-h1">交互组件画廊</h1>
+        <p class="gal-sub">30 个零依赖原生交互组件，全部支持实时调参、独立单文件导出与 AI 集成指令。</p>
       </div>
-    </div>
-  </header>
-
-  <nav class="ml-mobile-nav" data-mobile-nav aria-label="Mobile navigation">
-    <a class="ml-nav-link" href="./index.html">Studies</a>
-    <a class="ml-nav-link" href="./components.html" aria-current="page">Components</a>
-    <a class="ml-nav-link" href="./study.html?id=adaptive-card">Workbench</a>
-    <a class="ml-nav-link" href="./tokens.html">Curve Lab</a>
-    <a class="ml-nav-link" href="./ai.html">Skill &amp; MCP</a>
-    <a class="ml-nav-link" href="./about.html">About</a>
-  </nav>
-
-  <main class="ml-main">
-    <section class="ml-hero">
-      <div class="ml-container ml-hero-grid">
-        <div>
-          <div class="ml-eyebrow">
-            <span class="ml-eyebrow-dot" aria-hidden="true"></span>
-            <span>Interactive UI Building Blocks</span>
-          </div>
-          <h1>8 original components.<br/>Click every control live.</h1>
-          <p>
-            Every widget below is powered by zero-dependency HTML, CSS, and JavaScript. Adjust dials,
-            switch flight gates, play the harmonic equalizer, trigger edge deploys, or click
-            <strong>Copy for AI</strong> to drop any spec straight into Claude Code, Cursor, or Codex.
-          </p>
-          <div class="ml-hero-actions">
-            <a class="ml-btn ml-btn-primary" href="./ai.html">Install Skill &amp; MCP</a>
-            <a class="ml-btn" href="./registry.json" target="_blank" rel="noopener">View registry.json ↗</a>
-          </div>
-        </div>
-
-        <div class="ml-hero-metrics" aria-label="Component highlights">
-          <div class="ml-metric">
-            <div class="ml-metric-val">8</div>
-            <div class="ml-metric-label">Live Widgets</div>
-          </div>
-          <div class="ml-metric">
-            <div class="ml-metric-val">12</div>
-            <div class="ml-metric-label">Motion Studies</div>
-          </div>
-          <div class="ml-metric">
-            <div class="ml-metric-val">MCP</div>
-            <div class="ml-metric-label">AI Ready</div>
-          </div>
-        </div>
+      <div class="gal-head-meta">
+        <a class="hf-btn hf-btn--ghost hf-btn--sm" href="./studies.html">查看 44 项动效研究 →</a>
       </div>
     </section>
 
-    <section class="ml-container" aria-label="Interactive component showcase">
-      <div class="ml-toolbar">
-        <div class="ml-filter-pills" id="ml-comp-filters" role="group" aria-label="Filter components by category"></div>
-        <span class="ml-card-spec" id="ml-comp-count">8 / 8</span>
+    <!-- Independent 2-Row Filter Stack (Zero Search / Category Collision) -->
+    <section class="hf-filter-stack" aria-label="检索与分类筛选">
+      <div class="hf-toolbar-top">
+        <div class="hf-search-wrap">
+          <span class="hf-search-ico" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <input type="search" id="gal-search" class="hf-search-input" placeholder="搜索组件名称、slug 或场景…" aria-label="搜索组件" autocomplete="off" enterkeyhint="search" />
+          <button type="button" id="gal-search-clear" class="hf-search-clear" aria-label="清空搜索" hidden>×</button>
+        </div>
+
+        <div class="hf-toolbar-right">
+          <span class="hf-result-count" id="gal-count">30 / 30</span>
+          <button type="button" class="gal-aux-toggle" id="gal-factory-only" aria-pressed="false" title="仅筛选自带外部宿主工厂 API 的生产组件">
+            <span>宿主工厂 API</span>
+          </button>
+          <button type="button" class="gal-aux-toggle" id="gal-saved-only" aria-pressed="false">
+            <span>★ 收藏</span>
+          </button>
+          <select id="gal-sort" class="hf-select" aria-label="排序方式">
+            <option value="curated">推荐排序</option>
+            <option value="alpha">名称 A–Z</option>
+            <option value="catalog">目录编号</option>
+          </select>
+        </div>
       </div>
 
-      <div class="ml-comp-grid" id="ml-components-grid"></div>
+      <!-- Mobile Quick-Switch Primary Tabs (组件 30 | 动效 44) -->
+      <div class="gal-mob-tabs" aria-label="移动端资源切换">
+        <div class="gal-mob-tablist">
+          <a class="gal-mob-tab" href="./components.html" aria-current="page">
+            <span>组件</span>
+            <span class="gal-mob-tab-n" id="gal-mob-comp-n">30</span>
+          </a>
+          <a class="gal-mob-tab" href="./studies.html" id="gal-mob-study-link">
+            <span>动效</span>
+            <span class="gal-mob-tab-n" id="gal-mob-study-n">44</span>
+          </a>
+        </div>
+        <span class="gal-mob-count" id="gal-mob-count" aria-live="polite" hidden></span>
+      </div>
+
+      <!-- Dynamically Enumerated 10 Categories (= 30, including Overlay & Feedback) -->
+      <div class="hf-cat-row" id="gal-cats" role="group" aria-label="组件分类"></div>
+    </section>
+
+    <!-- Unified 4:3 Gallery Grid (4-col at >=1240px, 2-col on mobile) -->
+    <section aria-label="组件列表">
+      <div class="hf-grid" id="gal-grid"></div>
+      <div class="gal-empty" id="gal-empty" hidden>
+        <div id="gal-empty-text">没有找到匹配的组件。</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <a class="hf-btn hf-btn--primary hf-btn--sm" id="gal-jump-studies" href="./studies.html" hidden>前往动效中查看匹配</a>
+          <button type="button" class="hf-btn hf-btn--sm" id="gal-reset-btn">重置筛选</button>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="ml-footer">
-    <div class="ml-container ml-footer-inner">
-      <div><strong>Motion Lab v2.0</strong> — Interactive UI Components &amp; Motion Workbench.</div>
-      <div>
-        <a href="./llms.txt">llms.txt</a> ·
-        <a href="./registry.json">registry.json</a> ·
-        <a href="./ai.html">Skill &amp; MCP</a> ·
-        <a href="./about.html">Licenses</a>
-      </div>
-    </div>
-  </footer>
+  <footer id="hf-footer"></footer>
 
-  <script src="./assets/js/app.js?v=2.0.0"></script>
-  <script src="./assets/js/components-data.js?v=2.0.0"></script>
-  <script src="./assets/js/components-runtime.js?v=2.0.0"></script>
-  <script src="./assets/js/components-page.js?v=2.0.0"></script>
+  <script src="./assets/js/site-shell.js"></script>
+  <script src="./assets/js/preview-covers.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const HF = window.KMotionSite;
+      const CV = window.MotionLabCovers;
+      if (!HF || !CV) return;
+      HF.mountShell("components");
+
+      const qs = new URLSearchParams(window.location.search);
+      const grid = document.getElementById("gal-grid");
+      const emptyEl = document.getElementById("gal-empty");
+      const emptyText = document.getElementById("gal-empty-text");
+      const jumpStudies = document.getElementById("gal-jump-studies");
+      const catsEl = document.getElementById("gal-cats");
+      const countEl = document.getElementById("gal-count");
+      const mobCountEl = document.getElementById("gal-mob-count");
+      const mobCompN = document.getElementById("gal-mob-comp-n");
+      const mobStudyN = document.getElementById("gal-mob-study-n");
+      const mobStudyLink = document.getElementById("gal-mob-study-link");
+      const searchEl = document.getElementById("gal-search");
+      const clearEl = document.getElementById("gal-search-clear");
+      const sortEl = document.getElementById("gal-sort");
+      const factoryBtn = document.getElementById("gal-factory-only");
+      const savedBtn = document.getElementById("gal-saved-only");
+      const mqCompact = window.matchMedia("(max-width: 520px)");
+
+      const colsParam = qs.get("cols");
+      if (colsParam === "3") grid.setAttribute("data-cols", "3");
+      else grid.setAttribute("data-cols", "4");
+
+      const state = {
+        all: [],
+        motions: [],
+        category: qs.get("cat") || "All",
+        query: qs.get("q") || "",
+        sort: qs.get("sort") || "curated",
+        factoryOnly: qs.get("factory") === "1",
+        savedOnly: qs.get("saved") === "1"
+      };
+
+      searchEl.value = state.query;
+      clearEl.hidden = !state.query;
+      sortEl.value = ["curated", "alpha", "catalog"].includes(state.sort) ? state.sort : "curated";
+      factoryBtn.setAttribute("aria-pressed", String(state.factoryOnly));
+      savedBtn.setAttribute("aria-pressed", String(state.savedOnly));
+
+      const curatedRank = new Map(CV.COMP_CURATED_ORDER.map((id, i) => [id, i]));
+
+      function syncUrl() {
+        const url = new URL(window.location.href);
+        if (state.query.trim()) url.searchParams.set("q", state.query.trim());
+        else url.searchParams.delete("q");
+        if (state.category && state.category !== "All") url.searchParams.set("cat", state.category);
+        else url.searchParams.delete("cat");
+        if (state.savedOnly) url.searchParams.set("saved", "1");
+        else url.searchParams.delete("saved");
+        if (state.factoryOnly) url.searchParams.set("factory", "1");
+        else url.searchParams.delete("factory");
+        if (state.sort && state.sort !== "curated") url.searchParams.set("sort", state.sort);
+        else url.searchParams.delete("sort");
+        window.history.replaceState(null, "", url.toString());
+
+        mobStudyLink.href = state.query.trim()
+          ? `./studies.html?q=${encodeURIComponent(state.query.trim())}`
+          : "./studies.html";
+      }
+
+      function buildCategories() {
+        const counts = new Map();
+        state.all.forEach((c) => {
+          counts.set(c.category, (counts.get(c.category) || 0) + 1);
+        });
+        if (state.category !== "All" && !counts.has(state.category)) {
+          state.category = "All";
+        }
+        // Consistent deterministic alphabetical category order across desktop & mobile
+        const names = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b));
+        const pills = [
+          { key: "All", label: "全部", count: state.all.length },
+          ...names.map((n) => ({ key: n, label: n, count: counts.get(n) }))
+        ];
+        catsEl.innerHTML = pills
+          .map(
+            (p) => `
+            <button type="button" class="hf-cat-btn" data-cat="${HF.esc(p.key)}" aria-pressed="${state.category === p.key}">
+              <span>${HF.esc(p.label)}</span>
+              <span class="hf-cat-n">${p.count}</span>
+            </button>`
+          )
+          .join("");
+      }
+
+      function render() {
+        syncUrl();
+        const q = state.query.trim().toLowerCase();
+        const compactMobile = mqCompact.matches;
+
+        const list = state.all.filter((c) => {
+          if (state.category !== "All" && c.category !== state.category) return false;
+          if (state.factoryOnly && !c.hasFactory) return false;
+          if (state.savedOnly && !HF.isBookmarked("component:" + c.id)) return false;
+          if (q && !HF.getSearchHaystack(c, "component").includes(q)) return false;
+          return true;
+        });
+
+        if (state.sort === "alpha") {
+          list.sort((a, b) => a.title.localeCompare(b.title));
+        } else if (state.sort === "curated") {
+          list.sort((a, b) => {
+            const ra = curatedRank.has(a.id) ? curatedRank.get(a.id) : 999;
+            const rb = curatedRank.has(b.id) ? curatedRank.get(b.id) : 999;
+            return ra - rb;
+          });
+        }
+
+        countEl.textContent = `${list.length} / ${state.all.length}`;
+        const isFiltered = Boolean(q) || state.category !== "All" || state.factoryOnly || state.savedOnly;
+        mobCountEl.hidden = !isFiltered;
+        if (isFiltered) mobCountEl.textContent = `${list.length} 项匹配`;
+
+        if (!list.length) {
+          grid.innerHTML = "";
+          emptyEl.hidden = false;
+          emptyText.textContent = q
+            ? `没有匹配「${state.query.trim()}」的组件。`
+            : state.savedOnly
+              ? "你还没有收藏任何组件，点击作品封面右上角的 ☆ 即可加入本地收藏。"
+              : "当前筛选条件下没有匹配的组件。";
+          const studyHits = q
+            ? state.motions.filter((m) => HF.getSearchHaystack(m, "study").includes(q)).length
+            : 0;
+          if (studyHits > 0) {
+            jumpStudies.hidden = false;
+            jumpStudies.href = `./studies.html?q=${encodeURIComponent(state.query.trim())}`;
+            jumpStudies.textContent = `查看动效中的 ${studyHits} 项匹配 →`;
+          } else {
+            jumpStudies.hidden = true;
+          }
+          return;
+        }
+
+        emptyEl.hidden = true;
+        grid.innerHTML = list.map((item) => CV.renderGalleryItemHtml(item, { kind: "component", compactMobile })).join("");
+        CV.wireInteractiveCovers(grid);
+        CV.bindBookmarkDelegates(grid);
+      }
+
+      catsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cat]");
+        if (!btn) return;
+        state.category = btn.dataset.cat;
+        catsEl.querySelectorAll("[data-cat]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        render();
+      });
+
+      searchEl.addEventListener("input", () => {
+        state.query = searchEl.value;
+        clearEl.hidden = !state.query;
+        render();
+      });
+
+      clearEl.addEventListener("click", () => {
+        state.query = "";
+        searchEl.value = "";
+        clearEl.hidden = true;
+        render();
+        searchEl.focus();
+      });
+
+      sortEl.addEventListener("change", () => {
+        state.sort = sortEl.value;
+        render();
+      });
+
+      factoryBtn.addEventListener("click", () => {
+        state.factoryOnly = !state.factoryOnly;
+        factoryBtn.setAttribute("aria-pressed", String(state.factoryOnly));
+        render();
+      });
+
+      savedBtn.addEventListener("click", () => {
+        state.savedOnly = !state.savedOnly;
+        savedBtn.setAttribute("aria-pressed", String(state.savedOnly));
+        render();
+      });
+
+      document.getElementById("gal-reset-btn").addEventListener("click", () => {
+        state.category = "All";
+        state.query = "";
+        state.factoryOnly = false;
+        state.savedOnly = false;
+        state.sort = "curated";
+        searchEl.value = "";
+        clearEl.hidden = true;
+        sortEl.value = "curated";
+        factoryBtn.setAttribute("aria-pressed", "false");
+        savedBtn.setAttribute("aria-pressed", "false");
+        buildCategories();
+        render();
+      });
+
+      if (mqCompact.addEventListener) mqCompact.addEventListener("change", render);
+
+      let hashHighlightTimer = null;
+      function scrollToHashTarget() {
+        const rawHash = (window.location.hash || "").replace(/^#/, "");
+        if (!rawHash) return;
+        let slug = rawHash;
+        try { slug = decodeURIComponent(rawHash); } catch (_) {}
+        const target = document.getElementById(slug);
+        if (!target || !grid.contains(target)) return;
+        window.requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: "auto", block: "center" });
+          grid.querySelectorAll(".is-anchor-target").forEach((el) => el.classList.remove("is-anchor-target"));
+          target.classList.add("is-anchor-target");
+          window.clearTimeout(hashHighlightTimer);
+          hashHighlightTimer = window.setTimeout(() => {
+            target.classList.remove("is-anchor-target");
+          }, 2400);
+        });
+      }
+
+      window.addEventListener("hashchange", scrollToHashTarget);
+
+      HF.loadCatalog().then((cat) => {
+        state.all = cat.components || [];
+        state.motions = cat.motions || [];
+        mobCompN.textContent = String(state.all.length);
+        mobStudyN.textContent = String(state.motions.length);
+        buildCategories();
+        render();
+        scrollToHashTarget();
+      });
+    })();
+  </script>
 </body>
 </html>

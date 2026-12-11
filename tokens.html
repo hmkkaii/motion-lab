@@ -1,104 +1,1744 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Curve Lab — Motion Lab</title>
-  <meta name="description" content="Compare UI easing curves side by side on a synchronized race track and copy ready-to-paste CSS motion tokens." />
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <link rel="stylesheet" href="./assets/fonts/fonts.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/design-system.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/studies.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/components.css?v=2.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>设计系统 &amp; Curve Lab — K motion</title>
+  <meta name="description" content="K motion Design System V1 公开规范：249 项 --ml-* 设计变量、18 个零依赖交互控件与 6 条核心物理缓动曲线赛跑实验室。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="K motion" />
+  <meta property="og:title" content="设计系统 &amp; Curve Lab — K motion" />
+  <meta property="og:description" content="K motion Design System V1 公开规范：249 项 --ml-* 设计变量、18 个零依赖交互控件与 6 条核心物理缓动曲线赛跑实验室。" />
+  <meta property="og:image" content="https://hmkkaii.github.io/motion-lab/assets/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/media/brand/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/media/brand/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/media/brand/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="./assets/css/design-system.css" />
+  <link rel="stylesheet" href="./assets/css/primitives.css" />
+  <link rel="stylesheet" href="./assets/css/site-shell.css" />
+  <style>
+    /* ========================================================================
+     * K motion · Design System Public Browser & Curve Lab (#curves)
+     * Strictly reuses --ml-* tokens & primitives.css · Zero card-in-card
+     * ======================================================================== */
+    .ds-main {
+      padding-top: var(--ml-space-10);
+      padding-bottom: var(--ml-space-6);
+    }
+
+    @media (max-width: 640px) {
+      .ds-main {
+        padding-top: var(--ml-space-6);
+      }
+    }
+
+    /* Editorial Page Header */
+    .ds-hero {
+      padding-bottom: var(--ml-space-8);
+      display: flex;
+      flex-direction: column;
+      gap: var(--ml-space-3);
+    }
+
+    .ds-hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--ml-space-6);
+      flex-wrap: wrap;
+    }
+
+    .ds-title {
+      margin: 0;
+      font-size: var(--ml-text-h1-size);
+      font-weight: var(--ml-text-h1-weight);
+      line-height: var(--ml-text-h1-lh);
+      letter-spacing: var(--ml-text-h1-track);
+      color: var(--ml-color-text);
+    }
+
+    .ds-lead {
+      margin: 8px 0 0;
+      max-width: 64ch;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ml-color-text-secondary);
+    }
+
+    .ds-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-4);
+      flex-wrap: wrap;
+      padding-top: var(--ml-space-2);
+    }
+
+    .ds-facts {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ml-color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ds-facts strong {
+      color: var(--ml-color-text);
+      font-weight: 600;
+    }
+
+    .ds-facts-sep {
+      opacity: 0.45;
+    }
+
+    .ds-jump-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .ds-jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--ml-r-full);
+      border: 1px solid var(--ml-color-border);
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ml-color-text-secondary);
+      transition: background-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  border-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .ds-jump-link:hover {
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text);
+      border-color: var(--ml-color-border-strong);
+    }
+
+    .ds-jump-link:focus-visible {
+      outline: 2px solid var(--ml-color-focus);
+      outline-offset: 2px;
+    }
+
+    /* Section Hairline Architecture */
+    .ds-section {
+      padding-top: var(--ml-space-10);
+      padding-bottom: var(--ml-space-10);
+      border-top: 1px solid var(--ml-color-border);
+      scroll-margin-top: 72px;
+    }
+
+    .ds-section:last-child {
+      padding-bottom: var(--ml-space-4);
+    }
+
+    .ds-sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--ml-space-5);
+      flex-wrap: wrap;
+      margin-bottom: var(--ml-space-5);
+    }
+
+    .ds-sec-title {
+      margin: 0;
+      font-size: var(--ml-text-h2-size);
+      font-weight: var(--ml-text-h2-weight);
+      line-height: var(--ml-text-h2-lh);
+      letter-spacing: var(--ml-text-h2-track);
+      color: var(--ml-color-text);
+    }
+
+    .ds-sec-sub {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--ml-color-text-secondary);
+      max-width: 62ch;
+    }
+
+    .ds-sec-aside {
+      font-family: var(--ml-font-mono);
+      font-size: 12px;
+      color: var(--ml-color-text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Section 1: Foundations & 249 Design Tokens */
+    .ds-token-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 0 18px;
+      border-top: 1px solid var(--ml-color-border);
+      border-bottom: 1px solid var(--ml-color-border);
+      margin-bottom: 12px;
+    }
+
+    .ds-token-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-3);
+      flex-wrap: wrap;
+    }
+
+    .ds-token-search-slot {
+      flex: 1 1 260px;
+      max-width: 420px;
+      min-width: 0;
+    }
+
+    .ds-token-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ds-theme-note {
+      font-size: 12px;
+      color: var(--ml-color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ds-token-groups {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 720px) {
+      .ds-token-groups {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-right: 16px;
+      }
+      .ds-token-groups::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .ds-group-label {
+      margin: 22px 0 6px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--ml-color-border-strong);
+    }
+
+    .ds-group-label:first-child {
+      margin-top: 6px;
+    }
+
+    .ds-group-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ml-color-text);
+      letter-spacing: -0.01em;
+    }
+
+    .ds-group-count {
+      font-family: var(--ml-font-mono);
+      font-size: 11.5px;
+      color: var(--ml-color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ds-token-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--ml-space-8);
+    }
+
+    @media (max-width: 920px) {
+      .ds-token-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .ds-token-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 8px;
+      margin: 0;
+      border: 0;
+      border-bottom: 1px solid var(--ml-color-border);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      transition: background-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .ds-token-row:hover {
+      background: var(--ml-color-surface-subtle);
+    }
+
+    .ds-token-row:focus-visible {
+      outline: 2px solid var(--ml-color-focus);
+      outline-offset: -2px;
+    }
+
+    .ds-spec {
+      width: 44px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .ds-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--ml-color-border-strong);
+      position: relative;
+      overflow: hidden;
+      background-image:
+        linear-gradient(45deg, rgba(128, 128, 128, 0.14) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(128, 128, 128, 0.14) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(128, 128, 128, 0.14) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(128, 128, 128, 0.14) 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+    }
+
+    .ds-swatch-fill {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ds-space-box {
+      width: 44px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+    }
+
+    .ds-space-bar {
+      height: 8px;
+      min-width: 2px;
+      max-width: 44px;
+      border-radius: 2px;
+      background: var(--ml-color-accent);
+    }
+
+    .ds-radius-box {
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid var(--ml-color-accent);
+      background: var(--ml-color-accent-soft);
+    }
+
+    .ds-elev-box {
+      width: 28px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--ml-color-surface);
+      border: 1px solid var(--ml-color-border);
+    }
+
+    .ds-type-box {
+      width: 44px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ml-color-text);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 6px;
+      background: var(--ml-color-surface);
+      border: 1px solid var(--ml-color-border);
+      overflow: hidden;
+    }
+
+    .ds-motion-bar-wrap {
+      width: 44px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--ml-color-surface-subtle);
+      border: 1px solid var(--ml-color-border);
+      display: flex;
+      align-items: center;
+      padding: 2px;
+      overflow: hidden;
+    }
+
+    .ds-motion-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--ml-color-accent);
+    }
+
+    .ds-mono-chip {
+      width: 44px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--ml-font-mono);
+      font-size: 10px;
+      color: var(--ml-color-text-muted);
+    }
+
+    .ds-token-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ds-token-name {
+      font-family: var(--ml-font-mono);
+      font-size: 12.5px;
+      font-weight: 550;
+      color: var(--ml-color-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ds-token-val {
+      font-family: var(--ml-font-mono);
+      font-size: 11.5px;
+      color: var(--ml-color-text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ds-token-copy {
+      font-family: var(--ml-font-mono);
+      font-size: 11px;
+      color: var(--ml-color-text-muted);
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  border-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  background-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .ds-token-row:hover .ds-token-copy {
+      color: var(--ml-color-text);
+      border-color: var(--ml-color-border);
+      background: var(--ml-color-surface);
+    }
+
+    .ds-token-row.is-copied .ds-token-copy {
+      color: var(--ml-color-success);
+      border-color: var(--ml-color-success);
+      background: var(--ml-color-success-soft);
+    }
+
+    .ds-empty {
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--ml-color-text-muted);
+      font-size: 13.5px;
+    }
+
+    /* Section 2: 18 Reusable Primitives — Hairline Architectural Matrix */
+    .ds-prim-matrix {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--ml-color-border);
+      border-left: 1px solid var(--ml-color-border);
+    }
+
+    @media (max-width: 1080px) {
+      .ds-prim-matrix {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .ds-prim-matrix {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .ds-prim-cell {
+      border-right: 1px solid var(--ml-color-border);
+      border-bottom: 1px solid var(--ml-color-border);
+      padding: 20px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+      background: var(--ml-color-bg);
+    }
+
+    .ds-prim-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ds-prim-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ds-prim-num {
+      font-family: var(--ml-font-mono);
+      font-size: 11px;
+      color: var(--ml-color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ds-prim-name {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ml-color-text);
+      letter-spacing: -0.015em;
+    }
+
+    .ds-prim-css {
+      font-family: var(--ml-font-mono);
+      font-size: 11px;
+      color: var(--ml-color-text-muted);
+      white-space: nowrap;
+    }
+
+    .ds-prim-stage {
+      min-height: 76px;
+      padding: 14px;
+      border-radius: var(--ml-r-12);
+      background: var(--ml-color-surface);
+      border: 1px solid var(--ml-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: relative;
+      min-width: 0;
+    }
+
+    .ds-prim-stage.is-col {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .ds-prim-foot {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .ds-prim-sig {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--ml-color-border);
+      background: transparent;
+      font-family: var(--ml-font-mono);
+      font-size: 11px;
+      color: var(--ml-color-text-secondary);
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      transition: background-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  border-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .ds-prim-sig:hover {
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text);
+      border-color: var(--ml-color-border-strong);
+    }
+
+    .ds-prim-sig:focus-visible {
+      outline: 2px solid var(--ml-color-focus);
+      outline-offset: 2px;
+    }
+
+    .ds-prim-sig-code {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .ds-prim-use {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ml-color-text-muted);
+    }
+
+    /* Section 3: Curve Lab — Single Hairline Board (Round-2-PASS, Zero Clipping/Overlap) */
+    .ds-curve-board {
+      border: 1px solid var(--ml-color-border);
+      border-radius: var(--ml-r-16);
+      background: var(--ml-color-surface);
+      overflow: hidden;
+    }
+
+    .ds-curve-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-4);
+      flex-wrap: wrap;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--ml-color-border);
+      background: var(--ml-color-stage-bg);
+    }
+
+    .ds-curve-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ds-curve-dur {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 200px;
+      flex: 0 1 280px;
+      max-width: 100%;
+    }
+
+    .ds-curve-rows {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ds-curve-row {
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr) minmax(296px, auto);
+      align-items: center;
+      gap: 20px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--ml-color-border);
+    }
+
+    .ds-curve-row:last-child {
+      border-bottom: 0;
+    }
+
+    @media (max-width: 980px) {
+      .ds-curve-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 14px 16px;
+      }
+      .ds-curve-toolbar {
+        padding: 14px 16px;
+      }
+      .ds-curve-springs {
+        padding: 12px 16px;
+      }
+    }
+
+    .ds-curve-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .ds-curve-plot {
+      width: 68px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: var(--ml-color-bg);
+      border: 1px solid var(--ml-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ds-curve-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ds-curve-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ml-color-text);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+    }
+
+    .ds-curve-token {
+      font-family: var(--ml-font-mono);
+      font-size: 11px;
+      color: var(--ml-color-text-muted);
+    }
+
+    .ds-curve-use {
+      font-size: 12px;
+      color: var(--ml-color-text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Race Track Rail with 50% right headroom for overshoot (bounce-strong y2=3.85) */
+    .ds-rail {
+      position: relative;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--ml-color-bg);
+      border: 1px solid var(--ml-color-border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .ds-rail:hover {
+      border-color: var(--ml-color-border-strong);
+    }
+
+    .ds-rail-line {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 50%;
+      height: 1px;
+      background: var(--ml-color-border);
+      pointer-events: none;
+    }
+
+    .ds-rail-finish {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      width: 1px;
+      border-left: 1.5px dashed var(--ml-color-accent);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .ds-rail-finish-tag {
+      position: absolute;
+      top: 4px;
+      font-family: var(--ml-font-mono);
+      font-size: 9px;
+      line-height: 1;
+      color: var(--ml-color-text-muted);
+      transform: translateX(15px);
+      pointer-events: none;
+    }
+
+    .ds-puck {
+      position: relative;
+      z-index: 2;
+      margin-left: 8px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--ml-color-text);
+      box-shadow: 0 0 0 3px var(--ml-color-surface), 0 2px 8px rgba(14, 16, 20, 0.22);
+      transform: translateX(0px);
+      will-change: transform;
+      transition-property: transform;
+      pointer-events: none;
+    }
+
+    .ds-curve-row[data-curve="smooth-out"] .ds-puck {
+      background: var(--ml-color-accent);
+    }
+
+    .ds-curve-copy {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--ml-r-8);
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-bg);
+      color: var(--ml-color-text-secondary);
+      font-family: var(--ml-font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: border-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  background-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .ds-curve-copy > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .ds-curve-copy:hover {
+      border-color: var(--ml-color-border-strong);
+      color: var(--ml-color-text);
+      background: var(--ml-color-surface-subtle);
+    }
+
+    .ds-curve-copy:focus-visible {
+      outline: 2px solid var(--ml-color-focus);
+      outline-offset: 2px;
+    }
+
+    .ds-curve-springs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 13px 20px;
+      border-top: 1px solid var(--ml-color-border);
+      background: var(--ml-color-stage-bg);
+      font-size: 12px;
+      color: var(--ml-color-text-secondary);
+    }
+
+    .ds-spring-list {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--ml-font-mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ds-puck {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
-<body>
-  <header class="ml-header">
-    <div class="ml-container ml-header-inner">
-      <a class="ml-brand" href="./index.html" aria-label="Motion Lab Home">
-        <span class="ml-brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M4.5 18.5C10.5 18.5 9.5 5.5 19.5 5.5" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="4.5" cy="18.5" r="2" fill="#5E8BFF"/>
-            <circle cx="19.5" cy="5.5" r="2" fill="#FFFFFF"/>
-          </svg>
-        </span>
-        <span>Motion Lab</span>
-        <span class="ml-brand-tag">v2.0</span>
-      </a>
+<body class="hf-body">
+  <header id="hf-header"></header>
 
-      <nav class="ml-nav" aria-label="Primary navigation">
-        <a class="ml-nav-link" href="./index.html">Studies</a>
-        <a class="ml-nav-link" href="./components.html">Components</a>
-        <a class="ml-nav-link" href="./study.html?id=adaptive-card">Workbench</a>
-        <a class="ml-nav-link" href="./tokens.html" aria-current="page">Curve Lab</a>
-        <a class="ml-nav-link" href="./ai.html">Skill &amp; MCP</a>
-        <a class="ml-nav-link" href="./about.html">About</a>
-      </nav>
-
-      <div class="ml-header-actions">
-        <button type="button" class="ml-icon-btn" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Dark</span>
-        </button>
-        <button type="button" class="ml-icon-btn ml-menu-btn" data-mobile-menu-btn aria-label="Toggle navigation menu" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M3 6h14M3 10h14M3 14h14"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <nav class="ml-mobile-nav" data-mobile-nav aria-label="Mobile navigation">
-    <a class="ml-nav-link" href="./index.html">Studies</a>
-    <a class="ml-nav-link" href="./components.html">Components</a>
-    <a class="ml-nav-link" href="./study.html?id=adaptive-card">Workbench</a>
-    <a class="ml-nav-link" href="./tokens.html" aria-current="page">Curve Lab</a>
-    <a class="ml-nav-link" href="./ai.html">Skill &amp; MCP</a>
-    <a class="ml-nav-link" href="./about.html">About</a>
-  </nav>
-
-  <main class="ml-main">
-    <div class="ml-container" style="padding-top:36px;">
-      <div class="ml-study-header">
+  <main class="hf-wrap ds-main">
+    <section class="ds-hero" aria-label="设计系统概览">
+      <div class="ds-hero-top">
         <div>
-          <span class="ml-badge">Synchronized Curve Comparison</span>
-          <h1>Easing Curve Race Track</h1>
-          <p>
-            Launch all six core curves simultaneously at any duration to feel the difference between
-            architectural smooth-out deceleration and tactile spring overshoot.
+          <h1 class="ds-title">设计系统</h1>
+          <p class="ds-lead">
+            K motion 冻结的 V1 基础规范。全站外壳、画廊与参数工作台统一消费此处的 <code>--ml-*</code> 语义变量、18 个零依赖基础控件与 6 条核心物理缓动曲线。
           </p>
         </div>
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div class="ml-control" style="min-width:190px;">
-            <div class="ml-control-label">
-              <label for="race-duration">Duration</label>
-              <span class="ml-control-val" id="race-duration-val">650ms</span>
-            </div>
-            <input id="race-duration" class="ml-range" type="range" min="150" max="1500" step="50" value="650" />
-          </div>
-          <button type="button" class="ml-btn ml-btn-primary" id="btn-run-race">Launch Race</button>
-          <button type="button" class="ml-btn" id="btn-copy-tokens">Copy :root Tokens</button>
-        </div>
+        <button type="button" class="hf-btn hf-btn--sm" id="ds-copy-import">复制 CSS 引入片段</button>
       </div>
 
-      <div class="ml-track-list" id="race-tracks"></div>
-    </div>
+      <div class="ds-meta-bar">
+        <div class="ds-facts" id="ds-facts-line">
+          <span>版本 <strong id="ds-ver">1.0.0</strong></span>
+          <span class="ds-facts-sep">·</span>
+          <span><strong id="ds-token-total">249</strong> Design Tokens</span>
+          <span class="ds-facts-sep">·</span>
+          <span><strong id="ds-prim-total">18</strong> Primitives</span>
+          <span class="ds-facts-sep">·</span>
+          <span><strong>6</strong> Easing Curves</span>
+        </div>
+        <nav class="ds-jump-nav" aria-label="章节跳转">
+          <a class="ds-jump-link" href="#tokens">Tokens</a>
+          <a class="ds-jump-link" href="#primitives">Primitives</a>
+          <a class="ds-jump-link" href="#curves">Curve Lab</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Section 1: Foundations & 249 Design Tokens -->
+    <section class="ds-section" id="tokens" aria-labelledby="sec-tokens-h">
+      <div class="ds-sec-head">
+        <div>
+          <h2 class="ds-sec-title" id="sec-tokens-h">Foundations &amp; 249 Design Tokens</h2>
+          <p class="ds-sec-sub">实时读取自 <code>design-system/spec.json</code> 与 <code>tokens.json</code>。点击任意变量即可复制 <code>var(--ml-...)</code> 引用。</p>
+        </div>
+        <span class="ds-sec-aside" id="ds-token-count">加载中…</span>
+      </div>
+
+      <div class="ds-token-controls">
+        <div class="ds-token-bar">
+          <div class="ds-token-search-slot" id="ds-token-search-slot"></div>
+          <div class="ds-token-bar-right">
+            <span class="ds-theme-note" id="ds-active-theme-note">当前主题读数：Light</span>
+          </div>
+        </div>
+        <div class="ds-token-groups" id="ds-token-groups" role="group" aria-label="Token 分组筛选"></div>
+      </div>
+
+      <div id="ds-token-list" aria-live="polite"></div>
+    </section>
+
+    <!-- Section 2: 18 Reusable Primitives -->
+    <section class="ds-section" id="primitives" aria-labelledby="sec-prim-h">
+      <div class="ds-sec-head">
+        <div>
+          <h2 class="ds-sec-title" id="sec-prim-h">18 Reusable Primitives</h2>
+          <p class="ds-sec-sub">全部控件由 <code>window.MotionLabPrimitives</code> 真实挂载，可直接点击、输入、拖拽或使用键盘操作；点击底部调用签名即可复制。</p>
+        </div>
+        <span class="ds-sec-aside" id="ds-prim-status">0 / 18 mounted</span>
+      </div>
+
+      <div class="ds-prim-matrix" id="ds-prim-grid"></div>
+    </section>
+
+    <!-- Section 3: Curve Lab (#curves) -->
+    <section class="ds-section" id="curves" aria-labelledby="sec-curves-h">
+      <div class="ds-sec-head">
+        <div>
+          <h2 class="ds-sec-title" id="sec-curves-h">Curve Lab</h2>
+          <p class="ds-sec-sub">6 条核心 CSS 三次贝塞尔曲线同屏对照。右侧保留 50% 过冲余量，让 <code>bounce-strong</code> 完整展示回弹轨迹。</p>
+        </div>
+        <span class="ds-sec-aside">6 Core Curves · 3 Spring Presets</span>
+      </div>
+
+      <div class="ds-curve-board">
+        <div class="ds-curve-toolbar">
+          <div class="ds-curve-actions">
+            <button type="button" class="hf-btn hf-btn--primary" id="ds-race-btn">同步出发赛跑</button>
+            <button type="button" class="hf-btn hf-btn--sm" id="ds-copy-curves">复制 6 条曲线变量</button>
+          </div>
+          <div class="ds-curve-dur" id="ds-curve-dur-slot"></div>
+        </div>
+
+        <div class="ds-curve-rows" id="ds-curve-rows"></div>
+
+        <div class="ds-curve-springs" id="ds-curve-springs"></div>
+      </div>
+    </section>
   </main>
 
-  <footer class="ml-footer">
-    <div class="ml-container ml-footer-inner">
-      <div><strong>Motion Lab v2.0</strong> — Interactive UI Motion Workbench.</div>
-      <div>
-        <a href="./llms.txt">llms.txt</a> ·
-        <a href="./registry.json">registry.json</a> ·
-        <a href="./ai.html">Skill &amp; MCP</a> ·
-        <a href="./about.html">Licenses</a>
-      </div>
-    </div>
-  </footer>
+  <footer id="hf-footer"></footer>
 
-  <script src="./assets/js/app.js?v=2.0.0"></script>
-  <script src="./assets/js/studies-data.js?v=2.0.0"></script>
-  <script src="./assets/js/tokens-page.js?v=2.0.0"></script>
+  <script src="./assets/js/primitives.js"></script>
+  <script src="./assets/js/site-shell.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const hifi = window.KMotionSite;
+      const prim = window.MotionLabPrimitives;
+      if (!hifi || !prim) return;
+      const esc = hifi.esc;
+
+      const isCurvesHash = window.location.hash === "#curves";
+      hifi.mountShell(isCurvesHash ? "curves" : "design-system");
+
+      // Sync nav active state if user jumps to #curves
+      function syncNavHash() {
+        const atCurves = window.location.hash === "#curves";
+        document.querySelectorAll(".hf-nav-link").forEach((a) => {
+          const href = a.getAttribute("href") || "";
+          const match = atCurves ? href === "./tokens.html#curves" : href === "./tokens.html";
+          if (match) a.setAttribute("aria-current", "page");
+          else a.removeAttribute("aria-current");
+        });
+      }
+      window.addEventListener("hashchange", syncNavHash);
+
+      document.getElementById("ds-copy-import").addEventListener("click", () => {
+        const snippet = [
+          '<link rel="stylesheet" href="./assets/css/tokens.generated.css" />',
+          '<link rel="stylesheet" href="./assets/css/primitives.css" />',
+          '<script src="./assets/js/primitives.js"></' + "script>"
+        ].join("\n");
+        hifi.copyText(snippet, "已复制 Design System 引入代码");
+      });
+
+      const GROUP_ORDER = [
+        "All",
+        "Color Semantic",
+        "Color Primitive",
+        "Spacing",
+        "Radius",
+        "Typography",
+        "Motion",
+        "Elevation",
+        "Layout",
+        "Component",
+        "Legacy Alias"
+      ];
+
+      function camelToKebab(s) {
+        return String(s).replace(/_/g, "-").replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+      }
+
+      function buildTokenCatalog(spec, rawTokens) {
+        const list = [];
+        const f = spec.foundations || {};
+        const p = rawTokens.primitives || {};
+        const lightTheme = (f.themes && f.themes.light) || {};
+        const darkTheme = (f.themes && f.themes.dark) || {};
+
+        Object.keys(lightTheme).forEach((name) => {
+          const isElev = name.startsWith("--ml-elevation-");
+          list.push({
+            name,
+            group: isElev ? "Elevation" : "Color Semantic",
+            light: lightTheme[name],
+            dark: darkTheme[name] || lightTheme[name],
+            kind: isElev ? "elevation" : (name.includes("blur") ? "mono" : "color")
+          });
+        });
+
+        Object.entries(p.palette || {}).forEach(([k, v]) => {
+          list.push({ name: `--ml-p-${k}`, group: "Color Primitive", light: v, dark: v, kind: "color" });
+        });
+
+        Object.entries(f.spacing || {}).forEach(([name, v]) => {
+          list.push({ name, group: "Spacing", light: v, dark: v, kind: "spacing" });
+        });
+        Object.entries(f.semanticSpacing || {}).forEach(([name, v]) => {
+          list.push({ name, group: "Spacing", light: v, dark: v, kind: "spacing" });
+        });
+
+        Object.entries(f.radius || {}).forEach(([name, v]) => {
+          list.push({ name, group: "Radius", light: v, dark: v, kind: "radius" });
+        });
+        Object.entries(f.semanticRadius || {}).forEach(([name, v]) => {
+          list.push({ name, group: "Radius", light: v, dark: v, kind: "radius" });
+        });
+
+        Object.entries(f.fontFamily || {}).forEach(([k, v]) => {
+          list.push({ name: `--ml-font-${k}`, group: "Typography", light: v, dark: v, kind: "type-family", key: k });
+        });
+        Object.entries(f.typography || {}).forEach(([level, obj]) => {
+          list.push({ name: `--ml-text-${level}-size`, group: "Typography", light: obj.size, dark: obj.size, kind: "type-size", level, meta: obj.use });
+          list.push({ name: `--ml-text-${level}-weight`, group: "Typography", light: obj.weight, dark: obj.weight, kind: "type-weight", level });
+          list.push({ name: `--ml-text-${level}-lh`, group: "Typography", light: obj.lineHeight, dark: obj.lineHeight, kind: "mono", level });
+          list.push({ name: `--ml-text-${level}-track`, group: "Typography", light: obj.tracking, dark: obj.tracking, kind: "mono", level });
+        });
+
+        const m = f.motion || {};
+        list.push({ name: "--ml-speed", group: "Motion", light: "1", dark: "1", kind: "mono" });
+        list.push({ name: "--ml-motion-scale", group: "Motion", light: String(m.scale || "1"), dark: String(m.scale || "1"), kind: "mono" });
+        Object.entries(m.durations || {}).forEach(([k, v]) => {
+          list.push({ name: `--ml-dur-${camelToKebab(k)}`, group: "Motion", light: v, dark: v, kind: "duration" });
+        });
+        Object.entries(m.easings || {}).forEach(([k, v]) => {
+          list.push({ name: `--ml-ease-${camelToKebab(k)}`, group: "Motion", light: v, dark: v, kind: "easing" });
+        });
+        Object.entries(m.translate || {}).forEach(([k, v]) => {
+          list.push({ name: `--ml-move-${camelToKebab(k)}`, group: "Motion", light: v, dark: v, kind: "spacing" });
+        });
+        Object.entries(m.scaleTransform || {}).forEach(([k, v]) => {
+          list.push({ name: `--ml-scale-${camelToKebab(k)}`, group: "Motion", light: v, dark: v, kind: "mono" });
+        });
+        Object.entries(m.opacity || {}).forEach(([k, v]) => {
+          list.push({ name: `--ml-opacity-${camelToKebab(k)}`, group: "Motion", light: v, dark: v, kind: "mono" });
+        });
+        Object.entries(m.zIndex || {}).forEach(([k, v]) => {
+          list.push({ name: `--ml-z-${camelToKebab(k)}`, group: "Motion", light: v, dark: v, kind: "mono" });
+        });
+
+        Object.entries(f.layout || {}).forEach(([k, v]) => {
+          list.push({ name: `--ml-layout-${camelToKebab(k)}`, group: "Layout", light: v, dark: v, kind: "mono" });
+        });
+        Object.entries(f.icon || {}).forEach(([k, v]) => {
+          list.push({ name: `--ml-icon-${camelToKebab(k)}`, group: "Layout", light: v, dark: v, kind: k.startsWith("size") ? "spacing" : "mono" });
+        });
+
+        Object.entries(f.componentTokens || {}).forEach(([name, v]) => {
+          const isColor = /bg|border|text/.test(name);
+          const isRad = /radius/.test(name);
+          const isLen = /height|pad|size|-w|-h/.test(name) && /^\d+px$/.test(v);
+          list.push({
+            name,
+            group: "Component",
+            light: v,
+            dark: v,
+            kind: isColor ? "color" : isRad ? "radius" : isLen ? "spacing" : "mono"
+          });
+        });
+
+        const legacyLight = (rawTokens.legacyAliases && rawTokens.legacyAliases.light) || {};
+        const legacyDark = (rawTokens.legacyAliases && rawTokens.legacyAliases.dark) || {};
+        Object.entries(legacyLight).forEach(([name, v]) => {
+          const isColor = /bg|surface|ink|border|accent|danger|success|like|dot/.test(name);
+          const isEase = name.startsWith("--ease-");
+          list.push({
+            name,
+            group: "Legacy Alias",
+            light: v,
+            dark: legacyDark[name] || v,
+            kind: isColor ? "color" : isEase ? "easing" : "mono"
+          });
+        });
+
+        return list;
+      }
+
+      function parseBezier(str) {
+        const m = String(str || "").match(/cubic-bezier\(\s*([\d.-]+)\s*,\s*([\d.-]+)\s*,\s*([\d.-]+)\s*,\s*([\d.-]+)\s*\)/);
+        if (!m) return [0.22, 1, 0.36, 1];
+        return [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+      }
+
+      function bezierSvgPath(pts, w, h, padX, padY) {
+        const [x1, y1, x2, y2] = pts;
+        const sampleY = [];
+        for (let i = 0; i <= 24; i += 1) {
+          const t = i / 24;
+          const u = 1 - t;
+          const y = 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t;
+          sampleY.push(y);
+        }
+        const maxY = Math.max(1.12, ...sampleY);
+        const minY = Math.min(-0.08, ...sampleY);
+        const spanY = maxY - minY;
+        const mapX = (nx) => padX + nx * (w - padX * 2);
+        const mapY = (ny) => h - padY - ((ny - minY) / spanY) * (h - padY * 2);
+        const y0 = mapY(0);
+        const yEnd = mapY(1);
+        const d = `M ${mapX(0).toFixed(1)} ${y0.toFixed(1)} C ${mapX(x1).toFixed(1)} ${mapY(y1).toFixed(1)}, ${mapX(x2).toFixed(1)} ${mapY(y2).toFixed(1)}, ${mapX(1).toFixed(1)} ${yEnd.toFixed(1)}`;
+        return { d, y0: y0.toFixed(1), yEnd: yEnd.toFixed(1), xStart: mapX(0).toFixed(1), xEnd: mapX(1).toFixed(1) };
+      }
+
+      function renderSpecimenHtml(tok) {
+        if (tok.kind === "color") {
+          return `<span class="ds-spec"><span class="ds-swatch"><span class="ds-swatch-fill" style="background:var(${esc(tok.name)});"></span></span></span>`;
+        }
+        if (tok.kind === "spacing") {
+          const px = parseFloat(tok.light);
+          const barW = Number.isFinite(px) ? Math.max(2, Math.min(44, Math.round((px / 96) * 44))) : 16;
+          return `<span class="ds-spec"><span class="ds-space-box"><span class="ds-space-bar" style="width:${barW}px;"></span></span></span>`;
+        }
+        if (tok.kind === "radius") {
+          return `<span class="ds-spec"><span class="ds-radius-box" style="border-radius:var(${esc(tok.name)});"></span></span>`;
+        }
+        if (tok.kind === "elevation") {
+          return `<span class="ds-spec"><span class="ds-elev-box" style="box-shadow:var(${esc(tok.name)});"></span></span>`;
+        }
+        if (tok.kind === "type-family") {
+          const ff = tok.key === "mono" ? "var(--ml-font-mono)" : "var(--ml-font-sans)";
+          return `<span class="ds-spec"><span class="ds-type-box" style="font-family:${ff};">Aa</span></span>`;
+        }
+        if (tok.kind === "type-size") {
+          return `<span class="ds-spec"><span class="ds-type-box" style="font-size:12px;">${esc(tok.level)}</span></span>`;
+        }
+        if (tok.kind === "type-weight") {
+          return `<span class="ds-spec"><span class="ds-type-box" style="font-weight:${esc(tok.light)};">Aa</span></span>`;
+        }
+        if (tok.kind === "duration") {
+          const ms = parseFloat(tok.light) || 200;
+          const pct = Math.max(14, Math.min(100, Math.round((ms / 550) * 100)));
+          return `<span class="ds-spec"><span class="ds-motion-bar-wrap"><span class="ds-motion-bar-fill" style="width:${pct}%;"></span></span></span>`;
+        }
+        if (tok.kind === "easing") {
+          const pts = parseBezier(tok.light);
+          const geo = bezierSvgPath(pts, 40, 26, 4, 4);
+          return `<span class="ds-spec"><svg width="40" height="26" viewBox="0 0 40 26" fill="none" aria-hidden="true"><line x1="${geo.xStart}" y1="${geo.y0}" x2="${geo.xEnd}" y2="${geo.y0}" stroke="var(--ml-color-border-strong)" stroke-width="1"/><path d="${geo.d}" stroke="var(--ml-color-accent)" stroke-width="1.8" stroke-linecap="round"/></svg></span>`;
+        }
+        const shortVal = String(tok.light || "").replace(/^var\(--ml-/, "").replace(/\)$/, "").slice(0, 6);
+        return `<span class="ds-spec"><span class="ds-mono-chip">${esc(shortVal)}</span></span>`;
+      }
+
+      const PRIMITIVE_SIGNATURES = {
+        "button": "MotionLabPrimitives.createButton({ label, variant, size, onClick })",
+        "icon-button": "MotionLabPrimitives.createIconButton({ icon, ariaLabel, variant })",
+        "input": "MotionLabPrimitives.createInput({ placeholder, size, error, onInput })",
+        "search-input": "MotionLabPrimitives.createSearchInput({ placeholder, onInput })",
+        "slider": "MotionLabPrimitives.createSlider({ label, min, max, step, value, unit })",
+        "toggle": "MotionLabPrimitives.createToggle({ label, checked, onChange })",
+        "checkbox": "MotionLabPrimitives.createCheckbox({ label, checked, onChange })",
+        "radio": "MotionLabPrimitives.createRadioGroup({ name, options, value, onChange })",
+        "segmented-control": "MotionLabPrimitives.createSegmentedControl({ options, value })",
+        "select": "MotionLabPrimitives.createSelect({ options, value, ariaLabel })",
+        "badge": "MotionLabPrimitives.createBadge({ label, variant, dot })",
+        "tooltip": "MotionLabPrimitives.attachTooltip(targetEl, text)",
+        "popover": "MotionLabPrimitives.createPopover({ triggerLabel, content, translucent })",
+        "dialog": "MotionLabPrimitives.createDialog({ title, body, confirmLabel })",
+        "card-surface": "MotionLabPrimitives.createCardSurface({ variant, content })",
+        "divider": "MotionLabPrimitives.createDivider({ orientation, label })",
+        "progress": "MotionLabPrimitives.createProgress({ label, value, variant })",
+        "skeleton": "MotionLabPrimitives.createSkeleton({ variant, width })"
+      };
+
+      const mountedDisposables = [];
+
+      function mountPrimitiveDemo(id, stageEl) {
+        switch (id) {
+          case "button": {
+            let count = 0;
+            const b1 = prim.createButton({ label: "Primary", variant: "primary", size: "sm", onClick: () => { count += 1; hifi.showToast(`Button 点击 ${count} 次`); } });
+            const b2 = prim.createButton({ label: "Secondary", variant: "secondary", size: "sm", onClick: () => hifi.showToast("Secondary action") });
+            const b3 = prim.createButton({ label: "Ghost", variant: "ghost", size: "sm", onClick: () => hifi.showToast("Ghost action") });
+            const b4 = prim.createButton({ label: "Danger", variant: "danger", size: "sm", onClick: () => hifi.showToast("Danger action") });
+            stageEl.append(b1.el, b2.el, b3.el, b4.el);
+            mountedDisposables.push(b1, b2, b3, b4);
+            break;
+          }
+          case "icon-button": {
+            const i1 = prim.createIconButton({ icon: "sliders", ariaLabel: "参数调节", variant: "default", onClick: () => hifi.showToast("Icon Button: sliders") });
+            const i2 = prim.createIconButton({ icon: "copy", ariaLabel: "复制片段", variant: "subtle", onClick: () => hifi.showToast("Icon Button: copy") });
+            const i3 = prim.createIconButton({ icon: "layers", ariaLabel: "表面层级", variant: "ghost", onClick: () => hifi.showToast("Icon Button: layers") });
+            stageEl.append(i1.el, i2.el, i3.el);
+            mountedDisposables.push(i1, i2, i3);
+            break;
+          }
+          case "input": {
+            stageEl.classList.add("is-col");
+            const inp = prim.createInput({ placeholder: "输入 Token 名称，如 --ml-color-accent", value: "", size: "sm" });
+            stageEl.append(inp.el);
+            mountedDisposables.push(inp);
+            break;
+          }
+          case "search-input": {
+            stageEl.classList.add("is-col");
+            const s = prim.createSearchInput({ placeholder: "键入后点 × 或按 Esc 清除…", value: "smooth-out" });
+            stageEl.append(s.el);
+            mountedDisposables.push(s);
+            break;
+          }
+          case "slider": {
+            stageEl.classList.add("is-col");
+            const sl = prim.createSlider({ label: "Transition Duration", min: 80, max: 550, step: 10, value: 250, unit: "ms" });
+            stageEl.append(sl.el);
+            mountedDisposables.push(sl);
+            break;
+          }
+          case "toggle": {
+            const tg = prim.createToggle({ label: "Reduced Motion 模拟", checked: false, onChange: (v) => hifi.showToast(`Toggle → ${v ? "ON" : "OFF"}`) });
+            stageEl.append(tg.el);
+            mountedDisposables.push(tg);
+            break;
+          }
+          case "checkbox": {
+            const c1 = prim.createCheckbox({ label: "Tabular Nums", checked: true });
+            const c2 = prim.createCheckbox({ label: "Hairline Borders", checked: false });
+            stageEl.append(c1.el, c2.el);
+            mountedDisposables.push(c1, c2);
+            break;
+          }
+          case "radio": {
+            const rg = prim.createRadioGroup({
+              name: "ds-spring-mode",
+              value: "snappy",
+              options: [
+                { label: "Snappy", value: "snappy" },
+                { label: "Tactile", value: "tactile" },
+                { label: "Gentle", value: "gentle" }
+              ],
+              onChange: (v) => hifi.showToast(`Spring → ${v}`)
+            });
+            stageEl.append(rg.el);
+            mountedDisposables.push(rg);
+            break;
+          }
+          case "segmented-control": {
+            const seg = prim.createSegmentedControl({
+              ariaLabel: "回放倍速",
+              value: "1x",
+              options: [
+                { label: "1×", value: "1x" },
+                { label: "0.5×", value: "0.5x" },
+                { label: "0.25×", value: "0.25x" }
+              ],
+              onChange: (v) => hifi.showToast(`倍速切换至 ${v}`)
+            });
+            stageEl.append(seg.el);
+            mountedDisposables.push(seg);
+            break;
+          }
+          case "select": {
+            stageEl.classList.add("is-col");
+            const sel = prim.createSelect({
+              ariaLabel: "选择缓动曲线",
+              value: "smooth-out",
+              options: [
+                { label: "Smooth Out (Primary)", value: "smooth-out" },
+                { label: "Bounce Pop", value: "bounce" },
+                { label: "Like Overshoot", value: "pop" },
+                { label: "Strong Spring Return", value: "bounce-strong" },
+                { label: "Ease In-Out", value: "in-out" },
+                { label: "Sharp Ease Out", value: "out" }
+              ]
+            });
+            stageEl.append(sel.el);
+            mountedDisposables.push(sel);
+            break;
+          }
+          case "badge": {
+            const b1 = prim.createBadge({ label: "Neutral", variant: "neutral" });
+            const b2 = prim.createBadge({ label: "Accent", variant: "accent", dot: true });
+            const b3 = prim.createBadge({ label: "Verified", variant: "success", dot: true });
+            const b4 = prim.createBadge({ label: "Warn", variant: "warning" });
+            const b5 = prim.createBadge({ label: "Error", variant: "error" });
+            stageEl.append(b1.el, b2.el, b3.el, b4.el, b5.el);
+            mountedDisposables.push(b1, b2, b3, b4, b5);
+            break;
+          }
+          case "tooltip": {
+            const trigger = prim.createButton({ label: "悬停或聚焦提示", variant: "secondary", size: "sm" });
+            const tip = prim.attachTooltip(trigger.el, "⌘K 全局检索 · Esc 关闭");
+            stageEl.append(tip.el);
+            mountedDisposables.push(trigger, tip);
+            break;
+          }
+          case "popover": {
+            const pop = prim.createPopover({
+              triggerLabel: "打开 Popover",
+              translucent: true,
+              content: "触发源锚定面板：按 Escape 或点击外部自动关闭。"
+            });
+            stageEl.append(pop.el);
+            mountedDisposables.push(pop);
+            break;
+          }
+          case "dialog": {
+            const dlg = prim.createDialog({
+              title: "Design System V1 Dialog",
+              body: "模态对话框内置遮罩层、Escape 关闭与焦点精准回落至触发按钮。",
+              confirmLabel: "我知道了"
+            });
+            const openBtn = prim.createButton({
+              label: "打开 Dialog",
+              variant: "secondary",
+              size: "sm",
+              onClick: (e) => dlg.open(e.currentTarget)
+            });
+            stageEl.append(openBtn.el);
+            mountedDisposables.push(dlg, openBtn);
+            break;
+          }
+          case "card-surface": {
+            stageEl.classList.add("is-col");
+            const card = prim.createCardSurface({
+              variant: "subtle",
+              content: "Concentric surface · innerRadius = max(2px, outer − inset)"
+            });
+            card.el.style.padding = "10px 12px";
+            card.el.style.fontSize = "12px";
+            card.el.style.color = "var(--ml-color-text-secondary)";
+            stageEl.append(card.el);
+            mountedDisposables.push(card);
+            break;
+          }
+          case "divider": {
+            stageEl.classList.add("is-col");
+            const d1 = prim.createDivider({ orientation: "horizontal" });
+            const d2 = prim.createDivider({ label: "Foundations" });
+            stageEl.append(d1.el, d2.el);
+            mountedDisposables.push(d1, d2);
+            break;
+          }
+          case "progress": {
+            stageEl.classList.add("is-col");
+            const steps = [32, 64, 92, 100];
+            let stepIdx = 1;
+            const prog = prim.createProgress({ label: "Token 覆盖率", value: steps[stepIdx], variant: "accent" });
+            const stepBtn = prim.createButton({
+              label: "推进进度",
+              variant: "ghost",
+              size: "sm",
+              onClick: () => {
+                stepIdx = (stepIdx + 1) % steps.length;
+                prog.setValue(steps[stepIdx]);
+              }
+            });
+            stepBtn.el.style.alignSelf = "flex-start";
+            stageEl.append(prog.el, stepBtn.el);
+            mountedDisposables.push(prog, stepBtn);
+            break;
+          }
+          case "skeleton": {
+            stageEl.classList.add("is-col");
+            const row = document.createElement("div");
+            row.style.display = "flex";
+            row.style.alignItems = "center";
+            row.style.gap = "10px";
+            const c = prim.createSkeleton({ variant: "circle" });
+            const lines = document.createElement("div");
+            lines.style.flex = "1";
+            lines.style.display = "flex";
+            lines.style.flexDirection = "column";
+            lines.style.gap = "6px";
+            const t1 = prim.createSkeleton({ variant: "text", width: "78%" });
+            const t2 = prim.createSkeleton({ variant: "text", width: "48%" });
+            lines.append(t1.el, t2.el);
+            row.append(c.el, lines);
+            stageEl.append(row);
+            mountedDisposables.push(c, t1, t2);
+            break;
+          }
+          default:
+            break;
+        }
+      }
+
+      const CURVE_META = [
+        { key: "smoothOut", id: "smooth-out", token: "--ml-ease-smooth-out", use: "默认建筑感减速：面板展开、Tab、弹窗" },
+        { key: "out", id: "out", token: "--ml-ease-out", use: "干脆利落入场：零过冲的工具反馈" },
+        { key: "inOut", id: "in-out", token: "--ml-ease-in-out", use: "对称过渡：背景渐隐与循环状态" },
+        { key: "bounce", id: "bounce", token: "--ml-ease-bounce", use: "轻触感弹簧：分段滑块、表盘刻度" },
+        { key: "pop", id: "pop", token: "--ml-ease-pop", use: "明显过冲反馈：收藏微互动、状态徽章" },
+        { key: "bounceStrong", id: "bounce-strong", token: "--ml-ease-bounce-strong", use: "高弹性回弹：磁吸悬停与物理拉扯" }
+      ];
+
+      function mountCurveLab(spec) {
+        const easings = (spec.foundations && spec.foundations.motion && spec.foundations.motion.easings) || {};
+        const springs = (spec.foundations && spec.foundations.motion && spec.foundations.motion.springs) || {};
+        const rowsEl = document.getElementById("ds-curve-rows");
+        const durSlot = document.getElementById("ds-curve-dur-slot");
+        const raceBtn = document.getElementById("ds-race-btn");
+        const copyAllBtn = document.getElementById("ds-copy-curves");
+        const springsEl = document.getElementById("ds-curve-springs");
+
+        let duration = 650;
+        let atEnd = false;
+        const TARGET_RATIO = 0.50;
+
+        const durSlider = prim.createSlider({
+          label: "赛跑时长",
+          min: 250,
+          max: 1400,
+          step: 50,
+          value: duration,
+          unit: "ms",
+          onChange(v) {
+            duration = v;
+          }
+        });
+        durSlot.appendChild(durSlider.el);
+
+        rowsEl.innerHTML = CURVE_META.map((c) => {
+          const val = easings[c.key] || "cubic-bezier(0.22, 1, 0.36, 1)";
+          const pts = parseBezier(val);
+          const geo = bezierSvgPath(pts, 64, 44, 7, 6);
+          return `
+            <div class="ds-curve-row" data-curve="${esc(c.id)}" data-easing="${esc(val)}">
+              <div class="ds-curve-meta">
+                <div class="ds-curve-plot" aria-hidden="true">
+                  <svg width="64" height="44" viewBox="0 0 64 44" fill="none">
+                    <line x1="${geo.xStart}" y1="${geo.y0}" x2="${geo.xEnd}" y2="${geo.y0}" stroke="var(--ml-color-border-strong)" stroke-width="1"/>
+                    <line x1="${geo.xStart}" y1="${geo.yEnd}" x2="${geo.xEnd}" y2="${geo.yEnd}" stroke="var(--ml-color-border)" stroke-width="1" stroke-dasharray="2 2"/>
+                    <path d="${geo.d}" stroke="var(--ml-color-accent)" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="ds-curve-info">
+                  <div class="ds-curve-name">
+                    <span>${esc(c.id)}</span>
+                    <span class="ds-curve-token">${esc(c.token)}</span>
+                  </div>
+                  <div class="ds-curve-use">${esc(c.use)}</div>
+                </div>
+              </div>
+              <div class="ds-rail" data-rail role="button" tabindex="0" aria-label="单独演示 ${esc(c.id)} 缓动轨迹">
+                <span class="ds-rail-line" aria-hidden="true"></span>
+                <span class="ds-rail-finish" data-finish aria-hidden="true"><span class="ds-rail-finish-tag">100%</span></span>
+                <span class="ds-puck" data-puck style="transition-timing-function:${esc(val)};transition-duration:${duration}ms;"></span>
+              </div>
+              <button type="button" class="ds-curve-copy" data-copy-curve="${esc(val)}" aria-label="复制 ${esc(c.id)} 的 cubic-bezier 公式">
+                <span>${esc(val)}</span>
+                <span style="opacity:.65;flex-shrink:0;">复制</span>
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        function calcTravel(rail) {
+          return Math.max(40, Math.round((rail.clientWidth - 36) * TARGET_RATIO));
+        }
+
+        function syncFinish(reposition) {
+          rowsEl.querySelectorAll("[data-rail]").forEach((rail) => {
+            const travel = calcTravel(rail);
+            const finish = rail.querySelector("[data-finish]");
+            if (finish) finish.style.left = `${travel + 18}px`;
+            if (reposition) {
+              const puck = rail.querySelector("[data-puck]");
+              const isEnd = rail.dataset.atEnd === "1";
+              puck.style.transitionDuration = "0ms";
+              puck.style.transform = isEnd ? `translateX(${travel}px)` : "translateX(0px)";
+              void puck.offsetWidth;
+              puck.style.transitionDuration = `${duration}ms`;
+            }
+          });
+        }
+
+        function moveRail(rail, toEnd) {
+          const puck = rail.querySelector("[data-puck]");
+          const travel = calcTravel(rail);
+          rail.dataset.atEnd = toEnd ? "1" : "0";
+          puck.style.transitionDuration = `${duration}ms`;
+          puck.style.transform = toEnd ? `translateX(${travel}px)` : "translateX(0px)";
+        }
+
+        raceBtn.addEventListener("click", () => {
+          atEnd = !atEnd;
+          rowsEl.querySelectorAll("[data-rail]").forEach((rail) => moveRail(rail, atEnd));
+          raceBtn.textContent = atEnd ? "全部返回起点" : "同步出发赛跑";
+        });
+
+        rowsEl.querySelectorAll("[data-rail]").forEach((rail) => {
+          const triggerOne = () => moveRail(rail, rail.dataset.atEnd !== "1");
+          rail.addEventListener("click", triggerOne);
+          rail.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              triggerOne();
+            }
+          });
+        });
+
+        rowsEl.querySelectorAll("[data-copy-curve]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.dataset.copyCurve;
+            hifi.copyText(val, `已复制 ${val}`);
+          });
+        });
+
+        copyAllBtn.addEventListener("click", () => {
+          const lines = [":root {"];
+          CURVE_META.forEach((c) => lines.push(`  ${c.token}: ${easings[c.key]};`));
+          lines.push("}");
+          hifi.copyText(lines.join("\n"), "已复制 6 条核心缓动曲线变量");
+        });
+
+        const springItems = Object.entries(springs).map(([name, sp]) =>
+          `<span><strong>${esc(name)}</strong> k=${esc(sp.stiffness)} c=${esc(sp.damping)} m=${esc(sp.mass)}</span>`
+        ).join("");
+        springsEl.innerHTML = `<span>Spring 参数参考（spec.json）</span><div class="ds-spring-list">${springItems}</div>`;
+
+        syncFinish(false);
+        window.addEventListener("resize", () => syncFinish(true));
+      }
+
+      async function init() {
+        const [specResp, tokensResp] = await Promise.all([
+          fetch("./design-system/spec.json"),
+          fetch("./design-system/tokens.json")
+        ]);
+        const spec = await specResp.json();
+        const rawTokens = await tokensResp.json();
+
+        const allTokens = buildTokenCatalog(spec, rawTokens);
+        document.getElementById("ds-ver").textContent = spec.version || "1.0.0";
+        document.getElementById("ds-token-total").textContent = String(allTokens.length);
+        document.getElementById("ds-prim-total").textContent = String((spec.primitives || []).length);
+
+        let activeGroup = "All";
+        let query = "";
+
+        const groupsEl = document.getElementById("ds-token-groups");
+        const listEl = document.getElementById("ds-token-list");
+        const countEl = document.getElementById("ds-token-count");
+        const themeNoteEl = document.getElementById("ds-active-theme-note");
+
+        function updateThemeNote() {
+          const t = hifi.getTheme();
+          themeNoteEl.textContent = `当前主题读数：${t === "dark" ? "Dark" : "Light"}`;
+        }
+
+        new MutationObserver(() => {
+          updateThemeNote();
+          renderTokens();
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        updateThemeNote();
+
+        const searchWidget = prim.createSearchInput({
+          placeholder: "搜索 249 个 Token（如 accent、radius、bezier）…",
+          onInput(v) {
+            query = v.trim().toLowerCase();
+            renderTokens();
+          }
+        });
+        document.getElementById("ds-token-search-slot").appendChild(searchWidget.el);
+
+        const groupCounts = { All: allTokens.length };
+        allTokens.forEach((t) => {
+          groupCounts[t.group] = (groupCounts[t.group] || 0) + 1;
+        });
+
+        function renderGroupPills() {
+          groupsEl.innerHTML = GROUP_ORDER.map((g) => {
+            const n = groupCounts[g] || 0;
+            const pressed = g === activeGroup;
+            const label = g === "All" ? "全部" : g;
+            return `<button type="button" class="hf-cat-btn" data-token-group="${esc(g)}" aria-pressed="${pressed}"><span>${esc(label)}</span><span class="hf-cat-n">${n}</span></button>`;
+          }).join("");
+          groupsEl.querySelectorAll("[data-token-group]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              activeGroup = btn.dataset.tokenGroup;
+              renderGroupPills();
+              renderTokens();
+            });
+          });
+        }
+
+        function renderTokens() {
+          const isDark = hifi.getTheme() === "dark";
+          const filtered = allTokens.filter((t) => {
+            if (activeGroup !== "All" && t.group !== activeGroup) return false;
+            if (!query) return true;
+            const hay = `${t.name} ${t.group} ${t.light} ${t.dark} ${t.meta || ""}`.toLowerCase();
+            return hay.includes(query);
+          });
+
+          countEl.textContent = `显示 ${filtered.length} / ${allTokens.length} 项`;
+          if (!filtered.length) {
+            listEl.innerHTML = `<div class="ds-empty">未找到匹配「${esc(query)}」的设计变量，试试 <code>accent</code>、<code>space</code> 或 <code>ease</code>。</div>`;
+            return;
+          }
+
+          const grouped = new Map();
+          filtered.forEach((t) => {
+            if (!grouped.has(t.group)) grouped.set(t.group, []);
+            grouped.get(t.group).push(t);
+          });
+
+          const htmlParts = [];
+          grouped.forEach((items, gName) => {
+            htmlParts.push(`
+              <div class="ds-group-label">
+                <span class="ds-group-name">${esc(gName)}</span>
+                <span class="ds-group-count">${items.length} tokens</span>
+              </div>
+              <div class="ds-token-grid">
+                ${items.map((t) => {
+                  const val = isDark ? t.dark : t.light;
+                  const diffTheme = t.light !== t.dark ? ` · ${isDark ? "Light" : "Dark"}: ${isDark ? t.light : t.dark}` : "";
+                  return `
+                    <button type="button" class="ds-token-row" data-copy-var="${esc(t.name)}" title="点击复制 var(${esc(t.name)})">
+                      ${renderSpecimenHtml(t)}
+                      <span class="ds-token-info">
+                        <span class="ds-token-name">${esc(t.name)}</span>
+                        <span class="ds-token-val">${esc(val)}${esc(diffTheme)}</span>
+                      </span>
+                      <span class="ds-token-copy">var()</span>
+                    </button>`;
+                }).join("")}
+              </div>
+            `);
+          });
+
+          listEl.innerHTML = htmlParts.join("");
+        }
+
+        listEl.addEventListener("click", (e) => {
+          const row = e.target.closest("[data-copy-var]");
+          if (!row) return;
+          const varName = row.dataset.copyVar;
+          const refText = `var(${varName})`;
+          hifi.copyText(refText, `已复制 ${refText}`);
+          row.classList.add("is-copied");
+          const label = row.querySelector(".ds-token-copy");
+          if (label) label.textContent = "已复制";
+          window.setTimeout(() => {
+            row.classList.remove("is-copied");
+            if (label) label.textContent = "var()";
+          }, 1400);
+        });
+
+        renderGroupPills();
+        renderTokens();
+
+        const primGrid = document.getElementById("ds-prim-grid");
+        const primitives = spec.primitives || [];
+        primGrid.innerHTML = "";
+        primitives.forEach((pItem, idx) => {
+          const cell = document.createElement("article");
+          cell.className = "ds-prim-cell";
+          cell.dataset.primitiveId = pItem.id;
+          const sig = PRIMITIVE_SIGNATURES[pItem.id] || `${pItem.jsFactory}({})`;
+          const num = String(idx + 1).padStart(2, "0");
+
+          cell.innerHTML = `
+            <div class="ds-prim-head">
+              <div class="ds-prim-title">
+                <span class="ds-prim-num">${num}</span>
+                <h3 class="ds-prim-name">${esc(pItem.name)}</h3>
+              </div>
+              <span class="ds-prim-css">${esc(pItem.css)}</span>
+            </div>
+            <div class="ds-prim-stage" data-prim-stage></div>
+            <div class="ds-prim-foot">
+              <button type="button" class="ds-prim-sig" data-copy-sig="${esc(sig)}" title="点击复制调用签名">
+                <span class="ds-prim-sig-code">${esc(sig)}</span>
+                <span style="opacity:.6;flex-shrink:0;">复制</span>
+              </button>
+              <p class="ds-prim-use">${esc(pItem.useWhen || "")}</p>
+            </div>
+          `;
+          primGrid.appendChild(cell);
+          mountPrimitiveDemo(pItem.id, cell.querySelector("[data-prim-stage]"));
+        });
+
+        document.getElementById("ds-prim-status").textContent = `${primitives.length} / ${primitives.length} live mounted`;
+
+        primGrid.addEventListener("click", (e) => {
+          const sigBtn = e.target.closest("[data-copy-sig]");
+          if (!sigBtn) return;
+          const sig = sigBtn.dataset.copySig;
+          hifi.copyText(sig, `已复制 ${sig}`);
+        });
+
+        mountCurveLab(spec);
+      }
+
+      init().catch((err) => {
+        console.error(err);
+        const listEl = document.getElementById("ds-token-list");
+        if (listEl) listEl.innerHTML = `<div class="ds-empty">设计系统数据加载失败：${esc(err.message)}</div>`;
+      });
+
+      window.addEventListener("beforeunload", () => {
+        mountedDisposables.forEach((d) => {
+          if (d && typeof d.destroy === "function") {
+            try { d.destroy(); } catch (_) {}
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -1,0 +1,420 @@
+/* AUTO-GENERATED FROM design-system/tokens.json BY scripts/build-design-system.py */
+/* DO NOT EDIT MANUALLY — edit design-system/tokens.json and re-run build-design-system.py */
+
+:root {
+  /* === TIER 1: PRIMITIVE TOKENS === */
+  /* Font Families (self-hosted Inter & Roboto Mono + CJK/system fallbacks; zero SF Pro) */
+  --ml-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ml-font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* Spacing Scale (4px base grid, 2px micro step) */
+  --ml-space-0: 0px;
+  --ml-space-0_5: 2px;
+  --ml-space-1: 4px;
+  --ml-space-2: 8px;
+  --ml-space-3: 12px;
+  --ml-space-4: 16px;
+  --ml-space-5: 20px;
+  --ml-space-6: 24px;
+  --ml-space-8: 32px;
+  --ml-space-10: 40px;
+  --ml-space-12: 48px;
+  --ml-space-16: 64px;
+  --ml-space-20: 80px;
+  --ml-space-24: 96px;
+
+  /* Radius Scale (9 steps + concentric outer - inset rule) */
+  --ml-r-0: 0px;
+  --ml-r-4: 4px;
+  --ml-r-8: 8px;
+  --ml-r-12: 12px;
+  --ml-r-16: 16px;
+  --ml-r-20: 20px;
+  --ml-r-24: 24px;
+  --ml-r-32: 32px;
+  --ml-r-full: 9999px;
+
+  /* Color Palette Primitives */
+  --ml-p-alabaster-50: #faf9f6;
+  --ml-p-alabaster-100: #f6f5f1;
+  --ml-p-alabaster-200: #efeee8;
+  --ml-p-alabaster-300: #e4e2d9;
+  --ml-p-white: #ffffff;
+  --ml-p-ink-950: #0b0e14;
+  --ml-p-ink-900: #0e1014;
+  --ml-p-ink-850: #12151b;
+  --ml-p-ink-800: #14161a;
+  --ml-p-ink-750: #161920;
+  --ml-p-ink-700: #1e222b;
+  --ml-p-ink-650: #252a36;
+  --ml-p-ink-500: #4b505b;
+  --ml-p-ink-450: #5f6572;
+  --ml-p-ink-400: #7b818e;
+  --ml-p-ink-300: #8f96a6;
+  --ml-p-ink-200: #b0b6c3;
+  --ml-p-ink-100: #f3f4f6;
+  --ml-p-cobalt-600: #1a47d1;
+  --ml-p-cobalt-500: #2257f2;
+  --ml-p-cobalt-400: #5e8bff;
+  --ml-p-cobalt-300: #7aa0ff;
+  --ml-p-emerald-700: #0a7c56;
+  --ml-p-emerald-600: #0d9468;
+  --ml-p-emerald-400: #34d399;
+  --ml-p-amber-700: #a15307;
+  --ml-p-amber-400: #f5b041;
+  --ml-p-crimson-700: #c81e1e;
+  --ml-p-crimson-600: #dc2626;
+  --ml-p-crimson-400: #f87171;
+  --ml-p-rose-600: #e11d48;
+  --ml-p-rose-400: #fb7185;
+
+  /* Typography Scale (10 semantic levels) */
+  --ml-text-display-size: clamp(32px, 4.2vw, 48px);
+  --ml-text-display-weight: 700;
+  --ml-text-display-lh: 1.08;
+  --ml-text-display-track: -0.035em;
+  --ml-text-h1-size: clamp(26px, 3vw, 36px);
+  --ml-text-h1-weight: 700;
+  --ml-text-h1-lh: 1.14;
+  --ml-text-h1-track: -0.03em;
+  --ml-text-h2-size: 22px;
+  --ml-text-h2-weight: 600;
+  --ml-text-h2-lh: 1.24;
+  --ml-text-h2-track: -0.022em;
+  --ml-text-h3-size: 17px;
+  --ml-text-h3-weight: 600;
+  --ml-text-h3-lh: 1.3;
+  --ml-text-h3-track: -0.018em;
+  --ml-text-title-size: 15px;
+  --ml-text-title-weight: 600;
+  --ml-text-title-lh: 1.35;
+  --ml-text-title-track: -0.015em;
+  --ml-text-body-size: 14px;
+  --ml-text-body-weight: 400;
+  --ml-text-body-lh: 1.58;
+  --ml-text-body-track: 0em;
+  --ml-text-label-size: 13px;
+  --ml-text-label-weight: 500;
+  --ml-text-label-lh: 1.35;
+  --ml-text-label-track: -0.005em;
+  --ml-text-caption-size: 12px;
+  --ml-text-caption-weight: 500;
+  --ml-text-caption-lh: 1.42;
+  --ml-text-caption-track: 0.01em;
+  --ml-text-numeric-size: 28px;
+  --ml-text-numeric-weight: 600;
+  --ml-text-numeric-lh: 1.05;
+  --ml-text-numeric-track: -0.03em;
+  --ml-text-code-size: 12px;
+  --ml-text-code-weight: 500;
+  --ml-text-code-lh: 1.55;
+  --ml-text-code-track: 0em;
+
+  /* Layout Foundations */
+  --ml-layout-container-max: 1280px;
+  --ml-layout-prose-max: 780px;
+  --ml-layout-header-height: 64px;
+  --ml-layout-sidebar-width: 320px;
+  --ml-layout-card-min-width: 300px;
+  --ml-layout-bp-mobile: 680px;
+  --ml-layout-bp-tablet: 860px;
+  --ml-layout-bp-desktop: 1060px;
+
+  /* Iconography Foundations */
+  --ml-icon-size-xs: 14px;
+  --ml-icon-size-sm: 16px;
+  --ml-icon-size-md: 20px;
+  --ml-icon-size-lg: 24px;
+  --ml-icon-stroke-thin: 1.5;
+  --ml-icon-stroke-base: 1.75;
+  --ml-icon-stroke-bold: 2;
+
+  /* Motion Foundations (80 / 150 / 250 / 420 / 550ms + curves + transforms + layers) */
+  --ml-speed: 1;
+  --ml-motion-scale: 1;
+  --ml-dur-instant: 80ms;
+  --ml-dur-quick: 150ms;
+  --ml-dur-base: 250ms;
+  --ml-dur-slow: 420ms;
+  --ml-dur-deliberate: 550ms;
+  --ml-dur-stagger: 40ms;
+  --ml-ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ml-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ml-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --ml-ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ml-ease-pop: cubic-bezier(0.34, 1.96, 0.64, 1);
+  --ml-ease-bounce-strong: cubic-bezier(0.34, 3.85, 0.64, 1);
+  --ml-move-xs: 4px;
+  --ml-move-sm: 8px;
+  --ml-move-md: 16px;
+  --ml-scale-press: 0.97;
+  --ml-scale-dialog-enter: 0.96;
+  --ml-scale-hover-lift: 1.02;
+  --ml-opacity-hidden: 0;
+  --ml-opacity-muted: 0.52;
+  --ml-opacity-visible: 1;
+  --ml-z-base: 1;
+  --ml-z-sticky: 40;
+  --ml-z-popover: 60;
+  --ml-z-tooltip: 70;
+  --ml-z-dialog: 80;
+  --ml-z-toast: 100;
+
+  /* === TIER 2: SEMANTIC TOKENS (LIGHT THEME DEFAULT) === */
+  --ml-space-control-gap: var(--ml-space-2);
+  --ml-space-control-x: var(--ml-space-3);
+  --ml-space-card-pad: var(--ml-space-5);
+  --ml-space-group-gap: var(--ml-space-4);
+  --ml-space-section-gap: var(--ml-space-8);
+  --ml-space-page-x: var(--ml-space-6);
+  --ml-radius-control: var(--ml-r-8);
+  --ml-radius-input: var(--ml-r-8);
+  --ml-radius-card: var(--ml-r-16);
+  --ml-radius-panel: var(--ml-r-20);
+  --ml-radius-sheet: var(--ml-r-24);
+  --ml-radius-pill: var(--ml-r-full);
+  --ml-color-bg: var(--ml-p-alabaster-100);
+  --ml-color-surface: var(--ml-p-white);
+  --ml-color-surface-subtle: var(--ml-p-alabaster-200);
+  --ml-color-elevated: var(--ml-p-white);
+  --ml-color-stage-bg: var(--ml-p-alabaster-50);
+  --ml-color-stage-dot: rgba(20, 22, 26, 0.11);
+  --ml-color-text: var(--ml-p-ink-800);
+  --ml-color-text-secondary: var(--ml-p-ink-500);
+  --ml-color-text-muted: var(--ml-p-ink-450);
+  --ml-color-border: rgba(20, 22, 26, 0.12);
+  --ml-color-border-strong: rgba(20, 22, 26, 0.22);
+  --ml-color-accent: var(--ml-p-cobalt-500);
+  --ml-color-accent-hover: var(--ml-p-cobalt-600);
+  --ml-color-accent-soft: rgba(34, 87, 242, 0.10);
+  --ml-color-accent-contrast: var(--ml-p-white);
+  --ml-color-success: var(--ml-p-emerald-700);
+  --ml-color-success-soft: rgba(10, 124, 86, 0.11);
+  --ml-color-warning: var(--ml-p-amber-700);
+  --ml-color-warning-soft: rgba(161, 83, 7, 0.12);
+  --ml-color-error: var(--ml-p-crimson-700);
+  --ml-color-error-soft: rgba(200, 30, 30, 0.10);
+  --ml-color-focus: var(--ml-p-cobalt-500);
+  --ml-color-focus-ring: rgba(34, 87, 242, 0.24);
+  --ml-color-disabled-bg: var(--ml-p-alabaster-200);
+  --ml-color-disabled-text: var(--ml-p-ink-450);
+  --ml-color-disabled-border: rgba(20, 22, 26, 0.08);
+  --ml-color-scrim: rgba(14, 16, 20, 0.42);
+  --ml-material-translucent-bg: rgba(246, 245, 241, 0.84);
+  --ml-material-translucent-blur: 14px;
+  --ml-specular-rim: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --ml-elevation-sm: 0 1px 2px rgba(20, 22, 26, 0.05);
+  --ml-elevation-md: 0 8px 28px -8px rgba(20, 22, 26, 0.10), 0 2px 6px rgba(20, 22, 26, 0.04);
+  --ml-elevation-lg: 0 22px 54px -16px rgba(20, 22, 26, 0.16), 0 4px 12px rgba(20, 22, 26, 0.06);
+
+  /* === TIER 3: COMPONENT TOKENS === */
+  --ml-comp-btn-height-sm: 28px;
+  --ml-comp-btn-height-md: 36px;
+  --ml-comp-btn-height-lg: 44px;
+  --ml-comp-btn-radius: var(--ml-radius-control);
+  --ml-comp-input-height-sm: 32px;
+  --ml-comp-input-height-md: 36px;
+  --ml-comp-input-height-lg: 44px;
+  --ml-comp-input-bg: var(--ml-color-bg);
+  --ml-comp-input-border: var(--ml-color-border);
+  --ml-comp-card-bg: var(--ml-color-surface);
+  --ml-comp-card-border: var(--ml-color-border);
+  --ml-comp-card-radius: var(--ml-radius-card);
+  --ml-comp-card-pad: var(--ml-space-card-pad);
+  --ml-comp-badge-radius: var(--ml-radius-pill);
+  --ml-comp-slider-track-h: 6px;
+  --ml-comp-slider-thumb-size: 18px;
+  --ml-comp-toggle-w: 40px;
+  --ml-comp-toggle-h: 24px;
+  --ml-comp-dialog-radius: var(--ml-radius-panel);
+  --ml-comp-popover-radius: var(--ml-r-12);
+  --ml-comp-tooltip-bg: var(--ml-color-text);
+  --ml-comp-tooltip-text: var(--ml-color-bg);
+  --ml-comp-progress-h: 6px;
+  --ml-comp-skeleton-bg: var(--ml-color-surface-subtle);
+
+  /* === BACKWARD-COMPATIBLE LEGACY ALIASES === */
+  --ml-bg: var(--ml-color-bg);
+  --ml-surface: var(--ml-color-surface);
+  --ml-surface-subtle: var(--ml-color-surface-subtle);
+  --ml-stage-bg: var(--ml-color-stage-bg);
+  --ml-stage-dot: var(--ml-color-stage-dot);
+  --ml-ink: var(--ml-color-text);
+  --ml-ink-secondary: var(--ml-color-text-secondary);
+  --ml-ink-muted: var(--ml-color-text-muted);
+  --ml-border: var(--ml-color-border);
+  --ml-border-strong: var(--ml-color-border-strong);
+  --ml-accent: var(--ml-color-accent);
+  --ml-accent-hover: var(--ml-color-accent-hover);
+  --ml-accent-soft: var(--ml-color-accent-soft);
+  --ml-danger: var(--ml-color-error);
+  --ml-danger-soft: var(--ml-color-error-soft);
+  --ml-success: var(--ml-color-success);
+  --ml-success-soft: var(--ml-color-success-soft);
+  --ml-like: #e11d48;
+  --ml-shadow-sm: var(--ml-elevation-sm);
+  --ml-shadow-md: var(--ml-elevation-md);
+  --ml-shadow-lg: var(--ml-elevation-lg);
+  --ml-radius-sm: var(--ml-r-8);
+  --ml-radius-md: 14px;
+  --ml-radius-lg: var(--ml-r-20);
+  --ml-header-h: var(--ml-layout-header-height);
+  --ml-container: var(--ml-layout-container-max);
+  --duration-stagger: var(--ml-dur-stagger);
+  --duration-micro: var(--ml-dur-instant);
+  --duration-quick: var(--ml-dur-quick);
+  --duration-fast: var(--ml-dur-base);
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+  --ease-smooth-out: var(--ml-ease-smooth-out);
+  --ease-in-out: var(--ml-ease-in-out);
+  --ease-out: var(--ml-ease-out);
+  --ease-bounce: var(--ml-ease-bounce);
+  --ease-bounce-strong: var(--ml-ease-bounce-strong);
+  --ease-pop: var(--ml-ease-pop);
+}
+
+html[data-theme="dark"],
+[data-ml-theme="dark"] {
+  /* === TIER 2: SEMANTIC TOKENS (DARK THEME) === */
+  --ml-color-bg: var(--ml-p-ink-900);
+  --ml-color-surface: var(--ml-p-ink-750);
+  --ml-color-surface-subtle: var(--ml-p-ink-700);
+  --ml-color-elevated: var(--ml-p-ink-650);
+  --ml-color-stage-bg: var(--ml-p-ink-850);
+  --ml-color-stage-dot: rgba(255, 255, 255, 0.10);
+  --ml-color-text: var(--ml-p-ink-100);
+  --ml-color-text-secondary: var(--ml-p-ink-200);
+  --ml-color-text-muted: var(--ml-p-ink-300);
+  --ml-color-border: rgba(255, 255, 255, 0.12);
+  --ml-color-border-strong: rgba(255, 255, 255, 0.24);
+  --ml-color-accent: var(--ml-p-cobalt-400);
+  --ml-color-accent-hover: var(--ml-p-cobalt-300);
+  --ml-color-accent-soft: rgba(94, 139, 255, 0.16);
+  --ml-color-accent-contrast: var(--ml-p-ink-950);
+  --ml-color-success: var(--ml-p-emerald-400);
+  --ml-color-success-soft: rgba(52, 211, 153, 0.16);
+  --ml-color-warning: var(--ml-p-amber-400);
+  --ml-color-warning-soft: rgba(245, 176, 65, 0.16);
+  --ml-color-error: var(--ml-p-crimson-400);
+  --ml-color-error-soft: rgba(248, 113, 113, 0.16);
+  --ml-color-focus: var(--ml-p-cobalt-300);
+  --ml-color-focus-ring: rgba(122, 160, 255, 0.30);
+  --ml-color-disabled-bg: var(--ml-p-ink-700);
+  --ml-color-disabled-text: var(--ml-p-ink-300);
+  --ml-color-disabled-border: rgba(255, 255, 255, 0.08);
+  --ml-color-scrim: rgba(0, 0, 0, 0.64);
+  --ml-material-translucent-bg: rgba(14, 16, 20, 0.82);
+  --ml-material-translucent-blur: 14px;
+  --ml-specular-rim: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ml-elevation-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --ml-elevation-md: 0 10px 30px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --ml-elevation-lg: 0 24px 60px -14px rgba(0, 0, 0, 0.70), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  /* Re-bind Tier 3 component tokens so nested [data-ml-theme="dark"] resolves dark semantic colors */
+  --ml-comp-btn-height-sm: 28px;
+  --ml-comp-btn-height-md: 36px;
+  --ml-comp-btn-height-lg: 44px;
+  --ml-comp-btn-radius: var(--ml-radius-control);
+  --ml-comp-input-height-sm: 32px;
+  --ml-comp-input-height-md: 36px;
+  --ml-comp-input-height-lg: 44px;
+  --ml-comp-input-bg: var(--ml-color-bg);
+  --ml-comp-input-border: var(--ml-color-border);
+  --ml-comp-card-bg: var(--ml-color-surface);
+  --ml-comp-card-border: var(--ml-color-border);
+  --ml-comp-card-radius: var(--ml-radius-card);
+  --ml-comp-card-pad: var(--ml-space-card-pad);
+  --ml-comp-badge-radius: var(--ml-radius-pill);
+  --ml-comp-slider-track-h: 6px;
+  --ml-comp-slider-thumb-size: 18px;
+  --ml-comp-toggle-w: 40px;
+  --ml-comp-toggle-h: 24px;
+  --ml-comp-dialog-radius: var(--ml-radius-panel);
+  --ml-comp-popover-radius: var(--ml-r-12);
+  --ml-comp-tooltip-bg: var(--ml-color-text);
+  --ml-comp-tooltip-text: var(--ml-color-bg);
+  --ml-comp-progress-h: 6px;
+  --ml-comp-skeleton-bg: var(--ml-color-surface-subtle);
+  --ml-like: #fb7185;
+}
+
+/* Light-theme explicit scope helper (for side-by-side theme comparison) */
+[data-ml-theme="light"] {
+  --ml-color-bg: var(--ml-p-alabaster-100);
+  --ml-color-surface: var(--ml-p-white);
+  --ml-color-surface-subtle: var(--ml-p-alabaster-200);
+  --ml-color-elevated: var(--ml-p-white);
+  --ml-color-stage-bg: var(--ml-p-alabaster-50);
+  --ml-color-stage-dot: rgba(20, 22, 26, 0.11);
+  --ml-color-text: var(--ml-p-ink-800);
+  --ml-color-text-secondary: var(--ml-p-ink-500);
+  --ml-color-text-muted: var(--ml-p-ink-450);
+  --ml-color-border: rgba(20, 22, 26, 0.12);
+  --ml-color-border-strong: rgba(20, 22, 26, 0.22);
+  --ml-color-accent: var(--ml-p-cobalt-500);
+  --ml-color-accent-hover: var(--ml-p-cobalt-600);
+  --ml-color-accent-soft: rgba(34, 87, 242, 0.10);
+  --ml-color-accent-contrast: var(--ml-p-white);
+  --ml-color-success: var(--ml-p-emerald-700);
+  --ml-color-success-soft: rgba(10, 124, 86, 0.11);
+  --ml-color-warning: var(--ml-p-amber-700);
+  --ml-color-warning-soft: rgba(161, 83, 7, 0.12);
+  --ml-color-error: var(--ml-p-crimson-700);
+  --ml-color-error-soft: rgba(200, 30, 30, 0.10);
+  --ml-color-focus: var(--ml-p-cobalt-500);
+  --ml-color-focus-ring: rgba(34, 87, 242, 0.24);
+  --ml-color-disabled-bg: var(--ml-p-alabaster-200);
+  --ml-color-disabled-text: var(--ml-p-ink-450);
+  --ml-color-disabled-border: rgba(20, 22, 26, 0.08);
+  --ml-color-scrim: rgba(14, 16, 20, 0.42);
+  --ml-material-translucent-bg: rgba(246, 245, 241, 0.84);
+  --ml-material-translucent-blur: 14px;
+  --ml-specular-rim: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --ml-elevation-sm: 0 1px 2px rgba(20, 22, 26, 0.05);
+  --ml-elevation-md: 0 8px 28px -8px rgba(20, 22, 26, 0.10), 0 2px 6px rgba(20, 22, 26, 0.04);
+  --ml-elevation-lg: 0 22px 54px -16px rgba(20, 22, 26, 0.16), 0 4px 12px rgba(20, 22, 26, 0.06);
+  --ml-comp-btn-height-sm: 28px;
+  --ml-comp-btn-height-md: 36px;
+  --ml-comp-btn-height-lg: 44px;
+  --ml-comp-btn-radius: var(--ml-radius-control);
+  --ml-comp-input-height-sm: 32px;
+  --ml-comp-input-height-md: 36px;
+  --ml-comp-input-height-lg: 44px;
+  --ml-comp-input-bg: var(--ml-color-bg);
+  --ml-comp-input-border: var(--ml-color-border);
+  --ml-comp-card-bg: var(--ml-color-surface);
+  --ml-comp-card-border: var(--ml-color-border);
+  --ml-comp-card-radius: var(--ml-radius-card);
+  --ml-comp-card-pad: var(--ml-space-card-pad);
+  --ml-comp-badge-radius: var(--ml-radius-pill);
+  --ml-comp-slider-track-h: 6px;
+  --ml-comp-slider-thumb-size: 18px;
+  --ml-comp-toggle-w: 40px;
+  --ml-comp-toggle-h: 24px;
+  --ml-comp-dialog-radius: var(--ml-radius-panel);
+  --ml-comp-popover-radius: var(--ml-r-12);
+  --ml-comp-tooltip-bg: var(--ml-color-text);
+  --ml-comp-tooltip-text: var(--ml-color-bg);
+  --ml-comp-progress-h: 6px;
+  --ml-comp-skeleton-bg: var(--ml-color-surface-subtle);
+}
+
+/* Apple HIG Accessibility: Reduced Transparency & Reduced Motion Guards */
+@media (prefers-reduced-transparency: reduce) {
+  :root, html[data-theme="dark"], [data-ml-theme="dark"], [data-ml-theme="light"] {
+    --ml-material-translucent-bg: var(--ml-color-surface);
+    --ml-material-translucent-blur: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ml-motion-scale: 0;
+    --ml-dur-instant: 0.01ms;
+    --ml-dur-quick: 0.01ms;
+    --ml-dur-base: 0.01ms;
+    --ml-dur-slow: 0.01ms;
+    --ml-dur-deliberate: 0.01ms;
+  }
+}

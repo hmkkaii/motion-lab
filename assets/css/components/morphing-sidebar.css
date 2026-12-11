@@ -1,0 +1,1029 @@
+/*
+ * Motion Lab — Morphing Sidebar (Formal Production Component 25 of 25)
+ * Pinned-icon 252px <-> 56px sidebar morph, hover-intent floating peek with 12px bridge
+ * (zero main-canvas reflow), numeric collapsed-rail badges + keyboard/hover tooltips,
+ * unified sidebar-panel toggle icon, and focus-managed mobile slide-over drawer.
+ *
+ * Strictly reuses existing Design System V1 tokens (--ml-*); all local tokens use --ms-*.
+ */
+
+.ml-ms,
+.ml-ms-peek,
+.ml-ms-scrim,
+.ml-ms-demo-frame {
+  --ms-expanded-w: 252px;
+  --ms-rail-w: 56px;
+  --ms-peek-w: 244px;
+  --ms-mobile-w: 276px;
+  --ms-header-h: 52px;
+  --ms-morph-dur: 240ms;
+  --ms-ease: var(--ml-ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1));
+  --ms-bg: var(--ml-color-stage-bg, #faf9f6);
+  --ms-peek-bg: var(--ml-color-surface, #ffffff);
+  --ms-hover: rgba(20, 22, 26, 0.055);
+  --ms-active: rgba(20, 22, 26, 0.09);
+  --ms-border: var(--ml-color-border);
+  --ms-border-strong: var(--ml-color-border-strong);
+  --ms-ink: var(--ml-color-text);
+  --ms-ink-2: var(--ml-color-text-secondary);
+  --ms-ink-3: var(--ml-color-text-muted);
+  --ms-accent: var(--ml-color-accent);
+  --ms-accent-soft: var(--ml-color-accent-soft);
+  --ms-accent-contrast: var(--ml-color-accent-contrast);
+  --ms-disabled-ink: var(--ml-color-disabled-text);
+  --ms-shadow-peek: var(--ml-elevation-lg);
+}
+
+[data-theme="dark"] .ml-ms,
+[data-theme="dark"] .ml-ms-peek,
+[data-theme="dark"] .ml-ms-demo-frame,
+[data-ml-theme="dark"] .ml-ms,
+[data-ml-theme="dark"] .ml-ms-peek,
+[data-ml-theme="dark"] .ml-ms-demo-frame {
+  --ms-hover: rgba(255, 255, 255, 0.065);
+  --ms-active: rgba(255, 255, 255, 0.115);
+}
+
+.ml-ms *,
+.ml-ms *::before,
+.ml-ms *::after,
+.ml-ms-peek *,
+.ml-ms-peek *::before,
+.ml-ms-peek *::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+ * 1. SIDEBAR HOST SHELL (Expanded 252px <-> Collapsed Icon Rail 56px)
+ * ========================================================================== */
+
+.ml-ms {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--ms-expanded-w);
+  height: 100%;
+  background: var(--ms-bg);
+  color: var(--ms-ink);
+  border-right: 1px solid var(--ms-border);
+  font-family: var(--ml-font-sans);
+  z-index: var(--ml-z-sticky, 40);
+  overflow: visible;
+  user-select: none;
+  transition: width var(--ms-morph-dur) var(--ms-ease), background-color var(--ml-dur-quick) ease, border-color var(--ml-dur-quick) ease;
+}
+
+.ml-ms[data-mode="rail"] {
+  width: var(--ms-rail-w);
+}
+
+/* Inner clip prevents text reflow or squish during mid-flight width morph */
+.ml-ms-inner {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+ * 2. TOP HEADER & PINNED BRAND AXIS (Center locked to railWidth / 2 = 28px)
+ * ========================================================================== */
+
+.ml-ms-top {
+  height: var(--ms-header-h);
+  display: flex;
+  align-items: center;
+  padding: 0 10px 0 calc((var(--ms-rail-w) - 28px) / 2);
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ml-ms-top.is-minimal {
+  height: 44px;
+  padding: 0 10px 0 16px;
+  transition: height var(--ms-morph-dur) var(--ms-ease);
+}
+
+.ml-ms[data-mode="rail"]:not(.is-mobile-open) .ml-ms-top.is-minimal {
+  height: 10px;
+}
+
+.ml-ms-brand-mark {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 7px;
+  background: var(--ms-ink);
+  color: var(--ms-peek-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.04em;
+}
+
+.ml-ms-brand-name {
+  flex: 0 0 calc(var(--ms-expanded-w) - var(--ms-rail-w) - 42px);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ms-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 1;
+  transition: opacity 130ms var(--ms-ease);
+}
+
+.ml-ms-top.is-minimal .ml-ms-brand-name {
+  flex: 0 0 calc(var(--ms-expanded-w) - 66px);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ms-ink-2);
+}
+
+/* Unified Panel Toggle Button (Expanded Top-Right / Peek Top-Right / Mobile Close) */
+.ml-ms-toggle-btn {
+  appearance: none;
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 0;
+  border-radius: var(--ml-r-8);
+  background: transparent;
+  color: var(--ms-ink-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 140ms var(--ms-ease), color 140ms var(--ms-ease), opacity 130ms var(--ms-ease);
+}
+
+.ml-ms-toggle-btn:hover {
+  background: var(--ms-hover);
+  color: var(--ms-ink);
+}
+
+.ml-ms-toggle-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+/* Unified PANEL_ICON directional chevron flip (collapse <- vs expand ->) */
+.ml-ms-panel-arrow {
+  transform-origin: 9.5px 8px;
+  transition: transform 160ms var(--ms-ease);
+}
+
+[data-ms-toggle-dir="expand"] .ml-ms-panel-arrow {
+  transform: scaleX(-1);
+}
+
+/* Collapse fade-out for expanded-only labels & top-right collapse button (strictly inside .ml-ms-inner so .ml-ms-peek remains visible!) */
+.ml-ms[data-mode="rail"]:not(.is-mobile-open) .ml-ms-inner .ml-ms-brand-name,
+.ml-ms[data-mode="rail"]:not(.is-mobile-open) .ml-ms-inner .ml-ms-top .ml-ms-toggle-btn,
+.ml-ms[data-mode="rail"]:not(.is-mobile-open) .ml-ms-inner .ml-ms-group-label,
+.ml-ms[data-mode="rail"]:not(.is-mobile-open) .ml-ms-inner .ml-ms-item-text,
+.ml-ms[data-mode="rail"]:not(.is-mobile-open) .ml-ms-inner .ml-ms-item-badge,
+.ml-ms[data-mode="rail"]:not(.is-mobile-open) .ml-ms-inner .ml-ms-foot-label,
+.ml-ms[data-mode="rail"]:not(.is-mobile-open) .ml-ms-inner .ml-ms-foot-badge {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+ * 3. NAVIGATION GROUPS & PINNED-ICON ITEMS (0px Horizontal Drift)
+ *    Scroll pad (8px) + Item pad-left ((railWidth - 16 - 20)/2 = 10px) = 18px
+ *    -> 20px icon center is ALWAYS locked at 28px in both 252px & 56px modes.
+ * ========================================================================== */
+
+.ml-ms-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px 8px 14px;
+  scrollbar-width: thin;
+}
+
+.ml-ms-group {
+  margin-bottom: 16px;
+}
+
+.ml-ms-group:last-child {
+  margin-bottom: 0;
+}
+
+.ml-ms-group-label {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ms-ink-3);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity 130ms var(--ms-ease);
+}
+
+.ml-ms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ml-ms-item-slot {
+  display: block;
+  width: 100%;
+  position: relative;
+}
+
+.ml-ms-item {
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px 0 calc((var(--ms-rail-w) - 16px - 20px) / 2);
+  border: 0;
+  border-radius: var(--ml-r-8);
+  background: transparent;
+  color: var(--ms-ink-2);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 450;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: background-color 140ms var(--ms-ease), color 140ms var(--ms-ease);
+}
+
+.ml-ms-item:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--ms-hover);
+  color: var(--ms-ink);
+}
+
+.ml-ms-item:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: -2px;
+}
+
+.ml-ms-item.is-active {
+  background: var(--ms-active);
+  color: var(--ms-ink);
+  font-weight: 600;
+}
+
+.ml-ms-item.is-disabled,
+.ml-ms-item:disabled,
+.ml-ms-item[aria-disabled="true"] {
+  color: var(--ms-disabled-ink);
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.ml-ms-item-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Non-Color-Only Numeric Mini-Badge for Collapsed Rail Mode */
+.ml-ms-rail-count {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3.5px;
+  border-radius: var(--ml-r-full);
+  background: var(--ms-accent);
+  color: var(--ms-accent-contrast);
+  box-shadow: 0 0 0 1.5px var(--ms-bg);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.75);
+  pointer-events: none;
+  transition: opacity 140ms var(--ms-ease), transform 160ms var(--ms-ease);
+}
+
+.ml-ms[data-mode="rail"]:not(.is-mobile-open) .ml-ms-rail-count {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ml-ms-item.is-active .ml-ms-rail-count {
+  box-shadow: 0 0 0 1.5px var(--ms-bg);
+}
+
+/* Fixed text track width prevents ANY text reflow/squish mid-morph */
+.ml-ms-item-text {
+  flex: 0 0 calc(var(--ms-expanded-w) - 66px);
+  font-size: 13.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 130ms var(--ms-ease);
+}
+
+.ml-ms-item.has-badge .ml-ms-item-text {
+  flex: 0 0 calc(var(--ms-expanded-w) - 128px);
+}
+
+.ml-ms-item-badge {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ms-ink-3);
+  white-space: nowrap;
+  transition: opacity 130ms var(--ms-ease);
+}
+
+.ml-ms-item-badge.is-pending {
+  color: var(--ms-accent);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+ * 4. FOOTER SLOT & COLLAPSED-RAIL UNIFIED EXPAND TRIGGER
+ * ========================================================================== */
+
+.ml-ms-foot {
+  padding: 8px 8px 10px;
+  border-top: 1px solid var(--ms-border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ml-ms-foot.is-empty {
+  display: none;
+}
+
+.ml-ms[data-mode="rail"]:not(.is-mobile-open) .ml-ms-foot.is-empty {
+  display: flex;
+}
+
+.ml-ms-foot-btn {
+  appearance: none;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px 0 calc((var(--ms-rail-w) - 16px - 20px) / 2);
+  border: 0;
+  border-radius: var(--ml-r-8);
+  background: transparent;
+  color: var(--ms-ink-2);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 140ms var(--ms-ease), color 140ms var(--ms-ease);
+}
+
+.ml-ms-foot-btn:hover {
+  background: var(--ms-hover);
+  color: var(--ms-ink);
+}
+
+.ml-ms-foot-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: -2px;
+}
+
+.ml-ms-foot-label {
+  flex: 0 0 calc(var(--ms-expanded-w) - 110px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 130ms var(--ms-ease);
+}
+
+.ml-ms-foot-badge {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-family: var(--ml-font-mono);
+  font-size: 10.5px;
+  color: var(--ms-ink-3);
+  white-space: nowrap;
+  transition: opacity 130ms var(--ms-ease);
+}
+
+/* Rail-only bottom expand trigger: hidden when expanded/mobile, visible in rail mode */
+.ml-ms-rail-expand {
+  display: none;
+}
+
+.ml-ms[data-mode="rail"]:not(.is-mobile-open) .ml-ms-rail-expand {
+  display: flex;
+}
+
+/* ==========================================================================
+ * 5. COLLAPSED RAIL FLOATING TOOLTIP (Accessible Hover + Keyboard Focus)
+ *    Mounted outside .ml-ms-inner so overflow:hidden NEVER clips it.
+ * ========================================================================== */
+
+.ml-ms-tooltip {
+  position: absolute;
+  left: calc(var(--ms-rail-w) + 10px);
+  top: 0;
+  transform: translateY(-50%) translateX(-4px);
+  z-index: var(--ml-z-tooltip, 70);
+  padding: 6px 10px;
+  border-radius: var(--ml-r-8);
+  background: var(--ml-comp-tooltip-bg);
+  color: var(--ml-comp-tooltip-text);
+  box-shadow: var(--ml-elevation-md);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 120ms var(--ms-ease), transform 140ms var(--ms-ease), visibility 0ms linear 120ms;
+}
+
+.ml-ms-tooltip.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+  transition: opacity 120ms var(--ms-ease), transform 140ms var(--ms-ease), visibility 0ms linear 0ms;
+}
+
+.ml-ms-tooltip-meta {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+
+/* ==========================================================================
+ * 6. HOVER-INTENT FLOATING PEEK PANEL (Overlays Canvas with 0px Reflow!)
+ *    De-cluttered header: concise peekTitle + unified pin/expand button only.
+ *    Strict visibility:hidden + pointer-events:none when closed (0 click hijack).
+ * ========================================================================== */
+
+.ml-ms-peek {
+  position: absolute;
+  left: calc(var(--ms-rail-w) + 8px);
+  top: 8px;
+  bottom: 8px;
+  width: var(--ms-peek-w);
+  border-radius: var(--ml-r-12);
+  background: var(--ms-peek-bg);
+  color: var(--ms-ink);
+  border: 1px solid var(--ms-border);
+  box-shadow: var(--ms-shadow-peek);
+  font-family: var(--ml-font-sans);
+  z-index: var(--ml-z-popover, 60);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-8px) scale(0.985);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 160ms var(--ms-ease), transform 190ms var(--ms-ease), visibility 0ms linear 170ms;
+}
+
+.ml-ms-peek.is-external {
+  position: fixed;
+  left: calc(var(--ms-rail-w) + 8px);
+  top: 10px;
+  bottom: 10px;
+}
+
+.ml-ms-peek.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0) scale(1);
+  pointer-events: auto;
+  transition: opacity 160ms var(--ms-ease), transform 190ms var(--ms-ease), visibility 0ms linear 0ms;
+}
+
+/* Invisible 12px hover bridge spanning the gap between rail & peek */
+.ml-ms-peek.is-open::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  pointer-events: auto;
+}
+
+.ml-ms-peek-top {
+  height: 44px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--ms-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ml-ms-peek-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ms-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Inside floating peek, items use full peek width cleanly without rail fade rules */
+.ml-ms-peek .ml-ms-item {
+  padding: 0 10px;
+}
+
+.ml-ms-peek .ml-ms-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ml-ms-peek .ml-ms-item.has-badge .ml-ms-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ml-ms-peek .ml-ms-foot-btn {
+  padding: 0 10px;
+}
+
+.ml-ms-peek .ml-ms-foot-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Never allow closed-peek descendants to intercept clicks */
+.ml-ms-peek:not(.is-open) .ml-ms-toggle-btn,
+.ml-ms-peek:not(.is-open) .ml-ms-item,
+.ml-ms-peek:not(.is-open) .ml-ms-foot-btn,
+.ml-ms-peek:not(.is-open) .ml-ms-scroll {
+  pointer-events: none;
+}
+
+/* ==========================================================================
+ * 7. MOBILE DRAWER & SCRIM (< 768px or Programmatic setMobileOpen(true))
+ * ========================================================================== */
+
+.ml-ms-scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--ml-color-scrim);
+  z-index: calc(var(--ml-z-dialog, 80) - 1);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms var(--ms-ease), visibility 0ms linear 180ms;
+}
+
+.ml-ms-scrim.is-contained {
+  position: absolute;
+}
+
+.ml-ms-scrim.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 180ms var(--ms-ease), visibility 0ms linear 0ms;
+}
+
+/* Explicit mobile-drawer mode (triggered via viewport < mobileBreakpoint OR programmatic drawer open) */
+.ml-ms.is-mobile-viewport,
+.ml-ms.is-mobile-drawer-overlay,
+.ml-ms.is-mobile-open {
+  --ms-expanded-w: var(--ms-mobile-w);
+}
+
+.ml-ms.is-mobile-viewport,
+.ml-ms.is-mobile-drawer-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--ms-mobile-w);
+  z-index: var(--ml-z-dialog, 80);
+  transform: translateX(-100%);
+  box-shadow: none;
+  transition: transform var(--ms-morph-dur) var(--ms-ease);
+}
+
+.ml-ms.is-mobile-viewport.is-contained,
+.ml-ms.is-mobile-drawer-overlay.is-contained,
+.ml-ms.is-mobile-open.is-contained {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--ms-mobile-w);
+  z-index: var(--ml-z-dialog, 80);
+}
+
+.ml-ms.is-mobile-open:not(.is-contained) {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--ms-mobile-w);
+  z-index: var(--ml-z-dialog, 80);
+}
+
+.ml-ms.is-mobile-open {
+  transform: translateX(0);
+  box-shadow: var(--ms-shadow-peek);
+}
+
+.ml-ms.is-mobile-viewport .ml-ms-peek,
+.ml-ms.is-mobile-drawer-overlay .ml-ms-peek,
+.ml-ms.is-mobile-open .ml-ms-peek,
+.ml-ms.is-mobile-viewport .ml-ms-tooltip,
+.ml-ms.is-mobile-drawer-overlay .ml-ms-tooltip,
+.ml-ms.is-mobile-open .ml-ms-tooltip {
+  display: none !important;
+}
+
+.ml-ms.is-mobile-open .ml-ms-brand-name,
+.ml-ms.is-mobile-open .ml-ms-top .ml-ms-toggle-btn,
+.ml-ms.is-mobile-open .ml-ms-group-label,
+.ml-ms.is-mobile-open .ml-ms-item-text,
+.ml-ms.is-mobile-open .ml-ms-item-badge,
+.ml-ms.is-mobile-open .ml-ms-foot-label,
+.ml-ms.is-mobile-open .ml-ms-foot-badge {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ml-ms.is-mobile-open .ml-ms-rail-count {
+  opacity: 0;
+}
+
+.ml-ms.is-mobile-open .ml-ms-rail-expand {
+  display: none;
+}
+
+/* ==========================================================================
+ * 8. MOTION LAB SHOWCASE / PLAYGROUND / CONTEXT / GALLERY STAGE STYLES
+ * ========================================================================== */
+
+.ml-ms-demo-frame {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  height: 440px;
+  border-radius: var(--ml-r-16);
+  border: 1px solid var(--ms-border);
+  background: var(--ml-color-surface);
+  color: var(--ms-ink);
+  display: flex;
+  overflow: hidden;
+  font-family: var(--ml-font-sans);
+  box-shadow: var(--ml-elevation-sm);
+  text-align: left;
+}
+
+.ml-ms-demo-frame.is-gallery {
+  max-width: 484px;
+  height: 356px;
+  border-radius: var(--ml-r-12);
+}
+
+.ml-ms-demo-sidebar-slot {
+  flex: 0 0 auto;
+  height: 100%;
+  display: flex;
+}
+
+.ml-ms-demo-canvas {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--ml-color-surface);
+}
+
+.ml-ms-demo-topbar {
+  height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--ms-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ml-ms-demo-frame.is-gallery .ml-ms-demo-topbar {
+  height: 46px;
+  padding: 0 12px;
+}
+
+.ml-ms-demo-top-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ml-ms-demo-top-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ms-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ml-ms-demo-frame.is-gallery .ml-ms-demo-top-title {
+  font-size: 12.5px;
+}
+
+.ml-ms-demo-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ml-ms-demo-chip-btn {
+  appearance: none;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ms-border);
+  background: var(--ml-color-surface);
+  color: var(--ms-ink-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ms-ease), color 140ms var(--ms-ease), border-color 140ms var(--ms-ease);
+}
+
+.ml-ms-demo-chip-btn:hover {
+  background: var(--ms-hover);
+  border-color: var(--ms-border-strong);
+  color: var(--ms-ink);
+}
+
+.ml-ms-demo-chip-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+.ml-ms-demo-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ml-ms-demo-frame.is-gallery .ml-ms-demo-body {
+  padding: 14px;
+  gap: 10px;
+}
+
+.ml-ms-demo-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ml-ms-demo-state-tag {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ms-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-ms-demo-state-tag strong {
+  color: var(--ms-accent);
+  font-weight: 600;
+}
+
+/* AI Chat Demo Content */
+.ml-ms-chat-user {
+  align-self: flex-end;
+  max-width: 84%;
+  padding: 9px 13px;
+  border-radius: var(--ml-r-12);
+  background: var(--ml-color-surface-subtle);
+  color: var(--ms-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ml-ms-chat-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--ms-ink);
+}
+
+.ml-ms-chat-reply p {
+  margin: 0;
+}
+
+.ml-ms-chat-points {
+  margin: 0;
+  padding-left: 17px;
+  color: var(--ms-ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+}
+
+.ml-ms-demo-frame.is-gallery .ml-ms-chat-user,
+.ml-ms-demo-frame.is-gallery .ml-ms-chat-reply {
+  font-size: 12px;
+}
+
+/* Code Review Demo Content */
+.ml-ms-cr-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ml-ms-cr-file {
+  font-family: var(--ml-font-mono);
+  font-size: 12px;
+  color: var(--ms-ink-2);
+}
+
+.ml-ms-cr-summary {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ms-ink);
+}
+
+.ml-ms-cr-diff {
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ms-border);
+  background: var(--ml-color-surface-subtle);
+  overflow: hidden;
+  font-family: var(--ml-font-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.ml-ms-cr-line {
+  padding: 3px 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ms-ink-2);
+}
+
+.ml-ms-cr-line.is-del {
+  background: var(--ml-color-error-soft);
+  color: var(--ml-color-error);
+}
+
+.ml-ms-cr-line.is-add {
+  background: var(--ml-color-success-soft);
+  color: var(--ml-color-success);
+}
+
+.ml-ms-cr-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.ml-ms-cr-approve-btn {
+  appearance: none;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ms-border-strong);
+  background: var(--ml-color-surface);
+  color: var(--ms-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms var(--ms-ease), border-color 140ms var(--ms-ease);
+}
+
+.ml-ms-cr-approve-btn:hover {
+  background: var(--ms-hover);
+}
+
+.ml-ms-cr-approve-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+.ml-ms-cr-approve-btn.is-done {
+  border-color: var(--ml-color-success);
+  background: var(--ml-color-success-soft);
+  color: var(--ml-color-success);
+}
+
+.ml-ms-demo-hint {
+  margin-top: auto;
+  font-size: 11.5px;
+  color: var(--ms-ink-3);
+  border-top: 1px solid var(--ms-border);
+  padding-top: 10px;
+}
+
+@media (max-width: 640px) {
+  .ml-ms-demo-frame {
+    height: 410px;
+  }
+  .ml-ms-demo-body {
+    padding: 14px;
+  }
+}
+
+/* ==========================================================================
+ * 9. REDUCED MOTION GUARDS (Global Media Query + Motion Lab Toggle)
+ * ========================================================================== */
+
+.ml-reduced-motion .ml-ms,
+.ml-reduced-motion .ml-ms-brand-name,
+.ml-reduced-motion .ml-ms-toggle-btn,
+.ml-reduced-motion .ml-ms-panel-arrow,
+.ml-reduced-motion .ml-ms-group-label,
+.ml-reduced-motion .ml-ms-item,
+.ml-reduced-motion .ml-ms-item-text,
+.ml-reduced-motion .ml-ms-item-badge,
+.ml-reduced-motion .ml-ms-rail-count,
+.ml-reduced-motion .ml-ms-foot-btn,
+.ml-reduced-motion .ml-ms-foot-label,
+.ml-reduced-motion .ml-ms-foot-badge,
+.ml-reduced-motion .ml-ms-tooltip,
+.ml-reduced-motion .ml-ms-peek,
+.ml-reduced-motion .ml-ms-scrim {
+  transition-duration: 0.01ms !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-ms,
+  .ml-ms-brand-name,
+  .ml-ms-toggle-btn,
+  .ml-ms-panel-arrow,
+  .ml-ms-group-label,
+  .ml-ms-item,
+  .ml-ms-item-text,
+  .ml-ms-item-badge,
+  .ml-ms-rail-count,
+  .ml-ms-foot-btn,
+  .ml-ms-foot-label,
+  .ml-ms-foot-badge,
+  .ml-ms-tooltip,
+  .ml-ms-peek,
+  .ml-ms-scrim {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}

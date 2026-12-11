@@ -3,3 +3,7 @@ Thumbs.db
 *.log
 .env
 .env.*
+_site/
+__pycache__/
+*.pyc
+node_modules/

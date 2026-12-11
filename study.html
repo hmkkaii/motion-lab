@@ -1,159 +1,1337 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Workbench — Motion Lab</title>
-  <meta name="description" content="Interactive Motion Lab workbench for tuning live CSS transition duration, easing curves, slow-motion speed, and reduced-motion behavior." />
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <link rel="stylesheet" href="./assets/fonts/fonts.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/design-system.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/studies.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/components.css?v=2.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>动效工作台 — K motion</title>
+  <meta name="description" content="K motion 动效机制研究工作台：按需加载全部 44 项交互动效研究，支持倍速慢放、快速打断测试、动态纵轴贝塞尔曲线与独立可运行源码导出。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="K motion" />
+  <meta property="og:title" content="动效工作台 — K motion" />
+  <meta property="og:description" content="K motion 动效机制研究工作台：按需加载全部 44 项交互动效研究，支持倍速慢放、快速打断测试、动态纵轴贝塞尔曲线与独立可运行源码导出。" />
+  <meta property="og:image" content="https://hmkkaii.github.io/motion-lab/assets/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/media/brand/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/media/brand/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/media/brand/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="./assets/css/design-system.css" />
+  <link rel="stylesheet" href="./assets/css/primitives.css" />
+  <link rel="stylesheet" href="./assets/css/site-shell.css" />
+
+  <style>
+    /* ==========================================================================
+     * K motion · Motion Workbench — Dot-Grid Lab Canvas + 320px V1 Parameter Rail
+     * - On-demand dynamic CSS/JS loader (<= 15 requests per study)
+     * - Dynamic Y-Axis Cubic-Bezier Plot (zero y > 1.35 clipping)
+     * - All 4 technical disclosures strictly collapsed by default
+     * ========================================================================== */
+    .ml-reduced-motion *,
+    .ml-reduced-motion *::before,
+    .ml-reduced-motion *::after {
+      animation-delay: 0ms !important;
+      transition-delay: 0ms !important;
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    .wb-main {
+      flex: 1 0 auto;
+      padding: var(--ml-space-6) 0 var(--ml-space-10);
+    }
+
+    /* Non-destructive fallback banner for unknown ?id= */
+    .wb-fallback-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      margin-bottom: var(--ml-space-4);
+      border-radius: var(--ml-r-12);
+      border: 1px solid color-mix(in srgb, var(--ml-color-accent) 28%, var(--ml-color-border));
+      background: var(--ml-color-accent-soft);
+      color: var(--ml-color-text);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .wb-fallback-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .wb-fallback-link {
+      font-weight: 600;
+      color: var(--ml-color-accent);
+      white-space: nowrap;
+    }
+
+    .wb-fallback-link:hover {
+      text-decoration: underline;
+    }
+
+    .wb-fallback-dismiss {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--ml-color-text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .wb-fallback-dismiss:hover {
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text);
+    }
+
+    /* Top Return Row + 44-Study Dropdown Switcher */
+    .wb-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-3);
+      flex-wrap: wrap;
+      margin-bottom: var(--ml-space-5);
+    }
+
+    .wb-crumbs {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ml-space-2);
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+
+    .wb-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 10px 0 6px;
+      border-radius: var(--ml-r-8);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ml-color-text-secondary);
+      white-space: nowrap;
+      transition: background-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+                  color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+    }
+
+    .wb-back-link:hover {
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text);
+    }
+
+    .wb-sep {
+      color: var(--ml-color-text-muted);
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .wb-switcher-wrap {
+      width: 340px;
+      max-width: 100%;
+      flex: 0 1 340px;
+      min-width: 0;
+    }
+
+    .wb-switcher-wrap .ml-p-select {
+      height: 34px;
+      font-size: 13px;
+      font-weight: 500;
+      border-color: var(--ml-color-border);
+      background: var(--ml-color-surface);
+    }
+
+    .wb-nav-arrows {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .wb-study-index {
+      font-family: var(--ml-font-mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ml-color-text-muted);
+      margin-right: 4px;
+    }
+
+    /* Header: Title + 1-line Tagline + 1 Primary + 1 Secondary */
+    .wb-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--ml-space-6);
+      flex-wrap: wrap;
+      padding-bottom: var(--ml-space-5);
+    }
+
+    .wb-title-col {
+      min-width: 0;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .wb-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wb-h1 {
+      margin: 0;
+      font-size: clamp(24px, 2.7vw, 31px);
+      font-weight: 680;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ml-color-text);
+    }
+
+    .wb-cat {
+      font-size: 12.5px;
+      color: var(--ml-color-text-muted);
+      font-weight: 500;
+    }
+
+    .wb-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ml-color-text-secondary);
+    }
+
+    .wb-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ml-space-2);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    /* Classic 2-Column Motion Workbench (1fr Left Stage + 320px Right Rail) */
+    .wb-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: var(--ml-space-6);
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .wb-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--ml-space-5);
+      }
+    }
+
+    /* Left Experimental Dot Canvas Shell */
+    .wb-stage-shell {
+      min-width: 0;
+      border-radius: var(--ml-r-16);
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-surface);
+      overflow: hidden;
+    }
+
+    .wb-stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-2);
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--ml-color-border);
+      background: var(--ml-color-surface);
+    }
+
+    .wb-bar-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ml-space-2);
+      flex-wrap: wrap;
+    }
+
+    .wb-toggle-btn[aria-pressed="true"] {
+      background: var(--ml-color-accent-soft);
+      border-color: color-mix(in srgb, var(--ml-color-accent) 34%, transparent);
+      color: var(--ml-color-accent);
+    }
+
+    /* Dedicated Engineering Dot-Grid Lab Canvas */
+    .wb-stage-canvas {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-height: 468px;
+      padding: var(--ml-space-8) var(--ml-space-6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--ml-color-stage-bg);
+      background-image: radial-gradient(var(--ml-color-stage-dot) 1px, transparent 1px);
+      background-size: 18px 18px;
+      overflow-x: clip;
+    }
+
+    .wb-stage-canvas > * {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .wb-loading {
+      font-size: 13px;
+      color: var(--ml-color-text-muted);
+      text-align: center;
+      padding: 32px 12px;
+    }
+
+    @media (max-width: 640px) {
+      .wb-main {
+        padding: 16px 0 var(--ml-space-8);
+      }
+      .wb-topbar {
+        margin-bottom: 14px;
+      }
+      .wb-crumbs {
+        width: 100%;
+      }
+      .wb-switcher-wrap {
+        flex: 1 1 200px;
+      }
+      .wb-header {
+        gap: 14px;
+        padding-bottom: 16px;
+      }
+      .wb-stage-bar {
+        padding: 10px;
+      }
+      .wb-stage-canvas {
+        min-height: 360px;
+        padding: var(--ml-space-5) var(--ml-space-3);
+      }
+      .wb-rail {
+        padding: var(--ml-space-4);
+      }
+    }
+
+    .wb-stage-foot {
+      padding: 11px 16px;
+      border-top: 1px solid var(--ml-color-border);
+      background: var(--ml-color-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ml-color-text-muted);
+    }
+
+    .wb-triggers {
+      font-family: var(--ml-font-mono);
+      font-size: 11.5px;
+      color: var(--ml-color-text-muted);
+    }
+
+    /* Right Parameter Rail (320px) */
+    .wb-rail {
+      min-width: 0;
+      border-radius: var(--ml-r-16);
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-surface);
+      padding: var(--ml-space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--ml-space-5);
+    }
+
+    .wb-rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wb-rail-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 620;
+      color: var(--ml-color-text);
+    }
+
+    .wb-reset-link {
+      border: 0;
+      background: transparent;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ml-color-text-secondary);
+      cursor: pointer;
+    }
+
+    .wb-reset-link:hover {
+      background: var(--ml-color-surface-subtle);
+      color: var(--ml-color-text);
+    }
+
+    .wb-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ml-space-4);
+    }
+
+    .wb-ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wb-ctrl-label {
+      font-size: var(--ml-text-caption-size);
+      color: var(--ml-color-text-secondary);
+      font-weight: 500;
+    }
+
+    /* Dynamic Y-Axis Bezier Curve Visualizer (Never clamps y > 1.35) */
+    .wb-bezier-panel {
+      padding-top: var(--ml-space-4);
+      border-top: 1px solid var(--ml-color-border);
+      display: flex;
+      align-items: center;
+      gap: var(--ml-space-3);
+    }
+
+    .wb-bezier-svg {
+      width: 92px;
+      height: 86px;
+      flex-shrink: 0;
+      border-radius: var(--ml-r-8);
+      background: var(--ml-color-stage-bg);
+      border: 1px solid var(--ml-color-border);
+      display: block;
+    }
+
+    .wb-bezier-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .wb-bezier-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ml-color-text);
+    }
+
+    .wb-bezier-code {
+      font-family: var(--ml-font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ml-color-text-muted);
+      overflow-wrap: break-word;
+    }
+
+    .wb-bezier-bounds {
+      font-family: var(--ml-font-mono);
+      font-size: 10.5px;
+      color: var(--ml-color-accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Mandatory Default-Folded Technical Disclosures */
+    .wb-folds {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--ml-color-border);
+    }
+
+    .wb-fold {
+      border-bottom: 1px solid var(--ml-color-border);
+    }
+
+    .wb-fold:last-child {
+      border-bottom: 0;
+    }
+
+    .wb-fold summary {
+      padding: 11px 0;
+      font-size: 13px;
+      font-weight: 560;
+      color: var(--ml-color-text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .wb-fold summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .wb-fold summary::after {
+      content: "+";
+      font-family: var(--ml-font-mono);
+      font-size: 14px;
+      color: var(--ml-color-text-muted);
+      flex-shrink: 0;
+    }
+
+    .wb-fold[open] summary::after {
+      content: "−";
+    }
+
+    .wb-fold-body {
+      padding: 0 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wb-mini-pre {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--ml-r-8);
+      border: 1px solid var(--ml-color-border);
+      background: var(--ml-color-stage-bg);
+      color: var(--ml-color-text);
+      font-family: var(--ml-font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .wb-log-list {
+      font-family: var(--ml-font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--ml-color-text-secondary);
+      background: var(--ml-color-stage-bg);
+      border: 1px solid var(--ml-color-border);
+      border-radius: var(--ml-r-8);
+      padding: 9px 10px;
+      max-height: 136px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .wb-diag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--ml-font-mono);
+      font-size: 11px;
+      color: var(--ml-color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wb-guidance-block {
+      font-size: 12.5px;
+      line-height: 1.58;
+      color: var(--ml-color-text-secondary);
+    }
+
+    .wb-guidance-block strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 620;
+      color: var(--ml-color-text);
+      margin-bottom: 4px;
+    }
+
+    .wb-guidance-block ul {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .wb-bookmark-btn[aria-pressed="true"] {
+      color: var(--ml-color-accent);
+      border-color: var(--ml-color-accent);
+    }
+  </style>
 </head>
-<body>
-  <header class="ml-header">
-    <div class="ml-container ml-header-inner">
-      <a class="ml-brand" href="./index.html" aria-label="Motion Lab Home">
-        <span class="ml-brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M4.5 18.5C10.5 18.5 9.5 5.5 19.5 5.5" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="4.5" cy="18.5" r="2" fill="#5E8BFF"/>
-            <circle cx="19.5" cy="5.5" r="2" fill="#FFFFFF"/>
-          </svg>
+<body class="hf-body">
+  <header id="hf-header"></header>
+
+  <main class="wb-main">
+    <div class="hf-wrap">
+      <!-- Non-destructive fallback banner for unknown ?id= -->
+      <div class="wb-fallback-banner" id="wb-fallback-banner" role="status" hidden>
+        <span id="wb-fallback-msg"></span>
+        <span class="wb-fallback-actions">
+          <a class="wb-fallback-link" href="./studies.html">浏览全部 44 项动效 →</a>
+          <button type="button" class="wb-fallback-dismiss" id="wb-fallback-dismiss" aria-label="关闭提示">×</button>
         </span>
-        <span>Motion Lab</span>
-        <span class="ml-brand-tag">v2.0</span>
-      </a>
-
-      <nav class="ml-nav" aria-label="Primary navigation">
-        <a class="ml-nav-link" href="./index.html">Studies</a>
-        <a class="ml-nav-link" href="./components.html">Components</a>
-        <a class="ml-nav-link" href="./study.html?id=adaptive-card" aria-current="page">Workbench</a>
-        <a class="ml-nav-link" href="./tokens.html">Curve Lab</a>
-        <a class="ml-nav-link" href="./ai.html">Skill &amp; MCP</a>
-        <a class="ml-nav-link" href="./about.html">About</a>
-      </nav>
-
-      <div class="ml-header-actions">
-        <button type="button" class="ml-icon-btn" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Dark</span>
-        </button>
-        <button type="button" class="ml-icon-btn ml-menu-btn" data-mobile-menu-btn aria-label="Toggle navigation menu" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M3 6h14M3 10h14M3 14h14"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <nav class="ml-mobile-nav" data-mobile-nav aria-label="Mobile navigation">
-    <a class="ml-nav-link" href="./index.html">Studies</a>
-    <a class="ml-nav-link" href="./components.html">Components</a>
-    <a class="ml-nav-link" href="./study.html?id=adaptive-card" aria-current="page">Workbench</a>
-    <a class="ml-nav-link" href="./tokens.html">Curve Lab</a>
-    <a class="ml-nav-link" href="./ai.html">Skill &amp; MCP</a>
-    <a class="ml-nav-link" href="./about.html">About</a>
-  </nav>
-
-  <main class="ml-main">
-    <div class="ml-container">
-      <div class="ml-breadcrumb">
-        <a class="ml-back-link" href="./index.html">← All Studies</a>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a class="ml-back-link" id="prev-study" href="./study.html?id=hover-cluster">← Previous</a>
-          <a class="ml-back-link" id="next-study" href="./study.html?id=origin-menu">Next →</a>
-        </div>
       </div>
 
-      <div class="ml-study-header">
-        <div>
-          <span class="ml-badge" id="study-category">Surfaces</span>
-          <h1 id="study-title">Loading study…</h1>
-          <p id="study-tagline"></p>
-        </div>
-        <button type="button" class="ml-btn ml-btn-primary" id="btn-replay">Trigger / Replay</button>
-      </div>
-
-      <div class="ml-workbench">
-        <div class="ml-workbench-stage-card">
-          <div class="ml-stage-bar">
-            <div class="ml-stage-bar-group" role="group" aria-label="Playback speed">
-              <span class="ml-card-spec">Speed:</span>
-              <button type="button" class="ml-speed-btn" data-speed="1" aria-pressed="true">1×</button>
-              <button type="button" class="ml-speed-btn" data-speed="2" aria-pressed="false">0.5×</button>
-              <button type="button" class="ml-speed-btn" data-speed="4" aria-pressed="false">0.25×</button>
-            </div>
-            <div class="ml-stage-bar-group">
-              <button type="button" class="ml-speed-btn" id="btn-reduced-motion" aria-pressed="false">Reduced Motion</button>
-            </div>
-          </div>
-
-          <div class="ml-workbench-stage" id="study-stage"></div>
-
-          <div class="ml-stage-hint">
-            <span id="study-hint"></span>
-            <span id="study-triggers" style="font-family:var(--ml-font-mono);"></span>
+      <!-- Top Return Row + 44-Study Switcher -->
+      <div class="wb-topbar">
+        <div class="wb-crumbs">
+          <a class="wb-back-link" href="./studies.html">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+            <span>动效画廊</span>
+          </a>
+          <span class="wb-sep" aria-hidden="true">/</span>
+          <div class="ml-p-select-wrap wb-switcher-wrap">
+            <select class="ml-p-select" id="wb-switcher" aria-label="切换全部 44 项动效研究"></select>
+            <span class="ml-p-select-chevron" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+            </span>
           </div>
         </div>
 
-        <aside class="ml-panel" aria-label="Motion parameters and telemetry">
-          <div class="ml-panel-head">
-            <h2>Live Parameters</h2>
-            <button type="button" class="ml-speed-btn" id="btn-reset-controls">Reset</button>
+        <div class="wb-nav-arrows">
+          <span class="wb-study-index" id="wb-study-index">01 / 44</span>
+          <button type="button" class="hf-icon-btn" id="wb-prev" aria-label="上一项动效">←</button>
+          <button type="button" class="hf-icon-btn" id="wb-next" aria-label="下一项动效">→</button>
+          <button type="button" class="hf-icon-btn wb-bookmark-btn" id="wb-bookmark" aria-pressed="false" aria-label="收藏动效">☆</button>
+        </div>
+      </div>
+
+      <!-- Title & Primary/Secondary Export Actions -->
+      <div class="wb-header">
+        <div class="wb-title-col">
+          <div class="wb-title-row">
+            <h1 class="wb-h1" id="wb-title">Sheet Snap Detents</h1>
+            <span class="wb-cat" id="wb-category">Spatial Motion</span>
           </div>
+          <p class="wb-desc" id="wb-desc"></p>
+        </div>
 
-          <div id="study-controls" style="display:flex;flex-direction:column;gap:14px;"></div>
+        <div class="wb-actions">
+          <button type="button" class="hf-btn" id="wb-copy-html">复制独立 HTML</button>
+          <button type="button" class="hf-btn hf-btn--primary" id="wb-copy-ai">复制 AI 指令</button>
+        </div>
+      </div>
 
-          <div class="ml-bezier-box">
-            <svg class="ml-bezier-svg" id="bezier-svg" viewBox="0 0 88 88" aria-label="Cubic bezier curve plot"></svg>
-            <div>
-              <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Active Easing Curve</div>
-              <div class="ml-bezier-info" id="bezier-text"></div>
-            </div>
-          </div>
+      <!-- Classic 2-Column Motion Workbench -->
+      <section class="wb-grid" aria-label="动效实验工作台">
+        <!-- Left Experimental Dot Canvas -->
+        <div class="wb-stage-shell">
+          <div class="wb-stage-bar">
+            <div class="wb-bar-group">
+              <button type="button" class="hf-btn hf-btn--sm" id="wb-replay">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.3-3.5"/><path d="M13.2 2.8v2.6h-2.6"/></svg>
+                <span>重放</span>
+              </button>
 
-          <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-              <span style="font-size:12.5px;font-weight:600;">Active CSS Variables</span>
-              <div class="ml-comp-btn-group">
-                <button type="button" class="ml-mini-btn" id="btn-copy-css">Copy CSS</button>
-                <button type="button" class="ml-mini-btn is-accent" id="btn-copy-ai">Copy for AI</button>
+              <div class="hf-seg" role="group" aria-label="回放倍速" id="wb-speed-seg">
+                <button type="button" class="hf-seg-btn" data-speed="1" aria-pressed="true">1×</button>
+                <button type="button" class="hf-seg-btn" data-speed="2" aria-pressed="false">0.5×</button>
+                <button type="button" class="hf-seg-btn" data-speed="4" aria-pressed="false">0.25×</button>
               </div>
             </div>
-            <pre class="ml-code-block" id="study-tokens-code"></pre>
+
+            <div class="wb-bar-group">
+              <button type="button" class="hf-btn hf-btn--sm" id="wb-rapid">快速打断 (3×)</button>
+              <button type="button" class="hf-btn hf-btn--sm wb-toggle-btn" id="wb-rm" aria-pressed="false">减弱动效</button>
+            </div>
           </div>
 
-          <div>
-            <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;">Design Rationale</div>
-            <p id="study-notes" style="margin:0;font-size:13px;color:var(--ml-ink-secondary);"></p>
+          <div class="ml-workbench-stage wb-stage-canvas" id="wb-stage" style="--ml-speed: 1;">
+            <div class="wb-loading">正在按需加载动效研究模块…</div>
           </div>
 
-          <div>
-            <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;">Interaction Telemetry</div>
-            <div class="ml-event-log" id="study-log" aria-live="polite"></div>
+          <div class="wb-stage-foot">
+            <span id="wb-hint"></span>
+            <span class="wb-triggers" id="wb-triggers"></span>
+          </div>
+        </div>
+
+        <!-- Right 320px Parameter Rail (Design System V1 Primitives + Folded Diagnostics) -->
+        <aside class="wb-rail" aria-label="动效参数与动态曲线">
+          <div class="wb-rail-head">
+            <h2 class="wb-rail-title">实时参数</h2>
+            <button type="button" class="wb-reset-link" id="wb-reset">恢复默认</button>
+          </div>
+
+          <div class="wb-controls" id="wb-controls"></div>
+
+          <!-- Dynamic Y-Axis Cubic-Bezier Plot (No y > 1.35 hard clamp) -->
+          <div class="wb-bezier-panel">
+            <svg class="wb-bezier-svg" id="wb-bezier-svg" viewBox="0 0 96 90" aria-label="动态纵轴缓动曲线图"></svg>
+            <div class="wb-bezier-meta">
+              <div class="wb-bezier-name" id="wb-bezier-name">Smooth Out (Primary)</div>
+              <div class="wb-bezier-code" id="wb-bezier-text">cubic-bezier(0.22, 1, 0.36, 1)</div>
+              <div class="wb-bezier-bounds" id="wb-bezier-bounds">动态纵轴 · Y 0.00 – 1.00</div>
+            </div>
+          </div>
+
+          <!-- Mandatory Default-Collapsed Disclosures (Zero Above-the-Fold Clutter) -->
+          <div class="wb-folds">
+            <details class="wb-fold" id="wb-fold-vars">
+              <summary>当前生效 CSS 变量</summary>
+              <div class="wb-fold-body">
+                <pre class="wb-mini-pre" id="wb-vars-out"></pre>
+                <div style="display:flex;justify-content:flex-end;">
+                  <button type="button" class="hf-btn hf-btn--sm" id="wb-copy-css">复制 CSS 变量</button>
+                </div>
+              </div>
+            </details>
+
+            <details class="wb-fold" id="wb-fold-telemetry">
+              <summary>技术诊断与事件流（Telemetry）</summary>
+              <div class="wb-fold-body">
+                <div class="wb-diag-row">
+                  <span id="wb-diag-speed">Speed: 1× (--ml-speed: 1)</span>
+                  <span id="wb-diag-rm">RM: OFF</span>
+                </div>
+                <div class="wb-log-list" id="wb-log" aria-live="polite"></div>
+              </div>
+            </details>
+
+            <details class="wb-fold" id="wb-fold-usage">
+              <summary>适用与避免场景（Use / Avoid）</summary>
+              <div class="wb-fold-body" id="wb-usage-body"></div>
+            </details>
+
+            <details class="wb-fold" id="wb-fold-source">
+              <summary>独立可运行源码（Standalone HTML）</summary>
+              <div class="wb-fold-body">
+                <pre class="wb-mini-pre" id="wb-source-out" style="white-space:pre;word-break:normal;max-height:220px;"></pre>
+              </div>
+            </details>
           </div>
         </aside>
-      </div>
+      </section>
     </div>
   </main>
 
-  <footer class="ml-footer">
-    <div class="ml-container ml-footer-inner">
-      <div><strong>Motion Lab v2.0</strong> — Interactive UI Motion Workbench.</div>
-      <div>
-        <a href="./llms.txt">llms.txt</a> ·
-        <a href="./registry.json">registry.json</a> ·
-        <a href="./ai.html">Skill &amp; MCP</a> ·
-        <a href="./about.html">Licenses</a>
-      </div>
-    </div>
-  </footer>
+  <footer id="hf-footer"></footer>
 
-  <script src="./assets/js/app.js?v=2.0.0"></script>
-  <script src="./assets/js/studies-data.js?v=2.0.0"></script>
-  <script src="./assets/js/studies-runtime.js?v=2.0.0"></script>
-  <script src="./assets/js/study-page.js?v=2.0.0"></script>
+  <script src="./assets/js/site-shell.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const HF = window.KMotionSite;
+      if (!HF) return;
+      const esc = HF.esc;
+
+      HF.mountShell("studies");
+
+      // Lightweight MotionLabApp shim (zero app.js request; respects body.ml-reduced-motion)
+      if (!window.MotionLabApp) {
+        window.MotionLabApp = {
+          escapeHtml: esc,
+          copyText: (t, msg) => HF.copyText(t, msg),
+          showToast: (m) => HF.showToast(m),
+          applyTheme: (t) => HF.applyTheme(t),
+          isReducedMotion(el) {
+            if (document.body && document.body.classList.contains("ml-reduced-motion")) return true;
+            if (el && el.closest && el.closest(".ml-reduced-motion")) return true;
+            return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+          },
+          bindTablistKeys(tablist, getBtns, getIdx, onSelect) {
+            if (!tablist) return { sync() {}, destroy() {} };
+            function syncTabIndex(activeIdx) {
+              const tabs = getBtns() || [];
+              tabs.forEach((t, i) => t.setAttribute("tabindex", i === activeIdx ? "0" : "-1"));
+            }
+            syncTabIndex(getIdx());
+            const onKey = (e) => {
+              const btns = getBtns();
+              if (!btns || !btns.length) return;
+              const cur = getIdx();
+              let next = null;
+              if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (cur + 1) % btns.length;
+              else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (cur - 1 + btns.length) % btns.length;
+              else if (e.key === "Home") next = 0;
+              else if (e.key === "End") next = btns.length - 1;
+              if (next !== null) {
+                e.preventDefault();
+                onSelect(next);
+                syncTabIndex(next);
+                btns[next]?.focus();
+              }
+            };
+            tablist.addEventListener("keydown", onKey);
+            return {
+              sync: syncTabIndex,
+              destroy() { tablist.removeEventListener("keydown", onKey); }
+            };
+          }
+        };
+      }
+
+      const STUDY_CURATED_ORDER = [
+        "sheet-snap-detents",
+        "drawer-backdrop-scale",
+        "task-stack-aggregation",
+        "diff-hunk-resolve",
+        "voice-activity-envelope",
+        "caret-text-insertion",
+        "artifact-panel-transition",
+        "streaming-content-reveal",
+        "toast-stack",
+        "spring-like",
+        "sliding-tabs",
+        "contextual-morph",
+        "drag-drop-placement",
+        "tree-branch-disclosure",
+        "scale-dialog",
+        "adaptive-card"
+      ];
+
+      const CHEVRON_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>';
+
+      const elFallbackBanner = document.getElementById("wb-fallback-banner");
+      const elFallbackMsg = document.getElementById("wb-fallback-msg");
+      const elSwitcher = document.getElementById("wb-switcher");
+      const elStudyIdx = document.getElementById("wb-study-index");
+      const elBookmark = document.getElementById("wb-bookmark");
+      const elTitle = document.getElementById("wb-title");
+      const elCat = document.getElementById("wb-category");
+      const elDesc = document.getElementById("wb-desc");
+      const elStage = document.getElementById("wb-stage");
+      const elHint = document.getElementById("wb-hint");
+      const elTriggers = document.getElementById("wb-triggers");
+      const elControls = document.getElementById("wb-controls");
+      const elBezSvg = document.getElementById("wb-bezier-svg");
+      const elBezName = document.getElementById("wb-bezier-name");
+      const elBezText = document.getElementById("wb-bezier-text");
+      const elBezBounds = document.getElementById("wb-bezier-bounds");
+      const elVarsOut = document.getElementById("wb-vars-out");
+      const elLog = document.getElementById("wb-log");
+      const elDiagSpeed = document.getElementById("wb-diag-speed");
+      const elDiagRm = document.getElementById("wb-diag-rm");
+      const elUsageBody = document.getElementById("wb-usage-body");
+      const elSourceOut = document.getElementById("wb-source-out");
+      const elSpeedSeg = document.getElementById("wb-speed-seg");
+
+      const btnPrev = document.getElementById("wb-prev");
+      const btnNext = document.getElementById("wb-next");
+      const btnReplay = document.getElementById("wb-replay");
+      const btnRapid = document.getElementById("wb-rapid");
+      const btnRm = document.getElementById("wb-rm");
+      const btnReset = document.getElementById("wb-reset");
+      const btnCopyCss = document.getElementById("wb-copy-css");
+      const btnCopyHtml = document.getElementById("wb-copy-html");
+      const btnCopyAi = document.getElementById("wb-copy-ai");
+
+      let catalog = null;
+      let orderedStudies = [];
+      let activeStudyEntry = null;
+      let activeStudy = null;
+      let activeInstance = null;
+      let currentVars = {};
+      let activeEasingValue = "cubic-bezier(0.22, 1, 0.36, 1)";
+      let currentSpeed = 1; // 1 => 1x, 2 => 0.5x, 4 => 0.25x
+      let reducedMotionOn = false;
+      let rapidTimers = [];
+      let loadSeq = 0;
+
+      function getEasings() {
+        return (window.MotionLabStudies && window.MotionLabStudies.EASINGS) || (catalog && catalog.easings) || [];
+      }
+
+      function populateSwitcher(selectedId) {
+        elSwitcher.innerHTML = orderedStudies
+          .map((s, idx) => `<option value="${esc(s.id)}"${s.id === selectedId ? " selected" : ""}>${String(idx + 1).padStart(2, "0")} · ${esc(s.title)} (${esc(s.category)})</option>`)
+          .join("");
+      }
+
+      function syncBookmarkButton() {
+        if (!activeStudy) return;
+        const saved = HF.isBookmarked(`study:${activeStudy.id}`);
+        elBookmark.setAttribute("aria-pressed", String(saved));
+        elBookmark.setAttribute("aria-label", `${saved ? "取消收藏" : "收藏"} ${activeStudy.title}`);
+        elBookmark.textContent = saved ? "★" : "☆";
+      }
+
+      function logEvent(msg) {
+        const ts = new Date().toTimeString().slice(0, 8);
+        const row = document.createElement("div");
+        row.textContent = `[${ts}] ${msg}`;
+        elLog.prepend(row);
+        while (elLog.children.length > 12) {
+          elLog.lastElementChild.remove();
+        }
+      }
+
+      function parseCubic(str) {
+        const m = /cubic-bezier\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)/i.exec(str || "");
+        if (!m) return [0.22, 1, 0.36, 1];
+        const nums = [m[1], m[2], m[3], m[4]].map(parseFloat);
+        return nums.every((n) => Number.isFinite(n)) ? nums : [0.22, 1, 0.36, 1];
+      }
+
+      /* Dynamic Y-axis cubic-bezier visualizer (zero y > 1.35 truncation!) */
+      function renderDynamicBezier(easingStr) {
+        activeEasingValue = easingStr || "cubic-bezier(0.22, 1, 0.36, 1)";
+        const [x1, y1, x2, y2] = parseCubic(activeEasingValue);
+        let peakY = Math.max(1, y1, y2);
+        let floorY = Math.min(0, y1, y2);
+        for (let i = 0; i <= 20; i += 1) {
+          const t = i / 20;
+          const mt = 1 - t;
+          const cy = 3 * mt * mt * t * y1 + 3 * mt * t * t * y2 + t * t * t;
+          if (cy > peakY) peakY = cy;
+          if (cy < floorY) floorY = cy;
+        }
+        const padTop = Math.max(0.16, (peakY - floorY) * 0.12);
+        const padBot = Math.max(0.14, (peakY - floorY) * 0.1);
+        const minY = floorY - padBot;
+        const maxY = peakY + padTop;
+        const spanY = Math.max(1.2, maxY - minY);
+
+        const sx = (v) => (14 + v * 68).toFixed(1);
+        const sy = (v) => (78 - ((v - minY) / spanY) * 64).toFixed(1);
+
+        elBezSvg.innerHTML = `
+          <line x1="12" y1="${sy(0)}" x2="84" y2="${sy(0)}" stroke="var(--ml-color-border-strong)" stroke-dasharray="2 2"/>
+          <line x1="12" y1="${sy(1)}" x2="84" y2="${sy(1)}" stroke="var(--ml-color-border-strong)" stroke-dasharray="2 2"/>
+          <line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(x1)}" y2="${sy(y1)}" stroke="var(--ml-color-accent)" stroke-opacity="0.45" stroke-width="1.3"/>
+          <line x1="${sx(1)}" y1="${sy(1)}" x2="${sx(x2)}" y2="${sy(y2)}" stroke="var(--ml-color-accent)" stroke-opacity="0.45" stroke-width="1.3"/>
+          <path d="M ${sx(0)} ${sy(0)} C ${sx(x1)} ${sy(y1)}, ${sx(x2)} ${sy(y2)}, ${sx(1)} ${sy(1)}" fill="none" stroke="var(--ml-color-accent)" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="${sx(0)}" cy="${sy(0)}" r="2" fill="var(--ml-color-text-muted)"/>
+          <circle cx="${sx(1)}" cy="${sy(1)}" r="2" fill="var(--ml-color-text-muted)"/>
+          <circle cx="${sx(x1)}" cy="${sy(y1)}" r="3" fill="var(--ml-color-accent)"/>
+          <circle cx="${sx(x2)}" cy="${sy(y2)}" r="3" fill="var(--ml-color-accent)"/>
+        `;
+
+        const matched = getEasings().find((e) => e.value === easingStr);
+        elBezName.textContent = matched ? matched.name : "Custom Cubic-Bezier";
+        elBezText.textContent = easingStr;
+        const hasOvershoot = peakY > 1.005 || floorY < -0.005;
+        elBezBounds.textContent = hasOvershoot
+          ? `动态纵轴 · Y ${floorY.toFixed(2)} – ${peakY.toFixed(2)}`
+          : "动态纵轴 · Y 0.00 – 1.00";
+      }
+
+      function buildStandaloneStudyHtml(study, vars) {
+        const raw = typeof study.getExportCode === "function" ? study.getExportCode(vars) : null;
+        if (typeof raw === "string" && raw.trim().startsWith("<!DOCTYPE")) {
+          return raw;
+        }
+        const cssVars = Object.entries(vars || {}).map(([k, v]) => `      ${k}: ${v};`).join("\n");
+        const htmlPart = raw && typeof raw === "object" ? (raw.html || "") : (typeof raw === "string" ? raw : "");
+        const cssPart = raw && typeof raw === "object" ? (raw.css || "") : "";
+        const jsPart = raw && typeof raw === "object" ? (raw.js || "") : "";
+        const scriptClose = "</" + "script>";
+
+        return [
+          "<!DOCTYPE html>",
+          '<html lang="zh-CN">',
+          "<head>",
+          '  <meta charset="UTF-8" />',
+          '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+          `  <title>${study.title} — K motion Study</title>`,
+          "  <style>",
+          "    *, *::before, *::after { box-sizing: border-box; }",
+          "    :root {",
+          `      --ml-speed: ${currentSpeed};`,
+          cssVars,
+          "    }",
+          '    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f6f5f1; color: #14161a; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }',
+          "    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; animation-delay: 0ms !important; transition-delay: 0ms !important; } }",
+          cssPart,
+          "  </style>",
+          "</head>",
+          "<body>",
+          htmlPart || `  <!-- K motion (motion-lab) Study: ${study.id} (see registry.json or MCP get_motion_spec) -->`,
+          "  <script>",
+          jsPart,
+          "  " + scriptClose,
+          "</body>",
+          "</html>"
+        ].join("\n");
+      }
+
+      function updateDiagnosticsAndOutputs() {
+        if (!activeStudy) return;
+        const lines = Object.entries(currentVars).map(([k, v]) => `  ${k}: ${v};`);
+        if (currentSpeed !== 1) {
+          lines.push(`  --ml-speed: ${currentSpeed}; /* ${currentSpeed === 2 ? "0.5×" : "0.25×"} slow motion */`);
+        }
+        elVarsOut.textContent = `.study-${activeStudy.id} {\n${lines.join("\n")}\n}`;
+
+        const speedLabel = currentSpeed === 1 ? "1×" : currentSpeed === 2 ? "0.5×" : "0.25×";
+        elDiagSpeed.textContent = `Speed: ${speedLabel} (--ml-speed: ${currentSpeed})`;
+        elDiagRm.textContent = `RM: ${reducedMotionOn ? "ON" : "OFF"}`;
+
+        elSourceOut.textContent = buildStandaloneStudyHtml(activeStudy, currentVars);
+      }
+
+      function renderUsageDisclosure(study) {
+        const useItems = Array.isArray(study.useWhen) && study.useWhen.length
+          ? `<div class="wb-guidance-block"><strong>适用场景（Use When）</strong><ul>${study.useWhen.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`
+          : "";
+        const avoidItems = Array.isArray(study.avoidWhen) && study.avoidWhen.length
+          ? `<div class="wb-guidance-block"><strong>避免使用（Avoid When）</strong><ul>${study.avoidWhen.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`
+          : "";
+        const rationale = study.notes
+          ? `<div class="wb-guidance-block"><strong>机制拆解（Design Rationale）</strong><div>${esc(study.notes)}</div></div>`
+          : "";
+        elUsageBody.innerHTML = rationale + useItems + avoidItems;
+      }
+
+      function buildParameterControls(study) {
+        const easings = getEasings();
+        elControls.innerHTML = "";
+        currentVars = {};
+        let firstEasingVal = study.defaultEasing || "cubic-bezier(0.22, 1, 0.36, 1)";
+
+        (study.controls || []).forEach((ctrl) => {
+          const valStr = ctrl.type === "range" ? `${ctrl.value}${ctrl.unit || ""}` : String(ctrl.value);
+          currentVars[ctrl.key] = valStr;
+          if (activeInstance) activeInstance.applyVar(ctrl.key, valStr);
+
+          const cid = `wb-ctrl-${ctrl.key.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+
+          if (ctrl.type === "range") {
+            const wrap = document.createElement("div");
+            wrap.className = "ml-p-slider";
+            wrap.innerHTML = `
+              <div class="ml-p-slider-head">
+                <label for="${esc(cid)}">${esc(ctrl.label)}</label>
+                <span class="ml-p-slider-val" data-val>${esc(valStr)}</span>
+              </div>
+              <input id="${esc(cid)}" class="ml-p-slider-input" type="range" min="${esc(ctrl.min)}" max="${esc(ctrl.max)}" step="${esc(ctrl.step)}" value="${esc(ctrl.value)}" />
+            `;
+            const inp = wrap.querySelector("input");
+            const valSpan = wrap.querySelector("[data-val]");
+            inp.addEventListener("input", () => {
+              const formatted = `${inp.value}${ctrl.unit || ""}`;
+              valSpan.textContent = formatted;
+              currentVars[ctrl.key] = formatted;
+              if (activeInstance) activeInstance.applyVar(ctrl.key, formatted);
+              updateDiagnosticsAndOutputs();
+            });
+            elControls.appendChild(wrap);
+          } else if (ctrl.type === "easing") {
+            firstEasingVal = valStr;
+            const wrap = document.createElement("div");
+            wrap.className = "wb-ctrl-group";
+            wrap.innerHTML = `
+              <label class="wb-ctrl-label" for="${esc(cid)}">${esc(ctrl.label)}</label>
+              <div class="ml-p-select-wrap">
+                <select id="${esc(cid)}" class="ml-p-select">
+                  ${easings.map((e) => `<option value="${esc(e.value)}"${e.value === valStr ? " selected" : ""}>${esc(e.name)}</option>`).join("")}
+                </select>
+                <span class="ml-p-select-chevron" aria-hidden="true">${CHEVRON_SVG}</span>
+              </div>
+            `;
+            const sel = wrap.querySelector("select");
+            sel.addEventListener("change", () => {
+              currentVars[ctrl.key] = sel.value;
+              if (activeInstance) {
+                activeInstance.applyVar(ctrl.key, sel.value);
+                activeInstance.trigger();
+              }
+              renderDynamicBezier(sel.value);
+              updateDiagnosticsAndOutputs();
+              logEvent(`easing → ${sel.options[sel.selectedIndex].text}`);
+            });
+            elControls.appendChild(wrap);
+          } else if (ctrl.type === "select") {
+            const opts = (ctrl.options || []).map((o) => (typeof o === "object" ? o : { value: o, label: o }));
+            const wrap = document.createElement("div");
+            wrap.className = "wb-ctrl-group";
+            wrap.innerHTML = `
+              <label class="wb-ctrl-label" for="${esc(cid)}">${esc(ctrl.label)}</label>
+              <div class="ml-p-select-wrap">
+                <select id="${esc(cid)}" class="ml-p-select">
+                  ${opts.map((o) => `<option value="${esc(o.value)}"${String(o.value) === String(ctrl.value) ? " selected" : ""}>${esc(o.label)}</option>`).join("")}
+                </select>
+                <span class="ml-p-select-chevron" aria-hidden="true">${CHEVRON_SVG}</span>
+              </div>
+            `;
+            const sel = wrap.querySelector("select");
+            sel.addEventListener("change", () => {
+              currentVars[ctrl.key] = sel.value;
+              if (activeInstance) activeInstance.applyVar(ctrl.key, sel.value);
+              updateDiagnosticsAndOutputs();
+              logEvent(`${ctrl.label} → ${sel.options[sel.selectedIndex].text}`);
+            });
+            elControls.appendChild(wrap);
+          }
+        });
+
+        renderDynamicBezier(firstEasingVal);
+        updateDiagnosticsAndOutputs();
+      }
+
+      function clearRapidTimers() {
+        rapidTimers.forEach((t) => window.clearTimeout(t));
+        rapidTimers = [];
+      }
+
+      function applySpeed(speed) {
+        currentSpeed = Number(speed) || 1;
+        document.documentElement.style.setProperty("--ml-speed", String(currentSpeed));
+        elStage.style.setProperty("--ml-speed", String(currentSpeed));
+        elSpeedSeg.querySelectorAll("[data-speed]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(Number(b.dataset.speed) === currentSpeed));
+        });
+      }
+
+      function applyReducedMotion(on) {
+        reducedMotionOn = Boolean(on);
+        document.body.classList.toggle("ml-reduced-motion", reducedMotionOn);
+        elStage.classList.toggle("ml-reduced-motion", reducedMotionOn);
+        btnRm.setAttribute("aria-pressed", String(reducedMotionOn));
+      }
+
+      async function mountStudyById(requestedId, opts) {
+        const o = opts || {};
+        const seq = ++loadSeq;
+        clearRapidTimers();
+        if (activeInstance && typeof activeInstance.destroy === "function") {
+          activeInstance.destroy();
+          activeInstance = null;
+        }
+
+        let entry = orderedStudies.find((s) => s.id === requestedId);
+        let unknownId = null;
+        if (!entry) {
+          if (requestedId) unknownId = requestedId;
+          entry = orderedStudies.find((s) => s.id === "sheet-snap-detents") || orderedStudies[0];
+        }
+        if (!entry) return;
+
+        if (unknownId) {
+          elFallbackMsg.innerHTML = `未找到动效研究 <code>${esc(unknownId)}</code>，已为你展示默认作品 <strong>${esc(entry.title)}</strong>。`;
+          elFallbackBanner.hidden = false;
+        } else if (o.clearFallback) {
+          elFallbackBanner.hidden = true;
+        }
+
+        elStage.innerHTML = '<div class="wb-loading">正在按需加载动效研究模块…</div>';
+        populateSwitcher(entry.id);
+
+        let found = null;
+        try {
+          found = await HF.loadStudyRuntime(entry.id, catalog);
+          if (seq !== loadSeq) return;
+          if (!found) throw new Error("Study module did not register: " + entry.id);
+        } catch (err) {
+          if (seq !== loadSeq) return;
+          elStage.innerHTML = `<div class="wb-loading">加载动效研究失败：${esc(err.message)}</div>`;
+          return;
+        }
+
+        activeStudyEntry = entry;
+        activeStudy = found;
+
+        if (o.updateUrl) {
+          const u = new URL(window.location.href);
+          u.searchParams.set("id", found.id);
+          window.history.replaceState(null, "", u.toString());
+        }
+
+        const pos = orderedStudies.findIndex((s) => s.id === found.id);
+        document.title = `${found.title} — K motion 动效工作台`;
+        elStudyIdx.textContent = `${String(pos + 1).padStart(2, "0")} / ${orderedStudies.length}`;
+        elTitle.textContent = found.title;
+        elCat.textContent = found.category;
+        elDesc.textContent = found.tagline || "";
+        elHint.textContent = found.hint || "";
+        elTriggers.textContent = found.triggers || "";
+        syncBookmarkButton();
+
+        elLog.innerHTML = "";
+        applySpeed(currentSpeed);
+        applyReducedMotion(reducedMotionOn);
+
+        activeInstance = window.MotionLabStudies.mountStudy(found.id, elStage, logEvent);
+        buildParameterControls(found);
+        renderUsageDisclosure(found);
+        logEvent(`mounted "${found.title}" (${found.id})`);
+      }
+
+      // Wire Controls
+      document.getElementById("wb-fallback-dismiss").addEventListener("click", () => {
+        elFallbackBanner.hidden = true;
+      });
+
+      elSwitcher.addEventListener("change", () => {
+        mountStudyById(elSwitcher.value, { updateUrl: true, clearFallback: true });
+      });
+
+      btnPrev.addEventListener("click", () => {
+        if (!activeStudy || !orderedStudies.length) return;
+        const idx = orderedStudies.findIndex((s) => s.id === activeStudy.id);
+        const prev = orderedStudies[(idx - 1 + orderedStudies.length) % orderedStudies.length];
+        mountStudyById(prev.id, { updateUrl: true, clearFallback: true });
+      });
+
+      btnNext.addEventListener("click", () => {
+        if (!activeStudy || !orderedStudies.length) return;
+        const idx = orderedStudies.findIndex((s) => s.id === activeStudy.id);
+        const next = orderedStudies[(idx + 1) % orderedStudies.length];
+        mountStudyById(next.id, { updateUrl: true, clearFallback: true });
+      });
+
+      elBookmark.addEventListener("click", () => {
+        if (!activeStudy) return;
+        const saved = HF.toggleBookmark(`study:${activeStudy.id}`);
+        syncBookmarkButton();
+        HF.showToast(saved ? `已收藏 ${activeStudy.title}` : `已取消收藏 ${activeStudy.title}`);
+      });
+
+      btnReplay.addEventListener("click", () => {
+        if (activeInstance) activeInstance.trigger();
+        logEvent("manual replay triggered");
+      });
+
+      elSpeedSeg.querySelectorAll("[data-speed]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applySpeed(Number(btn.dataset.speed) || 1);
+          updateDiagnosticsAndOutputs();
+          logEvent(`playback speed → ${btn.textContent.trim()}`);
+        });
+      });
+
+      btnRapid.addEventListener("click", () => {
+        clearRapidTimers();
+        rapidTimers = [0, 140, 290].map((delay, idx) =>
+          window.setTimeout(() => {
+            if (activeInstance) activeInstance.trigger();
+            logEvent(`rapid interrupt #${idx + 1} (${delay}ms)`);
+          }, delay)
+        );
+      });
+
+      btnRm.addEventListener("click", () => {
+        applyReducedMotion(!reducedMotionOn);
+        updateDiagnosticsAndOutputs();
+        logEvent(`reduced-motion → ${reducedMotionOn ? "ON" : "OFF"}`);
+      });
+
+      btnReset.addEventListener("click", () => {
+        applySpeed(1);
+        applyReducedMotion(false);
+        if (activeStudy) {
+          buildParameterControls(activeStudy);
+          logEvent("parameters reset to study defaults");
+          HF.showToast("参数与倍速已恢复默认");
+        }
+      });
+
+      btnCopyCss.addEventListener("click", () => {
+        if (!activeStudy) return;
+        HF.copyText(elVarsOut.textContent, `已复制「${activeStudy.title}」CSS 变量`);
+        logEvent("copied active CSS variables");
+      });
+
+      btnCopyHtml.addEventListener("click", () => {
+        if (!activeStudy) return;
+        HF.copyText(elSourceOut.textContent, `已复制「${activeStudy.title}」独立 HTML`);
+        logEvent("copied standalone HTML");
+      });
+
+      function buildStudyAiPrompt() {
+        if (!activeStudy) return "";
+        const entry = activeStudyEntry || {};
+        const baseUrl = "https://hmkkaii.github.io/motion-lab";
+        const workbenchUrl = `${baseUrl}/study.html?id=${encodeURIComponent(activeStudy.id)}`;
+        const easingVal = activeEasingValue || activeStudy.defaultEasing || entry.defaultEasing || "cubic-bezier(0.22, 1, 0.36, 1)";
+
+        const varEntries = Object.entries(currentVars);
+        const hasEaseVar = varEntries.some(([k]) => /ease/i.test(k));
+        const cssLines = varEntries.map(([k, v]) => `  ${k}: ${v};`);
+        if (!hasEaseVar) {
+          cssLines.push(`  --s-ease: ${easingVal};`);
+        }
+        if (currentSpeed !== 1) {
+          cssLines.push(`  --ml-speed: ${currentSpeed}; /* ${currentSpeed === 2 ? "0.5×" : "0.25×"} slow motion */`);
+        }
+        const cssBlock = `.study-${activeStudy.id} {\n${cssLines.join("\n")}\n}`;
+
+        const useList = Array.isArray(activeStudy.useWhen) && activeStudy.useWhen.length
+          ? ["Use When:", ...activeStudy.useWhen.map((x) => `- ${x}`)].join("\n")
+          : "";
+        const avoidList = Array.isArray(activeStudy.avoidWhen) && activeStudy.avoidWhen.length
+          ? ["Avoid When:", ...activeStudy.avoidWhen.map((x) => `- ${x}`)].join("\n")
+          : "";
+
+        return [
+          `Implement K motion (motion-lab) study "${activeStudy.title}" (Study ID: ${activeStudy.id} · ${activeStudy.category}).`,
+          "",
+          "Reference & Machine-Readable Endpoints:",
+          `- Study ID: ${activeStudy.id}`,
+          `- Public Workbench: ${workbenchUrl}`,
+          entry.sourceFile ? `- Source JS: ${entry.sourceFile}` : "",
+          entry.cssFile ? `- Source CSS: ${entry.cssFile}` : "",
+          `- MCP Tool: get_motion_spec(id="${activeStudy.id}")`,
+          `- Catalog Index: ${baseUrl}/catalog-index.json`,
+          `- Full Registry: ${baseUrl}/registry.json`,
+          `- Agent Index (llms.txt): ${baseUrl}/llms.txt`,
+          "",
+          "Live-Tuned CSS Variables:",
+          cssBlock,
+          "",
+          `Triggers: ${activeStudy.triggers || entry.triggers || ""}`,
+          activeStudy.notes ? `Design Rationale: ${activeStudy.notes}` : "",
+          useList ? `\n${useList}` : "",
+          avoidList ? `\n${avoidList}` : "",
+          "",
+          "Implementation Requirements:",
+          "- Preserve mid-flight interruption safety (re-triggering mid-animation must never jump or freeze).",
+          "- Maintain full keyboard accessibility and focus management.",
+          "- Respect @media (prefers-reduced-motion: reduce) in both CSS and JS.",
+          "- Offline fallback: click \"复制独立 HTML\" on the workbench for a 100% offline self-contained HTML file."
+        ].filter((line, idx, arr) => !(line === "" && (idx === 0 || arr[idx - 1] === ""))).join("\n");
+      }
+
+      btnCopyAi.addEventListener("click", () => {
+        if (!activeStudy) return;
+        const prompt = buildStudyAiPrompt();
+        HF.copyText(prompt, `已复制「${activeStudy.title}」AI 指令`);
+        logEvent("copied AI implementation prompt");
+      });
+
+      window.addEventListener("beforeunload", () => {
+        clearRapidTimers();
+        if (activeInstance && typeof activeInstance.destroy === "function") {
+          activeInstance.destroy();
+        }
+      });
+
+      // Boot: load fast catalog-index.json (~49 KB), then load ONLY the requested study!
+      const reqId = (new URLSearchParams(window.location.search).get("id") || "").trim();
+      HF.loadCatalog().then((cat) => {
+        catalog = cat;
+        const list = cat.motions || [];
+        orderedStudies = list.slice().sort((a, b) => {
+          const ia = STUDY_CURATED_ORDER.indexOf(a.id);
+          const ib = STUDY_CURATED_ORDER.indexOf(b.id);
+          if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+          return 0;
+        });
+        mountStudyById(reqId || "sheet-snap-detents", { updateUrl: false });
+      }).catch((err) => {
+        elStage.innerHTML = `<div class="wb-loading">目录索引加载失败：${esc(err.message)}</div>`;
+      });
+    })();
+  </script>
 </body>
 </html>

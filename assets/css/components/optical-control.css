@@ -1,0 +1,588 @@
+/* Optical Control V2 — Direction A: Optical Sphere
+ * Digital-native coated optical lens sphere with 37-tick precision radial vernier,
+ * 4-channel EV optical linkage (-3.0 to +3.0 EV), specular pearl handle,
+ * Obsidian (Dark) & Alabaster (Light) 2-theme mastery, and 3 optical coatings
+ * (Sapphire Coating, Achromatic Quartz, Fluorite AR).
+ */
+
+.uiw-opt {
+  /* @ml-local-token: Alabaster (Light default) optical gallery card vessel & elevated lift */
+  --opt-card-bg: linear-gradient(180deg, #FFFFFF 0%, #F6F8FC 100%);
+  --opt-card-border: rgba(20, 30, 56, 0.09);
+  --opt-card-rim: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --opt-card-shadow:
+    0 18px 40px -22px rgba(20, 34, 68, 0.16),
+    0 2px 6px rgba(20, 34, 68, 0.05);
+
+  /* @ml-local-token: Alabaster typographic hierarchy (>= 5.8:1 AA muted ink) */
+  --opt-ink: #131826;
+  --opt-ink-secondary: #3A4358;
+  --opt-ink-muted: #525C70;
+  --opt-divider: rgba(20, 30, 56, 0.085);
+
+  /* @ml-local-token: Quiet translucent hairline footer controls (Light) */
+  --opt-ctrl-bg: rgba(20, 30, 56, 0.032);
+  --opt-ctrl-hover: rgba(20, 30, 56, 0.068);
+  --opt-ctrl-active: rgba(20, 30, 56, 0.115);
+  --opt-ctrl-border: rgba(20, 30, 56, 0.11);
+  --opt-focus-bg: #FFFFFF;
+
+  /* @ml-local-token: Sapphire Coating (Default) luminous cobalt accent on Alabaster (>= 6.0:1) */
+  --opt-accent: #2D56D8;
+  --opt-accent-soft: rgba(45, 86, 216, 0.10);
+  --opt-accent-border: rgba(45, 86, 216, 0.34);
+
+  /* @ml-local-token: Live optical motion custom properties */
+  --opt-dur: 180ms;
+
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: opt;
+  padding: 20px 22px 18px;
+  border-radius: var(--ml-r-24);
+  background: var(--opt-card-bg);
+  color: var(--opt-ink);
+  border: 1px solid var(--opt-card-border);
+  box-shadow: var(--opt-card-rim), var(--opt-card-shadow);
+  font-family: var(--ml-font-sans);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: clip;
+  isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Optical Coating accents — Light (Alabaster) */
+.uiw-opt.uiw-opt--achromatic {
+  /* @ml-local-token: Achromatic Quartz cool-neutral crystal accent on Alabaster (>= 9.8:1) */
+  --opt-accent: #374257;
+  --opt-accent-soft: rgba(55, 66, 87, 0.095);
+  --opt-accent-border: rgba(55, 66, 87, 0.34);
+}
+
+.uiw-opt.uiw-opt--fluorite {
+  /* @ml-local-token: Fluorite AR anti-reflective cyan-teal accent on Alabaster (>= 5.6:1) */
+  --opt-accent: #126E7C;
+  --opt-accent-soft: rgba(18, 110, 124, 0.10);
+  --opt-accent-border: rgba(18, 110, 124, 0.36);
+}
+
+/* Obsidian (Dark Theme) */
+[data-theme="dark"] .uiw-opt {
+  /* @ml-local-token: Obsidian deep midnight optical canvas & crisp top hairline rim */
+  --opt-card-bg: linear-gradient(180deg, #1E222E 0%, #131620 100%);
+  --opt-card-border: rgba(255, 255, 255, 0.10);
+  --opt-card-rim: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --opt-card-shadow:
+    0 22px 48px -20px rgba(0, 0, 0, 0.76),
+    0 2px 8px rgba(0, 0, 0, 0.44);
+
+  /* @ml-local-token: Obsidian typographic hierarchy (>= 5.8:1 AA muted cool-slate ink) */
+  --opt-ink: #F5F7FC;
+  --opt-ink-secondary: #B7C1D6;
+  --opt-ink-muted: #949FB5;
+  --opt-divider: rgba(255, 255, 255, 0.09);
+
+  /* @ml-local-token: Quiet translucent hairline footer controls (Dark) */
+  --opt-ctrl-bg: rgba(255, 255, 255, 0.045);
+  --opt-ctrl-hover: rgba(255, 255, 255, 0.095);
+  --opt-ctrl-active: rgba(255, 255, 255, 0.145);
+  --opt-ctrl-border: rgba(255, 255, 255, 0.11);
+  --opt-focus-bg: #161A25;
+
+  /* @ml-local-token: Sapphire Coating luminous cobalt-ice accent on Obsidian (>= 8.2:1) */
+  --opt-accent: #8FB2FF;
+  --opt-accent-soft: rgba(122, 162, 255, 0.14);
+  --opt-accent-border: rgba(143, 178, 255, 0.38);
+}
+
+[data-theme="dark"] .uiw-opt.uiw-opt--achromatic {
+  /* @ml-local-token: Achromatic Quartz crystal highlight accent on Obsidian (>= 12.6:1) */
+  --opt-accent: #DCE3F0;
+  --opt-accent-soft: rgba(220, 227, 240, 0.13);
+  --opt-accent-border: rgba(220, 227, 240, 0.34);
+}
+
+[data-theme="dark"] .uiw-opt.uiw-opt--fluorite {
+  /* @ml-local-token: Fluorite AR luminous cyan-teal accent on Obsidian (>= 9.4:1) */
+  --opt-accent: #68D2DC;
+  --opt-accent-soft: rgba(104, 210, 220, 0.14);
+  --opt-accent-border: rgba(104, 210, 220, 0.38);
+}
+
+/* Explicit Nested Light Scope (side-by-side previews inside dark host pages) */
+[data-ml-theme="light"] .uiw-opt {
+  /* @ml-local-token: Explicit nested Light Alabaster scope override */
+  --opt-card-bg: linear-gradient(180deg, #FFFFFF 0%, #F6F8FC 100%);
+  --opt-card-border: rgba(20, 30, 56, 0.09);
+  --opt-card-rim: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --opt-card-shadow:
+    0 18px 40px -22px rgba(20, 34, 68, 0.16),
+    0 2px 6px rgba(20, 34, 68, 0.05);
+  --opt-ink: #131826;
+  --opt-ink-secondary: #3A4358;
+  --opt-ink-muted: #525C70;
+  --opt-divider: rgba(20, 30, 56, 0.085);
+  --opt-ctrl-bg: rgba(20, 30, 56, 0.032);
+  --opt-ctrl-hover: rgba(20, 30, 56, 0.068);
+  --opt-ctrl-active: rgba(20, 30, 56, 0.115);
+  --opt-ctrl-border: rgba(20, 30, 56, 0.11);
+  --opt-focus-bg: #FFFFFF;
+  --opt-accent: #2D56D8;
+  --opt-accent-soft: rgba(45, 86, 216, 0.10);
+  --opt-accent-border: rgba(45, 86, 216, 0.34);
+}
+
+[data-ml-theme="light"] .uiw-opt.uiw-opt--achromatic {
+  --opt-accent: #374257;
+  --opt-accent-soft: rgba(55, 66, 87, 0.095);
+  --opt-accent-border: rgba(55, 66, 87, 0.34);
+}
+
+[data-ml-theme="light"] .uiw-opt.uiw-opt--fluorite {
+  --opt-accent: #126E7C;
+  --opt-accent-soft: rgba(18, 110, 124, 0.10);
+  --opt-accent-border: rgba(18, 110, 124, 0.36);
+}
+
+/* Explicit Nested Dark Scope (side-by-side previews inside light host pages) */
+[data-ml-theme="dark"] .uiw-opt {
+  /* @ml-local-token: Explicit nested Dark Obsidian scope override */
+  --opt-card-bg: linear-gradient(180deg, #1E222E 0%, #131620 100%);
+  --opt-card-border: rgba(255, 255, 255, 0.10);
+  --opt-card-rim: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --opt-card-shadow:
+    0 22px 48px -20px rgba(0, 0, 0, 0.76),
+    0 2px 8px rgba(0, 0, 0, 0.44);
+  --opt-ink: #F5F7FC;
+  --opt-ink-secondary: #B7C1D6;
+  --opt-ink-muted: #949FB5;
+  --opt-divider: rgba(255, 255, 255, 0.09);
+  --opt-ctrl-bg: rgba(255, 255, 255, 0.045);
+  --opt-ctrl-hover: rgba(255, 255, 255, 0.095);
+  --opt-ctrl-active: rgba(255, 255, 255, 0.145);
+  --opt-ctrl-border: rgba(255, 255, 255, 0.11);
+  --opt-focus-bg: #161A25;
+  --opt-accent: #8FB2FF;
+  --opt-accent-soft: rgba(122, 162, 255, 0.14);
+  --opt-accent-border: rgba(143, 178, 255, 0.38);
+}
+
+[data-ml-theme="dark"] .uiw-opt.uiw-opt--achromatic {
+  --opt-accent: #DCE3F0;
+  --opt-accent-soft: rgba(220, 227, 240, 0.13);
+  --opt-accent-border: rgba(220, 227, 240, 0.34);
+}
+
+[data-ml-theme="dark"] .uiw-opt.uiw-opt--fluorite {
+  --opt-accent: #68D2DC;
+  --opt-accent-soft: rgba(104, 210, 220, 0.14);
+  --opt-accent-border: rgba(104, 210, 220, 0.38);
+}
+
+/* 1. Editorial Top Header */
+.uiw-opt-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 2px;
+  position: relative;
+  z-index: 2;
+}
+
+.uiw-opt-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--opt-ink);
+}
+
+.uiw-opt-mode {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--opt-ink-muted);
+  white-space: nowrap;
+}
+
+/* 2. Optical Sphere Centerpiece & Precision Radial Vernier Stage */
+.uiw-opt-stage {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 280 / 260;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+
+.uiw-opt-dial {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--ml-r-full);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.uiw-opt-dial:active {
+  cursor: grabbing;
+}
+
+.uiw-opt-dial:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 1px 11px;
+  border-radius: var(--ml-r-full);
+  box-shadow:
+    0 0 0 2px var(--opt-focus-bg),
+    0 0 0 4px var(--ml-color-focus);
+  pointer-events: none;
+}
+
+.uiw-opt-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.uiw-opt-rotor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.uiw-opt-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.uiw-opt-scale-label {
+  fill: var(--opt-ink-muted);
+  font-family: var(--ml-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+  transition: fill var(--ml-dur-quick) var(--ml-ease-smooth-out), opacity var(--ml-dur-quick) var(--ml-ease-smooth-out);
+}
+
+.uiw-opt-scale-label.is-active {
+  fill: var(--opt-accent);
+}
+
+.uiw-opt-scale-label.is-boundary-flash {
+  fill: var(--opt-accent);
+  font-weight: 600;
+}
+
+/* Tactile pearl subtle hover/drag polish (disabled when locked) */
+.uiw-opt-pearl-wrap {
+  transition: opacity var(--ml-dur-quick) var(--ml-ease-smooth-out);
+}
+
+.uiw-opt:not(.is-locked) .uiw-opt-dial:hover .uiw-opt-pearl-halo {
+  opacity: 1;
+}
+
+.uiw-opt.is-dragging .uiw-opt-pearl-halo {
+  opacity: 1;
+}
+
+/* 3. Centered Monumental Optical EV Readout */
+.uiw-opt-readout {
+  position: relative;
+  z-index: 2;
+  margin-top: -6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.uiw-opt-ev-line {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  line-height: 0.96;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.uiw-opt-ev-sign {
+  display: inline-block;
+  width: 0.54em;
+  margin-right: 0.03em;
+  font-size: clamp(32px, 9.6cqi, 38px);
+  font-weight: 300;
+  text-align: right;
+  color: var(--opt-ink);
+  user-select: none;
+  transition: opacity var(--ml-dur-instant) var(--ml-ease-smooth-out);
+}
+
+.uiw-opt-ev-sign.is-hidden {
+  opacity: 0;
+}
+
+.uiw-opt-ev-num {
+  font-size: clamp(38px, 11.8cqi, 44px);
+  font-weight: 300;
+  letter-spacing: -0.042em;
+  font-variant-numeric: tabular-nums;
+  color: var(--opt-ink);
+}
+
+.uiw-opt-ev-unit {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--opt-ink-muted);
+  margin-left: 5px;
+}
+
+.uiw-opt-subtitle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 18px;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  color: var(--opt-ink-muted);
+  white-space: nowrap;
+  transition: color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+}
+
+.uiw-opt-shutter {
+  font-variant-numeric: tabular-nums;
+  color: var(--opt-ink-secondary);
+  font-weight: 500;
+}
+
+.uiw-opt-locked-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ml-r-full);
+  background: var(--opt-accent);
+  flex: none;
+}
+
+.uiw-opt.is-locked .uiw-opt-subtitle {
+  color: var(--opt-accent);
+  font-weight: 500;
+}
+
+/* 4. Quiet Hairline Footer Row (Lock Pill + Unified − | 0 | + Segmented Stepper) */
+.uiw-opt-footer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--opt-divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Minimal Lock Pill Toggle — always focusable & clickable even when locked */
+.uiw-opt-lock {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--ml-r-full);
+  border: 1px solid var(--opt-ctrl-border);
+  background: var(--opt-ctrl-bg);
+  color: var(--opt-ink-secondary);
+  font-family: var(--ml-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--ml-dur-instant) var(--ml-ease-smooth-out),
+    border-color var(--ml-dur-instant) var(--ml-ease-smooth-out),
+    color var(--ml-dur-instant) var(--ml-ease-smooth-out),
+    transform var(--ml-dur-instant) var(--ml-ease-smooth-out);
+}
+
+.uiw-opt-lock:hover {
+  background: var(--opt-ctrl-hover);
+  color: var(--opt-ink);
+}
+
+.uiw-opt-lock:active {
+  background: var(--opt-ctrl-active);
+  transform: scale(0.98);
+}
+
+.uiw-opt-lock:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+.uiw-opt-lock[aria-pressed="true"] {
+  background: var(--opt-accent-soft);
+  border-color: var(--opt-accent-border);
+  color: var(--opt-accent);
+}
+
+.uiw-opt-lock-icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  display: block;
+}
+
+/* Unified Segmented Hairline Stepper (− | 0 | +) */
+.uiw-opt-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  height: 32px;
+  border-radius: var(--ml-r-full);
+  border: 1px solid var(--opt-ctrl-border);
+  background: var(--opt-ctrl-bg);
+  overflow: hidden;
+  flex: none;
+}
+
+.uiw-opt-step-btn {
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 100%;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--opt-ink-secondary);
+  font-family: var(--ml-font-mono);
+  font-size: 13.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color var(--ml-dur-instant) var(--ml-ease-smooth-out),
+    color var(--ml-dur-instant) var(--ml-ease-smooth-out),
+    opacity var(--ml-dur-quick) var(--ml-ease-smooth-out);
+}
+
+.uiw-opt-step-btn + .uiw-opt-step-btn {
+  border-left: 1px solid var(--opt-divider);
+}
+
+.uiw-opt-step-btn:hover:not(:disabled) {
+  background: var(--opt-ctrl-hover);
+  color: var(--opt-ink);
+}
+
+.uiw-opt-step-btn:active:not(:disabled) {
+  background: var(--opt-ctrl-active);
+}
+
+.uiw-opt-step-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+.uiw-opt-step-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Quiet reset affordance on 0 only when EV !== 0 */
+.uiw-opt-step-btn.is-nonzero:not(:disabled) {
+  color: var(--opt-accent);
+  background: var(--opt-accent-soft);
+}
+
+.uiw-opt-step-btn.is-nonzero:hover:not(:disabled) {
+  background: var(--opt-ctrl-hover);
+}
+
+/* Locked State — Serene paused dial, zero hover shimmer, Lock pill stays fully live */
+.uiw-opt.is-locked .uiw-opt-dial {
+  cursor: not-allowed;
+}
+
+.uiw-opt.is-locked .uiw-opt-stepper {
+  opacity: 0.64;
+}
+
+/* Narrow / Mobile Container Adaptation */
+@container opt (max-width: 330px) {
+  .uiw-opt {
+    padding: 18px 16px 16px;
+  }
+
+  .uiw-opt-lock {
+    height: 36px;
+    padding: 0 13px;
+  }
+
+  .uiw-opt-stepper {
+    height: 36px;
+  }
+
+  .uiw-opt-step-btn {
+    min-width: 38px;
+  }
+}
+
+/* Reduced Motion (both workbench toggle & OS preference) */
+.ml-reduced-motion .uiw-opt,
+.ml-reduced-motion .uiw-opt *,
+.ml-reduced-motion .uiw-opt *::before,
+.ml-reduced-motion .uiw-opt *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiw-opt,
+  .uiw-opt *,
+  .uiw-opt *::before,
+  .uiw-opt *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,28 +1,180 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Page Not Found — Motion Lab</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <link rel="stylesheet" href="./assets/fonts/fonts.css?v=2.0.0" />
-  <link rel="stylesheet" href="./assets/css/design-system.css?v=2.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>页面未找到 — K motion</title>
+  <meta name="description" content="请求的页面不存在，请返回 K motion 首页或使用全局检索查找 30 个交互组件与 44 项动效研究。" />
+  <script>
+    (function () {
+      const isFile = window.location.protocol === "file:";
+      const base = isFile
+        ? "./"
+        : (window.location.pathname.startsWith("/motion-lab/") ? "/motion-lab/" : "/");
+      window.__km404Base = base;
+      if (!isFile) {
+        const baseEl = document.createElement("base");
+        baseEl.href = base;
+        document.head.appendChild(baseEl);
+      }
+      [
+        { rel: "icon", href: "favicon.ico", sizes: "any" },
+        { rel: "icon", type: "image/png", sizes: "32x32", href: "assets/media/brand/favicon-32.png" },
+        { rel: "icon", type: "image/png", sizes: "64x64", href: "assets/media/brand/favicon-64.png" },
+        { rel: "apple-touch-icon", sizes: "180x180", href: "assets/media/brand/apple-touch-icon.png" },
+        { rel: "stylesheet", href: "assets/fonts/fonts.css" },
+        { rel: "stylesheet", href: "assets/css/design-system.css" },
+        { rel: "stylesheet", href: "assets/css/primitives.css" },
+        { rel: "stylesheet", href: "assets/css/site-shell.css" }
+      ].forEach((spec) => {
+        const link = document.createElement("link");
+        Object.keys(spec).forEach((k) => {
+          link.setAttribute(k, k === "href" ? base + spec[k] : spec[k]);
+        });
+        document.head.appendChild(link);
+      });
+    })();
+  </script>
+  <style>
+    /* Minimal inline fallback styles so deep unknown routes render cleanly even before external CSS loads */
+    body.hf-body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--ml-color-bg, #f6f5f1);
+      color: var(--ml-color-text, #14161a);
+      font-family: var(--ml-font-sans, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .hf-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--ml-r-8, 8px);
+      border: 1px solid var(--ml-color-border-strong, rgba(20, 22, 26, 0.2));
+      background: var(--ml-color-surface, #ffffff);
+      color: var(--ml-color-text, #14161a);
+      font-size: 13.5px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+
+    .hf-btn--primary {
+      background: var(--ml-color-text, #14161a);
+      border-color: var(--ml-color-text, #14161a);
+      color: var(--ml-color-surface, #ffffff);
+    }
+
+    .hf-btn--ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ml-color-text-secondary, #4b505b);
+    }
+
+    .nf-main {
+      flex: 1 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 16px 84px;
+    }
+
+    .nf-box {
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nf-code {
+      font-family: var(--ml-font-mono, ui-monospace, SFMono-Regular, monospace);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: var(--ml-r-full, 999px);
+      border: 1px solid var(--ml-color-border, rgba(20, 22, 26, 0.12));
+      background: var(--ml-color-surface, #ffffff);
+      color: var(--ml-color-text-muted, #5f6572);
+    }
+
+    .nf-h1 {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ml-color-text, #14161a);
+    }
+
+    .nf-desc {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ml-color-text-secondary, #4b505b);
+    }
+
+    .nf-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+  </style>
 </head>
-<body>
-  <main class="ml-main" style="display:grid;place-items:center;padding:48px 20px;">
-    <div class="ml-prose-card" style="max-width:460px;text-align:center;">
-      <span class="ml-badge">404</span>
-      <h1 style="margin:12px 0 8px;font-size:26px;">Page not found</h1>
-      <p style="margin:0 0 20px;color:var(--ml-ink-secondary);">
-        The page you requested does not exist on Motion Lab. Return to the main gallery or explore components and Skill &amp; MCP docs.
+<body class="hf-body">
+  <header id="hf-header"></header>
+
+  <main class="nf-main">
+    <section class="nf-box" aria-label="404 页面未找到">
+      <span class="nf-code">404 · NOT FOUND</span>
+      <h1 class="nf-h1">没有找到这个页面</h1>
+      <p class="nf-desc">
+        你访问的路径在 K motion 上不存在或已迁移。可以直接返回首页、浏览组件与动效画廊，或按 ⌘K 检索全部 74 项交互作品。
       </p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <a class="ml-btn ml-btn-primary" href="./index.html">Motion Studies</a>
-        <a class="ml-btn" href="./components.html">Components</a>
-        <a class="ml-btn" href="./ai.html">Skill &amp; MCP</a>
+      <div class="nf-actions">
+        <a class="hf-btn hf-btn--primary" href="./index.html" data-nf-path="index.html">返回首页</a>
+        <a class="hf-btn" href="./components.html" data-nf-path="components.html">组件画廊</a>
+        <a class="hf-btn" href="./studies.html" data-nf-path="studies.html">动效研究</a>
+        <button type="button" class="hf-btn hf-btn--ghost" id="nf-open-search">全局检索 ⌘K</button>
       </div>
-    </div>
+    </section>
   </main>
-  <script src="./assets/js/app.js?v=2.0.0"></script>
+
+  <footer id="hf-footer"></footer>
+
+  <script>
+    (function () {
+      "use strict";
+      const base = window.__km404Base || (window.location.pathname.startsWith("/motion-lab/") ? "/motion-lab/" : "/");
+      document.querySelectorAll("[data-nf-path]").forEach((a) => {
+        a.setAttribute("href", base + a.getAttribute("data-nf-path"));
+      });
+      const s = document.createElement("script");
+      s.src = base + "assets/js/site-shell.js";
+      s.onload = () => {
+        const HF = window.KMotionSite;
+        if (!HF) return;
+        HF.mountShell("");
+        document.getElementById("nf-open-search")?.addEventListener("click", (e) => {
+          HF.openCmdPalette(e.currentTarget);
+        });
+      };
+      document.body.appendChild(s);
+    })();
+  </script>
 </body>
 </html>

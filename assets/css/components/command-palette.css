@@ -1,0 +1,1477 @@
+/* Motion Lab Component — Command Palette (Production V3 · Phase 05A Wave 1A)
+ * Restrained architectural command interface with bilingual fuzzy search,
+ * nested submenu drill-down, async success/error feedback, unified 16px icons,
+ * airy keycaps, WCAG AA group/description contrast, and clean scrim depth.
+ */
+
+/* ==========================================================================
+ * 1. THEME TOKENS & SURFACE VARIABLES (Light Default + Dark + Scoped Overrides)
+ * ========================================================================== */
+.uiw-cmd-scope,
+.ml-cmd-overlay,
+.ml-cmd,
+.ml-cmd-toast-wrap,
+.ml-res-app {
+  /* @ml-local-token: Command Palette surface, rim, scrim & elevation tokens (Light) */
+  --cmd-surface: #ffffff;
+  --cmd-surface-foot: #fafbfc;
+  --cmd-border: rgba(20, 22, 26, 0.13);
+  --cmd-border-subtle: rgba(20, 22, 26, 0.08);
+  --cmd-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --cmd-shadow:
+    0 20px 44px -16px rgba(15, 18, 26, 0.18),
+    0 4px 12px -2px rgba(15, 18, 26, 0.07),
+    0 0 0 1px rgba(20, 22, 26, 0.04);
+  --cmd-shadow-inline:
+    0 10px 28px -12px rgba(15, 18, 26, 0.11),
+    0 2px 6px rgba(15, 18, 26, 0.04);
+  --cmd-scrim: rgba(15, 18, 26, 0.22);
+
+  /* @ml-local-token: WCAG AA typography hierarchy (Light: muted >= 5.9:1 on surface & active fill) */
+  --cmd-ink: #14161a;
+  --cmd-ink-secondary: #2f3542;
+  --cmd-ink-muted: #535b6b;
+  --cmd-placeholder: #626b7c;
+  --cmd-icon: #535b6b;
+  --cmd-icon-active: #14161a;
+
+  /* @ml-local-token: Restrained active row highlight & accent tokens (Light) */
+  --cmd-row-active: rgba(20, 22, 26, 0.055);
+  --cmd-row-hover: rgba(20, 22, 26, 0.032);
+  --cmd-accent: #1d4ed8;
+  --cmd-accent-soft: rgba(29, 78, 216, 0.085);
+  --cmd-accent-border: rgba(29, 78, 216, 0.22);
+
+  /* @ml-local-token: Lighter airy keyboard keycaps (Light) */
+  --cmd-kbd-bg: rgba(20, 22, 26, 0.045);
+  --cmd-kbd-border: rgba(20, 22, 26, 0.09);
+  --cmd-kbd-ink: #474f5e;
+
+  /* @ml-local-token: Execution status & toast feedback tokens (Light) */
+  --cmd-success-bg: #eefaf4;
+  --cmd-success-border: rgba(10, 124, 86, 0.24);
+  --cmd-success-ink: #0a6e4c;
+  --cmd-error-bg: #fef2f2;
+  --cmd-error-border: rgba(200, 30, 30, 0.24);
+  --cmd-error-ink: #b91c1c;
+  --cmd-toast-bg: #14161a;
+  --cmd-toast-ink: #f8fafc;
+  --cmd-toast-muted: #93c5fd;
+  --cmd-toast-success: #6ee7b7;
+  --cmd-toast-error: #fca5a5;
+
+  /* @ml-local-token: Configurable motion durations & easing synced from Playground */
+  --cmd-open-dur: 200ms;
+  --cmd-close-dur: 140ms;
+  --cmd-sub-dur: 180ms;
+  --cmd-ease: var(--ml-ease-smooth-out);
+
+  /* @ml-local-token: Resource Lab in-context workspace tokens (Light) */
+  --res-bg: #ffffff;
+  --res-side-bg: #fafbfd;
+  --res-card-bg: #ffffff;
+  --res-thumb-bg: #f4f5f8;
+  --res-thumb-border: #e6e9f0;
+  --res-trigger-bg: #fafbfd;
+  --res-item-active: #eceff5;
+}
+
+html[data-theme="dark"] .uiw-cmd-scope,
+html[data-theme="dark"] .ml-cmd-overlay,
+html[data-theme="dark"] .ml-cmd,
+html[data-theme="dark"] .ml-cmd-toast-wrap,
+html[data-theme="dark"] .ml-res-app,
+[data-ml-theme="dark"] .uiw-cmd-scope,
+[data-ml-theme="dark"] .ml-cmd-overlay,
+[data-ml-theme="dark"] .ml-cmd,
+[data-ml-theme="dark"] .ml-cmd-toast-wrap,
+[data-ml-theme="dark"] .ml-res-app,
+.ml-cmd-overlay[data-ml-theme="dark"],
+.ml-cmd-overlay[data-ml-theme="dark"] .ml-cmd,
+.ml-cmd-toast-wrap[data-ml-theme="dark"] {
+  /* @ml-local-token: Command Palette surface, rim, scrim & elevation tokens (Dark) */
+  --cmd-surface: #161920;
+  --cmd-surface-foot: #12151b;
+  --cmd-border: rgba(255, 255, 255, 0.12);
+  --cmd-border-subtle: rgba(255, 255, 255, 0.08);
+  --cmd-rim: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --cmd-shadow:
+    0 24px 56px -14px rgba(0, 0, 0, 0.72),
+    0 4px 14px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  --cmd-shadow-inline:
+    0 14px 36px -14px rgba(0, 0, 0, 0.62),
+    0 2px 8px rgba(0, 0, 0, 0.36);
+  --cmd-scrim: rgba(0, 0, 0, 0.56);
+
+  /* @ml-local-token: WCAG AA typography hierarchy (Dark: muted >= 5.5:1 on surface & active fill) */
+  --cmd-ink: #f3f5f9;
+  --cmd-ink-secondary: #cfd5e2;
+  --cmd-ink-muted: #9da6b8;
+  --cmd-placeholder: #9099ac;
+  --cmd-icon: #9da6b8;
+  --cmd-icon-active: #f3f5f9;
+
+  /* @ml-local-token: Restrained active row highlight & accent tokens (Dark) */
+  --cmd-row-active: rgba(255, 255, 255, 0.08);
+  --cmd-row-hover: rgba(255, 255, 255, 0.045);
+  --cmd-accent: #7aa0ff;
+  --cmd-accent-soft: rgba(122, 160, 255, 0.14);
+  --cmd-accent-border: rgba(122, 160, 255, 0.30);
+
+  /* @ml-local-token: Lighter airy keyboard keycaps (Dark) */
+  --cmd-kbd-bg: rgba(255, 255, 255, 0.06);
+  --cmd-kbd-border: rgba(255, 255, 255, 0.10);
+  --cmd-kbd-ink: #b4bccd;
+
+  /* @ml-local-token: Execution status & toast feedback tokens (Dark) */
+  --cmd-success-bg: rgba(52, 211, 153, 0.12);
+  --cmd-success-border: rgba(52, 211, 153, 0.28);
+  --cmd-success-ink: #6ee7b7;
+  --cmd-error-bg: rgba(248, 113, 113, 0.12);
+  --cmd-error-border: rgba(248, 113, 113, 0.30);
+  --cmd-error-ink: #fca5a5;
+  --cmd-toast-bg: #222733;
+  --cmd-toast-ink: #f3f5f9;
+  --cmd-toast-muted: #93c5fd;
+  --cmd-toast-success: #6ee7b7;
+  --cmd-toast-error: #fca5a5;
+
+  /* @ml-local-token: Resource Lab in-context workspace tokens (Dark) */
+  --res-bg: #12151b;
+  --res-side-bg: #161920;
+  --res-card-bg: #181c24;
+  --res-thumb-bg: #1f2430;
+  --res-thumb-border: rgba(255, 255, 255, 0.08);
+  --res-trigger-bg: #1b202a;
+  --res-item-active: rgba(255, 255, 255, 0.08);
+}
+
+[data-ml-theme="light"] .uiw-cmd-scope,
+[data-ml-theme="light"] .ml-cmd-overlay,
+[data-ml-theme="light"] .ml-cmd,
+[data-ml-theme="light"] .ml-cmd-toast-wrap,
+[data-ml-theme="light"] .ml-res-app,
+.ml-cmd-overlay[data-ml-theme="light"],
+.ml-cmd-overlay[data-ml-theme="light"] .ml-cmd,
+.ml-cmd-toast-wrap[data-ml-theme="light"] {
+  /* @ml-local-token: Explicit nested Light scope overrides */
+  --cmd-surface: #ffffff;
+  --cmd-surface-foot: #fafbfc;
+  --cmd-border: rgba(20, 22, 26, 0.13);
+  --cmd-border-subtle: rgba(20, 22, 26, 0.08);
+  --cmd-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --cmd-shadow:
+    0 20px 44px -16px rgba(15, 18, 26, 0.18),
+    0 4px 12px -2px rgba(15, 18, 26, 0.07),
+    0 0 0 1px rgba(20, 22, 26, 0.04);
+  --cmd-shadow-inline:
+    0 10px 28px -12px rgba(15, 18, 26, 0.11),
+    0 2px 6px rgba(15, 18, 26, 0.04);
+  --cmd-scrim: rgba(15, 18, 26, 0.22);
+  --cmd-ink: #14161a;
+  --cmd-ink-secondary: #2f3542;
+  --cmd-ink-muted: #535b6b;
+  --cmd-placeholder: #626b7c;
+  --cmd-icon: #535b6b;
+  --cmd-icon-active: #14161a;
+  --cmd-row-active: rgba(20, 22, 26, 0.055);
+  --cmd-row-hover: rgba(20, 22, 26, 0.032);
+  --cmd-accent: #1d4ed8;
+  --cmd-accent-soft: rgba(29, 78, 216, 0.085);
+  --cmd-accent-border: rgba(29, 78, 216, 0.22);
+  --cmd-kbd-bg: rgba(20, 22, 26, 0.045);
+  --cmd-kbd-border: rgba(20, 22, 26, 0.09);
+  --cmd-kbd-ink: #474f5e;
+  --cmd-success-bg: #eefaf4;
+  --cmd-success-border: rgba(10, 124, 86, 0.24);
+  --cmd-success-ink: #0a6e4c;
+  --cmd-error-bg: #fef2f2;
+  --cmd-error-border: rgba(200, 30, 30, 0.24);
+  --cmd-error-ink: #b91c1c;
+  /* @ml-local-token: Explicit nested Light scope Resource Lab tokens */
+  --res-bg: #ffffff;
+  --res-side-bg: #fafbfd;
+  --res-card-bg: #ffffff;
+  --res-thumb-bg: #f4f5f8;
+  --res-thumb-border: #e6e9f0;
+  --res-trigger-bg: #fafbfd;
+  --res-item-active: #eceff5;
+}
+
+/* ==========================================================================
+ * 2. PREVIEW STAGE WRAPPER (1:1 Component Preview & Gallery Adaptation)
+ * ========================================================================== */
+.uiw-cmd-scope {
+  width: 100%;
+  max-width: 540px;
+  min-width: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: var(--ml-font-sans);
+  container-type: inline-size;
+  container-name: cmd;
+}
+
+.uiw-cmd-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.uiw-cmd-trigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--cmd-border);
+  background: var(--cmd-surface);
+  color: var(--cmd-ink);
+  font-family: var(--ml-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(20, 22, 26, 0.04);
+  transition:
+    background-color 140ms var(--ml-ease-smooth-out),
+    border-color 140ms var(--ml-ease-smooth-out),
+    color 140ms var(--ml-ease-smooth-out);
+}
+
+.uiw-cmd-trigger:hover {
+  border-color: var(--ml-color-border-strong);
+  background: var(--cmd-surface-foot);
+}
+
+.uiw-cmd-trigger:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+.uiw-cmd-trigger svg {
+  width: 15px;
+  height: 15px;
+  color: var(--cmd-icon);
+  flex: none;
+}
+
+.uiw-cmd-meta-pill {
+  font-size: 12px;
+  color: var(--cmd-ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.uiw-cmd-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ml-r-full);
+  background: var(--ml-color-success);
+  flex: none;
+}
+
+.uiw-cmd-dot.is-off {
+  background: var(--cmd-ink-muted);
+}
+
+/* Gallery compact adaptation inside components.html cards */
+.ml-comp-stage .uiw-cmd-scope {
+  max-width: 484px;
+  gap: 8px;
+}
+
+.ml-comp-stage .cmd-body {
+  max-height: 248px;
+}
+
+/* ==========================================================================
+ * 3. MODAL SCRIM & ASYMMETRIC OPEN/CLOSE TRANSITION
+ * ========================================================================== */
+.ml-cmd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ml-z-dialog);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(12vh, 88px) 12px 24px;
+  background: var(--cmd-scrim);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity var(--cmd-close-dur) var(--ml-ease-out),
+    visibility var(--cmd-close-dur) var(--ml-ease-out);
+}
+
+.ml-cmd-overlay.is-scoped {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  padding: 58px 16px 18px;
+}
+
+.ml-cmd-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transition:
+    opacity var(--cmd-open-dur) var(--cmd-ease),
+    visibility 0ms linear;
+}
+
+.ml-cmd-overlay .ml-cmd {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: 50% 0%;
+  transition:
+    opacity var(--cmd-close-dur) var(--ml-ease-out),
+    transform var(--cmd-close-dur) var(--ml-ease-out);
+  will-change: opacity, transform;
+}
+
+.ml-cmd-overlay.is-open .ml-cmd {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity var(--cmd-open-dur) var(--cmd-ease),
+    transform var(--cmd-open-dur) var(--cmd-ease);
+}
+
+/* ==========================================================================
+ * 4. COMMAND PALETTE CORE PANEL
+ * ========================================================================== */
+.ml-cmd {
+  position: relative;
+  width: min(540px, 100%);
+  max-width: 100%;
+  background: var(--cmd-surface);
+  color: var(--cmd-ink);
+  border: 1px solid var(--cmd-border);
+  border-radius: 14px;
+  box-shadow: var(--cmd-rim), var(--cmd-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: var(--ml-font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.ml-cmd.is-inline {
+  box-shadow: var(--cmd-rim), var(--cmd-shadow-inline);
+}
+
+/* Header & Search Combobox */
+.cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--cmd-border-subtle);
+  flex: none;
+}
+
+.cmd-head-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--cmd-icon);
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.cmd-head-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+/* Submenu Back Button & Breadcrumb Path */
+.cmd-nav-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  max-width: 52%;
+}
+
+.cmd-back-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px 0 6px;
+  border-radius: 6px;
+  border: 1px solid var(--cmd-accent-border);
+  background: var(--cmd-accent-soft);
+  color: var(--cmd-accent);
+  font-family: var(--ml-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 100%;
+  transition:
+    background-color 140ms var(--ml-ease-smooth-out),
+    border-color 140ms var(--ml-ease-smooth-out),
+    color 140ms var(--ml-ease-smooth-out);
+}
+
+.cmd-back-btn:hover {
+  background: var(--cmd-row-active);
+  border-color: var(--cmd-accent);
+}
+
+.cmd-back-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+.cmd-back-btn svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  display: block;
+}
+
+.cmd-crumb-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmd-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: var(--ml-font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cmd-ink);
+  padding: 2px 0;
+}
+
+.cmd-input::placeholder {
+  color: var(--cmd-placeholder);
+}
+
+.cmd-head-icon[hidden],
+.cmd-nav-trail[hidden],
+.cmd-clear-btn[hidden],
+.cmd-status-banner[hidden] {
+  display: none !important;
+}
+
+.cmd-clear-btn {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--cmd-ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition:
+    background-color 120ms var(--ml-ease-smooth-out),
+    color 120ms var(--ml-ease-smooth-out);
+}
+
+.cmd-clear-btn:hover {
+  background: var(--cmd-row-active);
+  color: var(--cmd-ink);
+}
+
+.cmd-clear-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 1px;
+}
+
+.cmd-clear-btn svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.cmd-esc-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cmd-esc-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+/* Lighter Airy Keycaps */
+.cmd-kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.cmd-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-family: var(--ml-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--cmd-kbd-ink);
+  background: var(--cmd-kbd-bg);
+  border: 1px solid var(--cmd-kbd-border);
+  border-radius: 5px;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* Inline Async Status / Success / Error Banner */
+.cmd-status-banner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--cmd-border-subtle);
+  font-size: 12.5px;
+  line-height: 1.38;
+  flex: none;
+}
+
+.cmd-status-banner[hidden] {
+  display: none;
+}
+
+.cmd-status-banner.is-running {
+  background: var(--cmd-accent-soft);
+  color: var(--cmd-accent);
+  border-bottom-color: var(--cmd-accent-border);
+}
+
+.cmd-status-banner.is-success {
+  background: var(--cmd-success-bg);
+  color: var(--cmd-success-ink);
+  border-bottom-color: var(--cmd-success-border);
+}
+
+.cmd-status-banner.is-error {
+  background: var(--cmd-error-bg);
+  color: var(--cmd-error-ink);
+  border-bottom-color: var(--cmd-error-border);
+}
+
+.cmd-status-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.cmd-status-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-status-detail {
+  font-family: var(--ml-font-mono);
+  font-size: 11px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.cmd-status-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.cmd-banner-btn {
+  appearance: none;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: var(--ml-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 120ms var(--ml-ease-smooth-out),
+    opacity 120ms var(--ml-ease-smooth-out);
+}
+
+.cmd-banner-btn:hover {
+  background: rgba(20, 22, 26, 0.06);
+}
+
+.cmd-banner-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 1px;
+}
+
+.cmd-spinner {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: inline-block;
+  animation: cmdSpin 760ms linear infinite;
+}
+
+@keyframes cmdSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Command List Viewport */
+.cmd-body {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 8px 10px;
+  max-height: 366px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmd-body.is-scrolled-top {
+  box-shadow: inset 0 8px 10px -8px rgba(15, 18, 26, 0.14);
+}
+
+.cmd-status-banner:not([hidden]) + .cmd-body {
+  max-height: 326px;
+}
+
+html[data-theme="dark"] .cmd-body.is-scrolled-top,
+[data-ml-theme="dark"] .cmd-body.is-scrolled-top {
+  box-shadow: inset 0 8px 10px -8px rgba(0, 0, 0, 0.45);
+}
+
+.cmd-body.is-slide-forward {
+  animation: cmdSlideForward var(--cmd-sub-dur) var(--cmd-ease);
+}
+
+.cmd-body.is-slide-back {
+  animation: cmdSlideBack var(--cmd-sub-dur) var(--cmd-ease);
+}
+
+@keyframes cmdSlideForward {
+  from {
+    opacity: 0.55;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cmdSlideBack {
+  from {
+    opacity: 0.55;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.cmd-group {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--cmd-ink-muted);
+  padding: 7px 10px 4px;
+  user-select: none;
+}
+
+.cmd-group:first-child {
+  padding-top: 4px;
+}
+
+/* Command Row */
+.cmd-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 38px;
+  padding: 7px 10px 7px 12px;
+  border-radius: var(--ml-r-8);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--cmd-ink-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 130ms var(--ml-ease-smooth-out),
+    color 130ms var(--ml-ease-smooth-out);
+}
+
+.cmd-row::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  bottom: 7px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color 130ms var(--ml-ease-smooth-out);
+}
+
+.cmd-row:hover:not(.is-disabled):not(.is-active) {
+  background: var(--cmd-row-hover);
+  color: var(--cmd-ink);
+}
+
+.cmd-row.is-active {
+  background: var(--cmd-row-active);
+  color: var(--cmd-ink);
+}
+
+.cmd-row.is-active::before {
+  background: var(--cmd-accent);
+}
+
+.cmd-row.is-active .cmd-row-name {
+  font-weight: 500;
+}
+
+.cmd-row.is-active .cmd-row-icon {
+  color: var(--cmd-icon-active);
+}
+
+.cmd-row.is-disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.cmd-row-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cmd-row-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--cmd-icon);
+  flex: none;
+  display: grid;
+  place-items: center;
+  transition: color 130ms var(--ml-ease-smooth-out);
+}
+
+.cmd-row-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.cmd-row-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cmd-row-name {
+  color: inherit;
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-row-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--cmd-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1 999 0;
+  min-width: 0;
+}
+
+.cmd-row-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.cmd-row-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--cmd-ink-muted);
+  display: grid;
+  place-items: center;
+}
+
+.cmd-row-chevron svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.cmd-row-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--cmd-ink-muted);
+  white-space: nowrap;
+}
+
+/* Fuzzy Match Highlight */
+mark.cmd-hl {
+  background: transparent;
+  color: var(--cmd-accent);
+  font-weight: 600;
+  padding: 0;
+}
+
+/* Empty Result State */
+.cmd-empty {
+  padding: 28px 20px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 7px;
+}
+
+.cmd-empty-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--cmd-border-subtle);
+  background: var(--cmd-surface-foot);
+  color: var(--cmd-ink-muted);
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+}
+
+.cmd-empty-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.cmd-empty-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--cmd-ink);
+  word-break: break-word;
+}
+
+.cmd-empty-sub {
+  font-size: 12.5px;
+  color: var(--cmd-ink-muted);
+  max-width: 320px;
+  line-height: 1.45;
+}
+
+.cmd-empty-btn {
+  appearance: none;
+  margin-top: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--cmd-border);
+  background: var(--cmd-surface);
+  color: var(--cmd-ink);
+  font-family: var(--ml-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--ml-ease-smooth-out),
+    border-color 140ms var(--ml-ease-smooth-out);
+}
+
+.cmd-empty-btn:hover {
+  background: var(--cmd-row-active);
+  border-color: var(--ml-color-border-strong);
+}
+
+.cmd-empty-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+/* Footer Hints */
+.cmd-foot {
+  padding: 8px 14px;
+  background: var(--cmd-surface-foot);
+  border-top: 1px solid var(--cmd-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--cmd-ink-muted);
+  flex: none;
+}
+
+.cmd-foot-count {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-foot-hints {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.cmd-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+ * 5. POST-EXECUTION TOAST FEEDBACK
+ * ========================================================================== */
+.ml-cmd-toast-wrap {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: var(--ml-z-toast);
+  max-width: min(390px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.ml-cmd-toast-wrap.is-scoped {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 35;
+  max-width: calc(100% - 28px);
+}
+
+.ml-cmd-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: var(--cmd-toast-bg);
+  color: var(--cmd-toast-ink);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.36);
+  font-family: var(--ml-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.38;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 160ms var(--ml-ease-smooth-out),
+    transform 160ms var(--ml-ease-smooth-out);
+}
+
+.ml-cmd-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ml-cmd-toast-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ml-cmd-toast-icon {
+  flex: none;
+  font-weight: 700;
+  color: var(--cmd-toast-success);
+}
+
+.ml-cmd-toast.is-error .ml-cmd-toast-icon {
+  color: var(--cmd-toast-error);
+}
+
+.ml-cmd-toast-detail {
+  font-family: var(--ml-font-mono);
+  font-size: 11px;
+  color: var(--cmd-toast-muted);
+  white-space: nowrap;
+}
+
+.ml-cmd-toast-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border-radius: 6px;
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms var(--ml-ease-smooth-out);
+}
+
+.ml-cmd-toast-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ==========================================================================
+ * 6. IN CONTEXT: RESOURCE LAB · LIBRARY WORKSPACE (mountContext)
+ * ========================================================================== */
+.ml-res-app {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  min-height: 540px;
+  margin: 0 auto;
+  background: var(--res-bg);
+  color: var(--cmd-ink);
+  border: 1px solid var(--cmd-border);
+  border-radius: var(--ml-r-12);
+  box-shadow: var(--cmd-shadow-inline);
+  display: grid;
+  grid-template-columns: minmax(0, 204px) minmax(0, 1fr);
+  overflow: hidden;
+  font-family: var(--ml-font-sans);
+  container-type: inline-size;
+  container-name: resapp;
+}
+
+.ml-res-side {
+  background: var(--res-side-bg);
+  border-right: 1px solid var(--cmd-border-subtle);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ml-res-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--cmd-border-subtle);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--cmd-ink);
+}
+
+.ml-res-brand-sq {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--cmd-ink);
+  color: var(--res-bg);
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  flex: none;
+}
+
+.ml-res-section {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cmd-ink-muted);
+  padding: 10px 8px 4px;
+}
+
+.ml-res-nav-btn {
+  appearance: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-family: var(--ml-font-sans);
+  font-size: 12.5px;
+  color: var(--cmd-ink-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 130ms var(--ml-ease-smooth-out),
+    color 130ms var(--ml-ease-smooth-out);
+}
+
+.ml-res-nav-btn:hover {
+  background: var(--cmd-row-hover);
+  color: var(--cmd-ink);
+}
+
+.ml-res-nav-btn.is-active {
+  background: var(--res-item-active);
+  color: var(--cmd-ink);
+  font-weight: 500;
+}
+
+.ml-res-nav-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: -2px;
+}
+
+.ml-res-count {
+  font-family: var(--ml-font-mono);
+  font-size: 11px;
+  color: var(--cmd-ink-muted);
+}
+
+.ml-res-main {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ml-res-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--cmd-border-subtle);
+  flex-wrap: wrap;
+}
+
+.ml-res-heading {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--cmd-ink);
+}
+
+.ml-res-sub {
+  font-size: 12px;
+  color: var(--cmd-ink-muted);
+  margin-top: 2px;
+}
+
+.ml-res-trigger {
+  appearance: none;
+  height: 34px;
+  width: min(256px, 100%);
+  padding: 0 10px;
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--cmd-border);
+  background: var(--res-trigger-bg);
+  color: var(--cmd-ink-muted);
+  font-family: var(--ml-font-sans);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    border-color 140ms var(--ml-ease-smooth-out),
+    color 140ms var(--ml-ease-smooth-out),
+    background-color 140ms var(--ml-ease-smooth-out);
+}
+
+.ml-res-trigger:hover {
+  border-color: var(--ml-color-border-strong);
+  color: var(--cmd-ink);
+}
+
+.ml-res-trigger:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+.ml-res-trigger-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ml-res-trigger-left svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.ml-res-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ml-res-card {
+  appearance: none;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--cmd-border-subtle);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--res-card-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    border-color 140ms var(--ml-ease-smooth-out),
+    background-color 140ms var(--ml-ease-smooth-out);
+}
+
+.ml-res-card:hover {
+  border-color: var(--cmd-border);
+}
+
+.ml-res-card.is-selected {
+  border-color: var(--cmd-accent);
+  box-shadow: 0 0 0 2px var(--cmd-accent-soft);
+}
+
+.ml-res-card:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+.ml-res-thumb {
+  width: 100%;
+  min-width: 0;
+  height: 76px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--res-thumb-bg);
+  border: 1px solid var(--res-thumb-border);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--cmd-ink-muted);
+}
+
+.ml-res-thumb svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.ml-res-card-title {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cmd-ink);
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.ml-res-card-meta {
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--cmd-ink-muted);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+/* ==========================================================================
+ * 7. RESPONSIVE & MOBILE (375px ZERO HORIZONTAL OVERFLOW, >= 42px ROWS)
+ * ========================================================================== */
+@container resapp (max-width: 840px) {
+  .ml-res-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container resapp (max-width: 780px) {
+  .ml-res-side {
+    display: none;
+  }
+
+  .ml-res-main {
+    grid-column: 1 / -1;
+  }
+
+  .ml-res-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container resapp (max-width: 480px) {
+  .ml-res-main {
+    padding: 14px;
+  }
+
+  .ml-res-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container cmd (max-width: 440px) {
+  .cmd-row {
+    min-height: 42px;
+    padding: 9px 10px 9px 12px;
+  }
+
+  .cmd-row-sub {
+    display: none;
+  }
+
+  .cmd-foot-hints .cmd-hint:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .ml-cmd-overlay {
+    padding: 16px 12px 20px;
+  }
+
+  .ml-cmd-overlay.is-scoped {
+    padding: 12px;
+  }
+
+  .ml-cmd {
+    width: calc(100vw - 24px);
+    max-width: 100%;
+  }
+
+  .ml-cmd.is-inline,
+  .ml-cmd-overlay.is-scoped .ml-cmd {
+    width: 100%;
+  }
+
+  .cmd-head {
+    min-height: 48px;
+    padding: 10px 12px;
+  }
+
+  .cmd-body {
+    max-height: 326px;
+  }
+
+  .cmd-row {
+    min-height: 44px;
+    padding: 9px 10px 9px 12px;
+  }
+
+  .cmd-row-sub,
+  .cmd-row-right .cmd-kbd-group {
+    display: none;
+  }
+
+  .ml-cmd.is-inline .cmd-esc-btn {
+    display: none;
+  }
+
+  .cmd-foot {
+    padding: 8px 12px;
+  }
+
+  .cmd-foot-hints {
+    display: none;
+  }
+
+  .ml-res-app {
+    grid-template-columns: 1fr;
+    min-height: 480px;
+  }
+
+  .ml-res-side {
+    display: none;
+  }
+
+  .ml-res-main {
+    padding: 14px;
+  }
+
+  .ml-res-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+ * 8. REDUCED MOTION GUARD (OS Preference & Motion Lab Toggle)
+ * ========================================================================== */
+.ml-reduced-motion .ml-cmd-overlay,
+.ml-reduced-motion .ml-cmd,
+.ml-reduced-motion .ml-cmd *,
+.ml-reduced-motion .ml-cmd-toast,
+.ml-reduced-motion .ml-res-app * {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-cmd-overlay,
+  .ml-cmd,
+  .ml-cmd *,
+  .ml-cmd-toast,
+  .ml-res-app * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

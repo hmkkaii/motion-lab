@@ -1,0 +1,653 @@
+{
+  "name": "Motion Lab Design System",
+  "version": "1.0.0",
+  "namespace": "--ml-",
+  "sourceOfTruth": "design-system/tokens.json",
+  "generatedCss": "assets/css/tokens.generated.css",
+  "primitivesCss": "assets/css/primitives.css",
+  "primitivesJs": "assets/js/primitives.js",
+  "architecture": {
+    "tiers": [
+      "primitive",
+      "semantic",
+      "component"
+    ],
+    "domains": {
+      "systemUI": {
+        "description": "Site shell, navigation, galleries, detail pages, parameter workbenches, and shared 18 primitives. Must strictly consume Design System V1 tokens and primitives.",
+        "strictCompliance": true
+      },
+      "expressiveUI": {
+        "description": "Original showcase components, motion studies, editorial galleries, and visual craft experiments. Free to vary palette, geometry, material, and typography via documented local CSS variables (`/* @ml-local-token: <reason> */`). Must still preserve usability, contrast, keyboard/reduced-motion accessibility, and code quality.",
+        "allowLocalTokens": true,
+        "requireDesignReason": true
+      }
+    }
+  },
+  "foundations": {
+    "spacing": {
+      "--ml-space-0": "0px",
+      "--ml-space-0_5": "2px",
+      "--ml-space-1": "4px",
+      "--ml-space-2": "8px",
+      "--ml-space-3": "12px",
+      "--ml-space-4": "16px",
+      "--ml-space-5": "20px",
+      "--ml-space-6": "24px",
+      "--ml-space-8": "32px",
+      "--ml-space-10": "40px",
+      "--ml-space-12": "48px",
+      "--ml-space-16": "64px",
+      "--ml-space-20": "80px",
+      "--ml-space-24": "96px"
+    },
+    "semanticSpacing": {
+      "--ml-space-control-gap": "8px",
+      "--ml-space-control-x": "12px",
+      "--ml-space-card-pad": "20px",
+      "--ml-space-group-gap": "16px",
+      "--ml-space-section-gap": "32px",
+      "--ml-space-page-x": "24px"
+    },
+    "radius": {
+      "--ml-r-0": "0px",
+      "--ml-r-4": "4px",
+      "--ml-r-8": "8px",
+      "--ml-r-12": "12px",
+      "--ml-r-16": "16px",
+      "--ml-r-20": "20px",
+      "--ml-r-24": "24px",
+      "--ml-r-32": "32px",
+      "--ml-r-full": "9999px"
+    },
+    "semanticRadius": {
+      "--ml-radius-control": "8px",
+      "--ml-radius-input": "8px",
+      "--ml-radius-card": "16px",
+      "--ml-radius-panel": "20px",
+      "--ml-radius-sheet": "24px",
+      "--ml-radius-pill": "9999px"
+    },
+    "concentricRadiusFormula": "innerRadius = max(2px, outerRadius - insetPadding)",
+    "typography": {
+      "display": {
+        "size": "clamp(32px, 4.2vw, 48px)",
+        "weight": "700",
+        "lineHeight": "1.08",
+        "tracking": "-0.035em",
+        "family": "sans",
+        "use": "Page hero headlines and primary editorial titles"
+      },
+      "h1": {
+        "size": "clamp(26px, 3vw, 36px)",
+        "weight": "700",
+        "lineHeight": "1.14",
+        "tracking": "-0.03em",
+        "family": "sans",
+        "use": "Detail page headers and section hero titles"
+      },
+      "h2": {
+        "size": "22px",
+        "weight": "600",
+        "lineHeight": "1.24",
+        "tracking": "-0.022em",
+        "family": "sans",
+        "use": "Major module and documentation section headings"
+      },
+      "h3": {
+        "size": "17px",
+        "weight": "600",
+        "lineHeight": "1.3",
+        "tracking": "-0.018em",
+        "family": "sans",
+        "use": "Subsection titles and dialog headers"
+      },
+      "title": {
+        "size": "15px",
+        "weight": "600",
+        "lineHeight": "1.35",
+        "tracking": "-0.015em",
+        "family": "sans",
+        "use": "Card headers, panel headers, and list item titles"
+      },
+      "body": {
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "1.58",
+        "tracking": "0em",
+        "family": "sans",
+        "use": "Default UI copy, descriptions, and multilingual prose (14-15px comfortable for Latin + CJK)"
+      },
+      "label": {
+        "size": "13px",
+        "weight": "500",
+        "lineHeight": "1.35",
+        "tracking": "-0.005em",
+        "family": "sans",
+        "use": "Buttons, form labels, tabs, navigation links, and interactive controls"
+      },
+      "caption": {
+        "size": "12px",
+        "weight": "500",
+        "lineHeight": "1.42",
+        "tracking": "0.01em",
+        "family": "sans",
+        "use": "Helper text, metadata, badges, and timestamps (never below 11px for legibility)"
+      },
+      "numeric": {
+        "size": "28px",
+        "weight": "600",
+        "lineHeight": "1.05",
+        "tracking": "-0.03em",
+        "family": "sans",
+        "tabularNums": true,
+        "use": "KPI readouts, dials, timers, and animated counters (strict tabular-nums)"
+      },
+      "code": {
+        "size": "12px",
+        "weight": "500",
+        "lineHeight": "1.55",
+        "tracking": "0em",
+        "family": "mono",
+        "tabularNums": true,
+        "use": "Token identifiers, code blocks, specs, and parameter readouts"
+      }
+    },
+    "fontFamily": {
+      "sans": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+      "mono": "\"Roboto Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", monospace"
+    },
+    "layout": {
+      "containerMax": "1280px",
+      "proseMax": "780px",
+      "headerHeight": "64px",
+      "sidebarWidth": "320px",
+      "cardMinWidth": "300px",
+      "bpMobile": "680px",
+      "bpTablet": "860px",
+      "bpDesktop": "1060px"
+    },
+    "icon": {
+      "sizeXs": "14px",
+      "sizeSm": "16px",
+      "sizeMd": "20px",
+      "sizeLg": "24px",
+      "strokeThin": "1.5",
+      "strokeBase": "1.75",
+      "strokeBold": "2"
+    },
+    "motion": {
+      "scale": "1",
+      "durations": {
+        "instant": "80ms",
+        "quick": "150ms",
+        "base": "250ms",
+        "slow": "420ms",
+        "deliberate": "550ms",
+        "stagger": "40ms"
+      },
+      "easings": {
+        "smoothOut": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "out": "cubic-bezier(0, 0, 0.2, 1)",
+        "inOut": "cubic-bezier(0.42, 0, 0.58, 1)",
+        "bounce": "cubic-bezier(0.34, 1.36, 0.64, 1)",
+        "pop": "cubic-bezier(0.34, 1.96, 0.64, 1)",
+        "bounceStrong": "cubic-bezier(0.34, 3.85, 0.64, 1)"
+      },
+      "springs": {
+        "snappy": {
+          "stiffness": 420,
+          "damping": 32,
+          "mass": 1,
+          "approxCss": "cubic-bezier(0.22, 1, 0.36, 1)"
+        },
+        "tactile": {
+          "stiffness": 340,
+          "damping": 22,
+          "mass": 1,
+          "approxCss": "cubic-bezier(0.34, 1.36, 0.64, 1)"
+        },
+        "gentle": {
+          "stiffness": 220,
+          "damping": 26,
+          "mass": 1,
+          "approxCss": "cubic-bezier(0.25, 0.9, 0.35, 1)"
+        }
+      },
+      "translate": {
+        "xs": "4px",
+        "sm": "8px",
+        "md": "16px"
+      },
+      "scaleTransform": {
+        "press": "0.97",
+        "dialogEnter": "0.96",
+        "hoverLift": "1.02"
+      },
+      "opacity": {
+        "hidden": "0",
+        "muted": "0.52",
+        "visible": "1"
+      },
+      "zIndex": {
+        "base": "1",
+        "sticky": "40",
+        "popover": "60",
+        "tooltip": "70",
+        "dialog": "80",
+        "toast": "100"
+      }
+    },
+    "themes": {
+      "light": {
+        "--ml-color-bg": "#f6f5f1",
+        "--ml-color-surface": "#ffffff",
+        "--ml-color-surface-subtle": "#efeee8",
+        "--ml-color-elevated": "#ffffff",
+        "--ml-color-stage-bg": "#faf9f6",
+        "--ml-color-stage-dot": "rgba(20, 22, 26, 0.11)",
+        "--ml-color-text": "#14161a",
+        "--ml-color-text-secondary": "#4b505b",
+        "--ml-color-text-muted": "#5f6572",
+        "--ml-color-border": "rgba(20, 22, 26, 0.12)",
+        "--ml-color-border-strong": "rgba(20, 22, 26, 0.22)",
+        "--ml-color-accent": "#2257f2",
+        "--ml-color-accent-hover": "#1a47d1",
+        "--ml-color-accent-soft": "rgba(34, 87, 242, 0.10)",
+        "--ml-color-accent-contrast": "#ffffff",
+        "--ml-color-success": "#0a7c56",
+        "--ml-color-success-soft": "rgba(10, 124, 86, 0.11)",
+        "--ml-color-warning": "#a15307",
+        "--ml-color-warning-soft": "rgba(161, 83, 7, 0.12)",
+        "--ml-color-error": "#c81e1e",
+        "--ml-color-error-soft": "rgba(200, 30, 30, 0.10)",
+        "--ml-color-focus": "#2257f2",
+        "--ml-color-focus-ring": "rgba(34, 87, 242, 0.24)",
+        "--ml-color-disabled-bg": "#efeee8",
+        "--ml-color-disabled-text": "#5f6572",
+        "--ml-color-disabled-border": "rgba(20, 22, 26, 0.08)",
+        "--ml-color-scrim": "rgba(14, 16, 20, 0.42)",
+        "--ml-material-translucent-bg": "rgba(246, 245, 241, 0.84)",
+        "--ml-material-translucent-blur": "14px",
+        "--ml-specular-rim": "inset 0 1px 0 rgba(255, 255, 255, 0.72)",
+        "--ml-elevation-sm": "0 1px 2px rgba(20, 22, 26, 0.05)",
+        "--ml-elevation-md": "0 8px 28px -8px rgba(20, 22, 26, 0.10), 0 2px 6px rgba(20, 22, 26, 0.04)",
+        "--ml-elevation-lg": "0 22px 54px -16px rgba(20, 22, 26, 0.16), 0 4px 12px rgba(20, 22, 26, 0.06)"
+      },
+      "dark": {
+        "--ml-color-bg": "#0e1014",
+        "--ml-color-surface": "#161920",
+        "--ml-color-surface-subtle": "#1e222b",
+        "--ml-color-elevated": "#252a36",
+        "--ml-color-stage-bg": "#12151b",
+        "--ml-color-stage-dot": "rgba(255, 255, 255, 0.10)",
+        "--ml-color-text": "#f3f4f6",
+        "--ml-color-text-secondary": "#b0b6c3",
+        "--ml-color-text-muted": "#8f96a6",
+        "--ml-color-border": "rgba(255, 255, 255, 0.12)",
+        "--ml-color-border-strong": "rgba(255, 255, 255, 0.24)",
+        "--ml-color-accent": "#5e8bff",
+        "--ml-color-accent-hover": "#7aa0ff",
+        "--ml-color-accent-soft": "rgba(94, 139, 255, 0.16)",
+        "--ml-color-accent-contrast": "#0b0e14",
+        "--ml-color-success": "#34d399",
+        "--ml-color-success-soft": "rgba(52, 211, 153, 0.16)",
+        "--ml-color-warning": "#f5b041",
+        "--ml-color-warning-soft": "rgba(245, 176, 65, 0.16)",
+        "--ml-color-error": "#f87171",
+        "--ml-color-error-soft": "rgba(248, 113, 113, 0.16)",
+        "--ml-color-focus": "#7aa0ff",
+        "--ml-color-focus-ring": "rgba(122, 160, 255, 0.30)",
+        "--ml-color-disabled-bg": "#1e222b",
+        "--ml-color-disabled-text": "#8f96a6",
+        "--ml-color-disabled-border": "rgba(255, 255, 255, 0.08)",
+        "--ml-color-scrim": "rgba(0, 0, 0, 0.64)",
+        "--ml-material-translucent-bg": "rgba(14, 16, 20, 0.82)",
+        "--ml-material-translucent-blur": "14px",
+        "--ml-specular-rim": "inset 0 1px 0 rgba(255, 255, 255, 0.08)",
+        "--ml-elevation-sm": "0 1px 2px rgba(0, 0, 0, 0.35)",
+        "--ml-elevation-md": "0 10px 30px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+        "--ml-elevation-lg": "0 24px 60px -14px rgba(0, 0, 0, 0.70), 0 0 0 1px rgba(255, 255, 255, 0.08)"
+      }
+    },
+    "componentTokens": {
+      "--ml-comp-btn-height-sm": "28px",
+      "--ml-comp-btn-height-md": "36px",
+      "--ml-comp-btn-height-lg": "44px",
+      "--ml-comp-btn-radius": "var(--ml-radius-control)",
+      "--ml-comp-input-height-sm": "32px",
+      "--ml-comp-input-height-md": "36px",
+      "--ml-comp-input-height-lg": "44px",
+      "--ml-comp-input-bg": "var(--ml-color-bg)",
+      "--ml-comp-input-border": "var(--ml-color-border)",
+      "--ml-comp-card-bg": "var(--ml-color-surface)",
+      "--ml-comp-card-border": "var(--ml-color-border)",
+      "--ml-comp-card-radius": "var(--ml-radius-card)",
+      "--ml-comp-card-pad": "var(--ml-space-card-pad)",
+      "--ml-comp-badge-radius": "var(--ml-radius-pill)",
+      "--ml-comp-slider-track-h": "6px",
+      "--ml-comp-slider-thumb-size": "18px",
+      "--ml-comp-toggle-w": "40px",
+      "--ml-comp-toggle-h": "24px",
+      "--ml-comp-dialog-radius": "var(--ml-radius-panel)",
+      "--ml-comp-popover-radius": "var(--ml-r-12)",
+      "--ml-comp-tooltip-bg": "var(--ml-color-text)",
+      "--ml-comp-tooltip-text": "var(--ml-color-bg)",
+      "--ml-comp-progress-h": "6px",
+      "--ml-comp-skeleton-bg": "var(--ml-color-surface-subtle)"
+    }
+  },
+  "primitivesCount": 18,
+  "countsTowardShowcase30": false,
+  "primitives": [
+    {
+      "id": "button",
+      "name": "Button",
+      "css": ".ml-p-btn",
+      "variants": [
+        "primary",
+        "secondary",
+        "ghost",
+        "danger"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "jsFactory": "MotionLabPrimitives.createButton",
+      "useWhen": "Any clickable action, CTA, toolbar command, or form submission",
+      "avoidWhen": "Pure navigation links without action semantics (use <a> with link styling)"
+    },
+    {
+      "id": "icon-button",
+      "name": "Icon Button",
+      "css": ".ml-p-icon-btn",
+      "variants": [
+        "default",
+        "ghost",
+        "subtle"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "jsFactory": "MotionLabPrimitives.createIconButton",
+      "useWhen": "Compact symbol actions with mandatory aria-label and optional Tooltip",
+      "avoidWhen": "Ambiguous actions where icon meaning is unclear (HIG: pair with text label)"
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "css": ".ml-p-input",
+      "variants": [
+        "default",
+        "error"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "jsFactory": "MotionLabPrimitives.createInput",
+      "useWhen": "Single-line text, numeric, or token entry fields",
+      "avoidWhen": "Selection from a small fixed list (use Select or Segmented Control)"
+    },
+    {
+      "id": "search-input",
+      "name": "Search Input",
+      "css": ".ml-p-search",
+      "variants": [
+        "default"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "jsFactory": "MotionLabPrimitives.createSearchInput",
+      "useWhen": "Filtering galleries, tokens, or reference tables with clear button",
+      "avoidWhen": "Generic forms without filtering intent"
+    },
+    {
+      "id": "slider",
+      "name": "Slider",
+      "css": ".ml-p-slider",
+      "variants": [
+        "default"
+      ],
+      "sizes": [
+        "md"
+      ],
+      "jsFactory": "MotionLabPrimitives.createSlider",
+      "useWhen": "Continuous range tuning (durations, opacity, scale, angle) with tabular-nums readout",
+      "avoidWhen": "Discrete 2-4 option toggles (use Segmented Control)"
+    },
+    {
+      "id": "toggle",
+      "name": "Toggle",
+      "css": ".ml-p-toggle",
+      "variants": [
+        "default"
+      ],
+      "sizes": [
+        "md"
+      ],
+      "jsFactory": "MotionLabPrimitives.createToggle",
+      "useWhen": "Immediate binary on/off preference switches (Reduced Motion, Dark Mode)",
+      "avoidWhen": "Multi-item form selection requiring Submit (use Checkbox)"
+    },
+    {
+      "id": "checkbox",
+      "name": "Checkbox",
+      "css": ".ml-p-checkbox",
+      "variants": [
+        "default"
+      ],
+      "sizes": [
+        "md"
+      ],
+      "jsFactory": "MotionLabPrimitives.createCheckbox",
+      "useWhen": "Independent multi-select options or explicit confirmation",
+      "avoidWhen": "Mutually exclusive single choice (use Radio)"
+    },
+    {
+      "id": "radio",
+      "name": "Radio",
+      "css": ".ml-p-radio",
+      "variants": [
+        "default"
+      ],
+      "sizes": [
+        "md"
+      ],
+      "jsFactory": "MotionLabPrimitives.createRadioGroup",
+      "useWhen": "2-5 mutually exclusive choices where all options should remain visible",
+      "avoidWhen": "Compact horizontal view switchers (use Segmented Control)"
+    },
+    {
+      "id": "segmented-control",
+      "name": "Segmented Control",
+      "css": ".ml-p-segmented",
+      "variants": [
+        "default"
+      ],
+      "sizes": [
+        "sm",
+        "md"
+      ],
+      "jsFactory": "MotionLabPrimitives.createSegmentedControl",
+      "useWhen": "2-4 mutually exclusive modes/views with keyboard ArrowLeft/ArrowRight support",
+      "avoidWhen": "More than 5 choices or long labels (use Select or Tabs)"
+    },
+    {
+      "id": "select",
+      "name": "Select",
+      "css": ".ml-p-select",
+      "variants": [
+        "default"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "jsFactory": "MotionLabPrimitives.createSelect",
+      "useWhen": "Choosing one value from 5+ presets (easing curves, categories)",
+      "avoidWhen": "2-3 quick modes that benefit from instant visibility (use Segmented Control)"
+    },
+    {
+      "id": "badge",
+      "name": "Badge",
+      "css": ".ml-p-badge",
+      "variants": [
+        "neutral",
+        "accent",
+        "success",
+        "warning",
+        "error"
+      ],
+      "sizes": [
+        "sm",
+        "md"
+      ],
+      "jsFactory": "MotionLabPrimitives.createBadge",
+      "useWhen": "Concise non-interactive status, version, or category labels (always pair semantic color with clear text/glyph)",
+      "avoidWhen": "Clickable toggle chips (use Button or Segmented Control to avoid affordance confusion)"
+    },
+    {
+      "id": "tooltip",
+      "name": "Tooltip",
+      "css": ".ml-p-tooltip",
+      "variants": [
+        "default"
+      ],
+      "sizes": [
+        "sm"
+      ],
+      "jsFactory": "MotionLabPrimitives.attachTooltip",
+      "useWhen": "Supplemental label or keyboard shortcut hint on hover/focus",
+      "avoidWhen": "Essential instructions or interactive controls (touch users cannot hover)"
+    },
+    {
+      "id": "popover",
+      "name": "Popover",
+      "css": ".ml-p-popover",
+      "variants": [
+        "default",
+        "translucent"
+      ],
+      "sizes": [
+        "md"
+      ],
+      "jsFactory": "MotionLabPrimitives.createPopover",
+      "useWhen": "Source-anchored contextual panel or quick inspector triggered by a button (Escape & click-outside dismiss)",
+      "avoidWhen": "Blocking confirmation flows requiring modal scrim (use Dialog)"
+    },
+    {
+      "id": "dialog",
+      "name": "Dialog",
+      "css": ".ml-p-dialog",
+      "variants": [
+        "default"
+      ],
+      "sizes": [
+        "md"
+      ],
+      "jsFactory": "MotionLabPrimitives.createDialog",
+      "useWhen": "Focused modal task with dimming scrim, Escape dismiss, and focus restoration to trigger",
+      "avoidWhen": "Lightweight non-blocking previews or status notifications"
+    },
+    {
+      "id": "card-surface",
+      "name": "Card Surface",
+      "css": ".ml-p-card",
+      "variants": [
+        "default",
+        "subtle",
+        "elevated",
+        "bordered"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "jsFactory": "MotionLabPrimitives.createCardSurface",
+      "useWhen": "Structured content container following concentric outer/inner radius rules",
+      "avoidWhen": "Nesting 3+ bordered cards inside each other (creates box fatigue)"
+    },
+    {
+      "id": "divider",
+      "name": "Divider",
+      "css": ".ml-p-divider",
+      "variants": [
+        "horizontal",
+        "vertical",
+        "labeled"
+      ],
+      "sizes": [
+        "md"
+      ],
+      "jsFactory": "MotionLabPrimitives.createDivider",
+      "useWhen": "Subtle hairline separation where whitespace alone is insufficient",
+      "avoidWhen": "Every row in a compact list when spacing already groups items cleanly"
+    },
+    {
+      "id": "progress",
+      "name": "Progress",
+      "css": ".ml-p-progress",
+      "variants": [
+        "accent",
+        "success",
+        "warning",
+        "error"
+      ],
+      "sizes": [
+        "sm",
+        "md"
+      ],
+      "jsFactory": "MotionLabPrimitives.createProgress",
+      "useWhen": "Determinate completion indicator with ARIA role='progressbar' and tabular-nums label",
+      "avoidWhen": "Purely decorative static bars"
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "css": ".ml-p-skeleton",
+      "variants": [
+        "text",
+        "rect",
+        "circle"
+      ],
+      "sizes": [
+        "md"
+      ],
+      "jsFactory": "MotionLabPrimitives.createSkeleton",
+      "useWhen": "Low-motion loading placeholder matching final content geometry (static under reduced-motion)",
+      "avoidWhen": "Instant synchronous local renders"
+    }
+  ],
+  "agentWorkflow": [
+    "1. Read Motion Lab Design System spec (`design-system/spec.json` or MCP `get_design_system`).",
+    "2. Check the 18 reusable Primitives (`assets/css/primitives.css` & `assets/js/primitives.js`) before writing custom controls.",
+    "3. Reuse existing `--ml-*` Primitive/Semantic/Component tokens first.",
+    "4. Extend `design-system/tokens.json` only for genuine cross-component needs and regenerate via `scripts/build-design-system.py`.",
+    "5. For Expressive UI creative divergence, declare local tokens with an inline `/* @ml-local-token: <design reason> */` comment.",
+    "6. Run `python3 scripts/audit-design-system.py` and verify Light/Dark contrast & browser rendering before delivery."
+  ],
+  "localTokenExtensionProtocol": {
+    "syntax": "/* @ml-local-token: <concise visual/functional rationale> */\n--<slug>-<name>: <value>;",
+    "allowedContexts": [
+      "Original SVG illustrations and geometric plates",
+      "Artistic palette accents in Expressive UI showcase components",
+      "Calibrated motion timing/spring physics overrides",
+      "Optical/spatial geometry required by an experimental widget"
+    ],
+    "forbiddenContexts": [
+      "System UI headers, navbars, toolbars, forms, tables, or standard cards",
+      "Undocumented hardcoded spacing/color/radius drift inside shared primitives"
+    ]
+  }
+}

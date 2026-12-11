@@ -1,0 +1,296 @@
+/*
+ * Motion Lab — Wave 1C Group B Motion Studies (22–24)
+ * 22. Responsive Preview Resize · 23. Code Focus Spotlight · 24. Content Replacement Continuity
+ * Canonical Tier 2 --ml-* tokens, Light & Dark parity, --ml-speed scaling, and reduced-motion compliance.
+ */
+
+/* 22. Responsive Preview Resize */
+.st-rp-shell {
+  --s-dur: 300ms;
+  --s-ease: var(--ml-ease-smooth-out);
+  width: 100%;
+  max-width: 348px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ml-space-2);
+  font-family: var(--ml-font-sans);
+  color: var(--ml-color-text);
+}
+
+.ml-workbench-stage .st-rp-shell {
+  max-width: 468px;
+  gap: var(--ml-space-3);
+}
+
+.st-rp-stage {
+  border-radius: var(--ml-r-12);
+  background: var(--ml-color-surface-subtle);
+  border: 1px solid var(--ml-color-border);
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 168px;
+}
+
+.st-rp-frame {
+  width: 100%;
+  border-radius: var(--ml-r-8);
+  background: var(--ml-color-surface);
+  border: 1px solid var(--ml-color-border-strong);
+  box-shadow: var(--ml-elevation-sm);
+  overflow: hidden;
+  container-type: inline-size;
+  transition:
+    width calc(var(--s-dur, 300ms) * var(--ml-speed, 1)) var(--s-ease, var(--ml-ease-smooth-out)),
+    border-radius calc(var(--s-dur, 300ms) * var(--ml-speed, 1)) var(--s-ease, var(--ml-ease-smooth-out));
+}
+
+.st-rp-frame[data-bp="tablet"] {
+  width: 72%;
+  border-radius: var(--ml-r-12);
+}
+
+.st-rp-frame[data-bp="mobile"] {
+  width: 46%;
+  border-radius: var(--ml-r-16);
+}
+
+.st-rp-chrome {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--ml-color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--ml-font-mono);
+  font-size: 10px;
+  color: var(--ml-color-text-muted);
+}
+
+.st-rp-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.st-rp-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--ml-r-full);
+  background: var(--ml-color-border-strong);
+  display: block;
+}
+
+.st-rp-content {
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.st-rp-card {
+  padding: 7px 8px;
+  border-radius: var(--ml-r-8);
+  background: var(--ml-color-surface-subtle);
+  border: 1px solid var(--ml-color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.st-rp-card strong {
+  font-size: 11px;
+  color: var(--ml-color-text);
+}
+
+.st-rp-card span {
+  font-size: 10px;
+  color: var(--ml-color-text-secondary);
+}
+
+@container (max-width: 210px) {
+  .st-rp-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 23. Code Focus Spotlight */
+.st-cs-shell {
+  --s-dur: 240ms;
+  --s-dim: 0.34;
+  --s-ease: var(--ml-ease-smooth-out);
+  width: 100%;
+  max-width: 348px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ml-space-2);
+  font-family: var(--ml-font-sans);
+  color: var(--ml-color-text);
+}
+
+.ml-workbench-stage .st-cs-shell {
+  max-width: 468px;
+  gap: var(--ml-space-3);
+}
+
+.st-cs-editor {
+  position: relative;
+  border-radius: var(--ml-r-12);
+  background: var(--ml-color-surface);
+  border: 1px solid var(--ml-color-border);
+  box-shadow: var(--ml-elevation-sm);
+  padding: 8px 0;
+  overflow: hidden;
+  font-family: var(--ml-font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.st-cs-aperture {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 0;
+  height: 36px;
+  border-radius: var(--ml-r-8);
+  background: var(--ml-color-accent-soft);
+  border-left: 2.5px solid var(--ml-color-accent);
+  pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    transform calc(var(--s-dur, 240ms) * var(--ml-speed, 1)) var(--s-ease, var(--ml-ease-smooth-out)),
+    height calc(var(--s-dur, 240ms) * var(--ml-speed, 1)) var(--s-ease, var(--ml-ease-smooth-out));
+}
+
+.st-cs-block {
+  position: relative;
+  z-index: 1;
+  padding: 4px 12px;
+  opacity: var(--s-dim, 0.34);
+  transition: opacity calc(var(--s-dur, 240ms) * var(--ml-speed, 1)) var(--s-ease, var(--ml-ease-smooth-out));
+}
+
+.st-cs-block.is-focused {
+  opacity: 1;
+}
+
+.st-cs-line {
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-cs-ln {
+  width: 14px;
+  text-align: right;
+  color: var(--ml-color-text-muted);
+  user-select: none;
+  flex: none;
+}
+
+.st-cs-code {
+  color: var(--ml-color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 24. Content Replacement Continuity */
+.st-cr-shell {
+  --s-dur: 260ms;
+  --s-highlight: 640ms;
+  --s-ease: var(--ml-ease-smooth-out);
+  width: 100%;
+  max-width: 348px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ml-space-2);
+  font-family: var(--ml-font-sans);
+  color: var(--ml-color-text);
+}
+
+.ml-workbench-stage .st-cr-shell {
+  max-width: 468px;
+  gap: var(--ml-space-3);
+}
+
+.st-cr-doc {
+  border-radius: var(--ml-r-12);
+  background: var(--ml-color-surface);
+  border: 1px solid var(--ml-color-border);
+  box-shadow: var(--ml-elevation-sm);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.58;
+}
+
+.st-cr-context {
+  color: var(--ml-color-text-muted);
+  margin: 0;
+  font-size: 11.5px;
+}
+
+.st-cr-bridge {
+  overflow: hidden;
+  border-radius: var(--ml-r-8);
+  transition: height calc(var(--s-dur, 260ms) * var(--ml-speed, 1)) var(--s-ease, var(--ml-ease-smooth-out));
+}
+
+.st-cr-target {
+  padding: 7px 9px;
+  border-radius: var(--ml-r-8);
+  background: var(--ml-color-surface-subtle);
+  border: 1px solid var(--ml-color-border);
+  color: var(--ml-color-text);
+  transition:
+    opacity calc((var(--s-dur, 260ms) * 0.55) * var(--ml-speed, 1)) var(--s-ease, var(--ml-ease-smooth-out)),
+    transform calc((var(--s-dur, 260ms) * 0.55) * var(--ml-speed, 1)) var(--s-ease, var(--ml-ease-smooth-out));
+}
+
+.st-cr-target.is-leaving {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+.st-cr-target.is-settled {
+  animation: st-cr-flash calc(var(--s-highlight, 640ms) * var(--ml-speed, 1)) var(--s-ease, var(--ml-ease-smooth-out)) both;
+}
+
+@keyframes st-cr-flash {
+  0% {
+    background: var(--ml-color-accent-soft);
+    border-color: var(--ml-color-focus-ring);
+  }
+  100% {
+    background: var(--ml-color-surface-subtle);
+    border-color: var(--ml-color-border);
+  }
+}
+
+/* Group B Reduced-Motion Guard */
+.ml-reduced-motion .st-rp-frame,
+.ml-reduced-motion .st-cs-aperture,
+.ml-reduced-motion .st-cs-block,
+.ml-reduced-motion .st-cr-bridge,
+.ml-reduced-motion .st-cr-target {
+  animation: none !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-rp-frame,
+  .st-cs-aperture,
+  .st-cs-block,
+  .st-cr-bridge,
+  .st-cr-target {
+    animation: none !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}

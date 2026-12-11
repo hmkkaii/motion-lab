@@ -1,7 +1,7 @@
 {
   "name": "motion-lab",
-  "version": "2.0.0",
-  "description": "Zero-dependency interactive UI motion studies (12), tactile UI components (8), Agent Skill, and MCP server for Claude Code, Cursor, Codex, and Antigravity.",
+  "version": "3.0.0",
+  "description": "K motion (motion-lab) v3.0.0 — Zero-dependency interactive UI components (30), motion studies (44), Design System V1 (249 design tokens, 18 primitives), Agent Skill, and stdio MCP server for Claude Code, Cursor, Codex, and Antigravity.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://hmkkaii.github.io/motion-lab/",
@@ -12,8 +12,20 @@
   "bin": {
     "motion-lab-mcp": "./mcp/motion-lab-mcp.mjs"
   },
+  "scripts": {
+    "build:registry": "python3 scripts/build-registry.py",
+    "check:registry": "python3 scripts/build-registry.py --check",
+    "build:tokens": "python3 scripts/build-design-system.py",
+    "check:tokens": "python3 scripts/build-design-system.py --check",
+    "audit:ds": "python3 scripts/audit-design-system.py",
+    "verify": "python3 scripts/build-registry.py --check && python3 scripts/build-design-system.py --check && python3 scripts/audit-design-system.py",
+    "mcp:node": "node mcp/motion-lab-mcp.mjs",
+    "mcp:python": "python3 mcp/motion-lab-mcp.py"
+  },
   "files": [
+    "catalog-index.json",
     "registry.json",
+    "design-system/spec.json",
     "llms.txt",
     "llms-full.txt",
     "skills/motion-lab/SKILL.md",
@@ -24,10 +36,14 @@
     "node": ">=18.0.0"
   },
   "keywords": [
+    "k-motion",
+    "motion-lab",
     "motion",
     "ui-components",
+    "design-system",
     "animations",
     "transitions",
+    "zero-dependency",
     "mcp",
     "agent-skill",
     "claude-code",

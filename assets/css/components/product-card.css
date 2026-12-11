@@ -1,0 +1,1175 @@
+/* ==========================================================================
+ * Motion Lab — Product Card (Formal Production Component 20 of 20)
+ * Photo-first dual-mode commerce card (Browse Mode default / Configurable Mode)
+ * Strictly reuses Motion Lab Design System tokens from tokens.generated.css.
+ * Zero heavy outer card boxes, zero photo washout on unavailable variants,
+ * restrained transient add-to-bag confirmation, and full Reduced Motion safety.
+ * ========================================================================== */
+
+/* Container-query context on storefront & grid wrappers (inline-size only — never constrains block height) */
+.ml-pc-ctx-stage,
+.ml-pc-preview-stage,
+.ml-pc-gallery-wrap,
+:where(*):has(> .ml-pc-grid) {
+  container-type: inline-size;
+  container-name: pc-stage;
+}
+
+.ml-pc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ml-space-8) var(--ml-space-6);
+  width: 100%;
+  align-items: start;
+}
+
+.ml-pc-grid.is-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ml-space-6);
+}
+
+.ml-pc-grid.is-cols-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 1120px) {
+  .ml-pc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ml-space-8) var(--ml-space-5);
+  }
+}
+
+@media (max-width: 640px) {
+  .ml-pc-grid,
+  .ml-pc-grid.is-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ml-space-8);
+  }
+}
+
+@container pc-stage (max-width: 960px) {
+  .ml-pc-grid:not(.is-cols-1) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ml-space-8) var(--ml-space-5);
+  }
+}
+
+@container pc-stage (max-width: 520px) {
+  .ml-pc-grid,
+  .ml-pc-grid.is-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ml-space-8);
+  }
+}
+
+/* Borderless surface hierarchy: card breathes directly on the storefront canvas */
+.ml-pc-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: pc-card;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-family: var(--ml-font-sans);
+  color: var(--ml-color-text);
+  text-align: left;
+}
+
+/* 1. Photo-First 4:5 Studio Media Well */
+.ml-pc-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--ml-r-8);
+  background: var(--ml-p-alabaster-200);
+  margin-bottom: var(--ml-space-3);
+  isolation: isolate;
+}
+
+html[data-theme="dark"] .ml-pc-media,
+[data-ml-theme="dark"] .ml-pc-media {
+  background: var(--ml-color-surface-subtle);
+}
+
+/* True-to-color studio photography: NEVER reduce opacity or desaturate when unavailable */
+.ml-pc-media-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1);
+  transition:
+    transform var(--ml-dur-slow) var(--ml-ease-smooth-out),
+    opacity var(--ml-dur-base) var(--ml-ease-smooth-out);
+  will-change: transform, opacity;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.ml-pc-media-img.is-incoming {
+  opacity: 0;
+  transform: scale(1.016);
+  z-index: 2;
+}
+
+.ml-pc-media-img.is-incoming.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Scoped strictly to settled base image so end-of-swap never snaps */
+.ml-pc-media:hover .ml-pc-media-img:not(.is-incoming) {
+  transform: scale(1.022);
+}
+
+/* Minimal corner editorial tag — hidden unless meaningful (新品 / 季末 -13% / 暂时缺货) */
+.ml-pc-tag {
+  position: absolute;
+  top: var(--ml-space-3);
+  left: var(--ml-space-3);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--ml-space-2);
+  border-radius: var(--ml-r-4);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ml-p-ink-800);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-pc-tag[hidden] {
+  display: none;
+}
+
+.ml-pc-tag.is-offer {
+  background: var(--ml-p-ink-800);
+  color: var(--ml-p-white);
+}
+
+.ml-pc-tag.is-soldout {
+  background: rgba(20, 22, 26, 0.78);
+  color: var(--ml-p-white);
+}
+
+html[data-theme="dark"] .ml-pc-tag,
+[data-ml-theme="dark"] .ml-pc-tag {
+  background: rgba(14, 16, 20, 0.82);
+  color: var(--ml-p-ink-100);
+}
+
+html[data-theme="dark"] .ml-pc-tag.is-offer,
+[data-ml-theme="dark"] .ml-pc-tag.is-offer {
+  background: var(--ml-p-white);
+  color: var(--ml-p-ink-900);
+}
+
+html[data-theme="dark"] .ml-pc-tag.is-soldout,
+[data-ml-theme="dark"] .ml-pc-tag.is-soldout {
+  background: rgba(14, 16, 20, 0.88);
+  color: var(--ml-p-ink-100);
+}
+
+/* 2. Editorial Typography Directly on Canvas */
+.ml-pc-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: var(--ml-space-2);
+  min-width: 0;
+}
+
+.ml-pc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ml-space-3);
+}
+
+.ml-pc-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ml-pc-title {
+  margin: 0;
+  font-size: var(--ml-text-title-size);
+  font-weight: var(--ml-text-title-weight);
+  line-height: var(--ml-text-title-lh);
+  letter-spacing: var(--ml-text-title-track);
+  color: var(--ml-color-text);
+}
+
+.ml-pc-type {
+  font-size: var(--ml-text-caption-size);
+  line-height: var(--ml-text-caption-lh);
+  color: var(--ml-color-text-muted);
+}
+
+.ml-pc-price-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  padding-top: 1px;
+}
+
+.ml-pc-price {
+  font-size: var(--ml-text-title-size);
+  font-weight: 600;
+  color: var(--ml-color-text);
+  letter-spacing: -0.015em;
+}
+
+.ml-pc-compare {
+  font-size: var(--ml-text-caption-size);
+  font-weight: 400;
+  color: var(--ml-color-text-muted);
+  text-decoration: line-through;
+}
+
+.ml-pc-compare[hidden] {
+  display: none;
+}
+
+.ml-pc-card.is-unavailable .ml-pc-price {
+  color: var(--ml-color-text-secondary);
+}
+
+/* 3. Resting Row: Colorway Swatches + Understated Quick Buy Trigger */
+.ml-pc-swatch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ml-space-2);
+  min-height: 32px;
+  margin-top: var(--ml-space-1);
+}
+
+.ml-pc-swatches-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--ml-space-2);
+  min-width: 0;
+}
+
+.ml-pc-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ml-pc-swatch {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ml-r-full);
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--ml-dur-quick) var(--ml-ease-smooth-out);
+}
+
+.ml-pc-swatch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ml-r-full);
+  border: 1.5px solid transparent;
+  transition:
+    border-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    transform var(--ml-dur-quick) var(--ml-ease-smooth-out);
+}
+
+.ml-pc-swatch.is-active::before {
+  border-color: var(--ml-color-text);
+}
+
+.ml-pc-swatch:hover:not(.is-active)::before {
+  border-color: var(--ml-color-border-strong);
+}
+
+.ml-pc-swatch:active {
+  transform: scale(var(--ml-scale-press));
+}
+
+.ml-pc-swatch:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+.ml-pc-swatch-dot {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--ml-r-full);
+  box-shadow: inset 0 0 0 1px rgba(20, 22, 26, 0.16);
+  display: block;
+}
+
+html[data-theme="dark"] .ml-pc-swatch-dot,
+[data-ml-theme="dark"] .ml-pc-swatch-dot {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+
+/* Crisp dual-tone diagonal slash on sold-out swatch (legible on both light & dark dots) */
+.ml-pc-swatch.is-soldout .ml-pc-swatch-dot {
+  opacity: 0.84;
+}
+
+.ml-pc-swatch.is-soldout::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--ml-color-text);
+  box-shadow: 0 0 0 1.25px var(--ml-color-surface);
+  transform: rotate(-45deg);
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .ml-pc-swatch.is-soldout::after,
+[data-ml-theme="dark"] .ml-pc-swatch.is-soldout::after {
+  box-shadow: 0 0 0 1.25px var(--ml-color-bg);
+}
+
+.ml-pc-color-name {
+  font-size: var(--ml-text-caption-size);
+  color: var(--ml-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Understated ghost/outline Quick Buy trigger (eliminates 4 solid black blocks across grid) */
+.ml-pc-quick-trigger {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--ml-r-full);
+  border: 1px solid var(--ml-color-border);
+  background: transparent;
+  color: var(--ml-color-text);
+  font-family: var(--ml-font-sans);
+  font-size: var(--ml-text-caption-size);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition:
+    background-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    border-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    transform var(--ml-dur-instant) var(--ml-ease-smooth-out);
+}
+
+.ml-pc-quick-trigger:hover {
+  border-color: var(--ml-color-border-strong);
+  background: var(--ml-color-surface-subtle);
+}
+
+.ml-pc-quick-trigger:active {
+  transform: scale(var(--ml-scale-press));
+}
+
+.ml-pc-quick-trigger:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+.ml-pc-quick-trigger[aria-expanded="true"] {
+  border-color: transparent;
+  color: var(--ml-color-text-secondary);
+  padding-inline: 8px;
+}
+
+.ml-pc-quick-trigger[aria-expanded="true"]:hover {
+  background: var(--ml-color-surface-subtle);
+  color: var(--ml-color-text);
+}
+
+.ml-pc-quick-trigger.is-soldout-trigger {
+  color: var(--ml-color-text-muted);
+  border-color: var(--ml-color-disabled-border);
+}
+
+.ml-pc-card.is-mode-configurable .ml-pc-quick-trigger {
+  display: none;
+}
+
+/* Narrow-card container guard: prevent swatch + Quick Buy collision even inside tight host slots */
+@container pc-card (max-width: 245px) {
+  .ml-pc-swatch-bar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .ml-pc-color-name {
+    display: none;
+  }
+}
+
+@container pc-card (max-width: 210px) {
+  .ml-pc-head {
+    flex-wrap: wrap;
+    gap: 4px var(--ml-space-2);
+  }
+}
+
+/* Optional SKU badge — hidden by default unless showSku is enabled */
+.ml-pc-sku {
+  font-family: var(--ml-font-mono);
+  font-size: 11px;
+  color: var(--ml-color-text-muted);
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+
+.ml-pc-sku[hidden] {
+  display: none;
+}
+
+/* Quiet Browse-Mode unavailable notice when panel is closed & user selects a sold-out colorway */
+.ml-pc-browse-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ml-space-2);
+  font-size: var(--ml-text-caption-size);
+  line-height: 1.4;
+  color: var(--ml-color-warning);
+  padding-top: 2px;
+}
+
+.ml-pc-browse-notice[hidden] {
+  display: none;
+}
+
+/* 4. Smooth Inline Quick-Configure Panel (Grid-row disclosure, hairline top divider, zero box-in-box) */
+.ml-pc-config-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--ml-dur-base) var(--ml-ease-smooth-out),
+    opacity var(--ml-dur-quick) var(--ml-ease-smooth-out);
+}
+
+.ml-pc-card.is-quick-open .ml-pc-config-shell,
+.ml-pc-card.is-mode-configurable .ml-pc-config-shell {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* Asymmetric faster close for Browse Mode collapse */
+.ml-pc-card.is-mode-browse:not(.is-quick-open) .ml-pc-config-shell {
+  transition-duration: var(--ml-dur-quick), 110ms;
+}
+
+.ml-pc-config-clip {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.ml-pc-config-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: var(--ml-space-2);
+  padding-top: var(--ml-space-3);
+  border-top: 1px solid var(--ml-color-border);
+}
+
+.ml-pc-card.is-mode-configurable .ml-pc-config-inner {
+  margin-top: var(--ml-space-1);
+  padding-top: var(--ml-space-2);
+}
+
+/* Live variant summary + optional SKU + stock line */
+.ml-pc-meta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ml-space-2);
+  font-size: var(--ml-text-caption-size);
+  line-height: var(--ml-text-caption-lh);
+  color: var(--ml-color-text-secondary);
+}
+
+.ml-pc-meta-variant {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Spec / Edition Pills */
+.ml-pc-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ml-pc-spec {
+  position: relative;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--ml-r-4);
+  border: 1px solid var(--ml-color-border);
+  background: transparent;
+  color: var(--ml-color-text-secondary);
+  font-family: var(--ml-font-sans);
+  font-size: var(--ml-text-caption-size);
+  font-weight: 500;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    border-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    opacity var(--ml-dur-quick) var(--ml-ease-smooth-out);
+}
+
+.ml-pc-spec:hover:not(.is-active):not(.is-soldout) {
+  border-color: var(--ml-color-border-strong);
+  color: var(--ml-color-text);
+}
+
+.ml-pc-spec.is-active {
+  background: var(--ml-color-text);
+  border-color: var(--ml-color-text);
+  color: var(--ml-color-surface);
+}
+
+html[data-theme="dark"] .ml-pc-spec.is-active,
+[data-ml-theme="dark"] .ml-pc-spec.is-active {
+  color: var(--ml-p-ink-950);
+}
+
+/* Animated diagonal strike-draw scaleX(0 -> 1) */
+.ml-pc-spec::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 1.25px;
+  background: currentColor;
+  transform-origin: left center;
+  transform: translateY(-50%) rotate(-12deg) scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--ml-dur-base) var(--ml-ease-smooth-out),
+    opacity var(--ml-dur-quick) var(--ml-ease-smooth-out);
+}
+
+.ml-pc-spec.is-soldout {
+  color: var(--ml-color-text-muted);
+  border-color: var(--ml-color-disabled-border);
+  background: transparent;
+  opacity: 0.78;
+}
+
+.ml-pc-spec.is-soldout::after {
+  transform: translateY(-50%) rotate(-12deg) scaleX(1);
+  opacity: 0.8;
+}
+
+.ml-pc-spec.is-soldout.is-active {
+  background: var(--ml-color-disabled-bg);
+  border-color: var(--ml-color-border-strong);
+  color: var(--ml-color-text-secondary);
+}
+
+/* Tactile non-shake press-resistance detent */
+.ml-pc-spec.is-detent {
+  animation: ml-pc-detent 200ms var(--ml-ease-smooth-out);
+}
+
+@keyframes ml-pc-detent {
+  0% { transform: scale(1); }
+  42% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+
+.ml-pc-spec:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+/* Live Stock / Recovery Row */
+.ml-pc-hint {
+  min-height: 18px;
+  font-size: var(--ml-text-caption-size);
+  line-height: 1.42;
+  color: var(--ml-color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ml-space-2);
+}
+
+.ml-pc-hint.is-warning {
+  color: var(--ml-color-warning);
+}
+
+.ml-pc-hint.is-low {
+  color: var(--ml-color-warning);
+}
+
+.ml-pc-hint-action {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ml-color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ml-pc-hint-action:hover {
+  opacity: 0.76;
+}
+
+.ml-pc-hint-action:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* 5. Action Row: Tactile Quantity Stepper + Focused Primary Add-to-Bag CTA */
+.ml-pc-buy-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--ml-space-2);
+}
+
+.ml-pc-stepper {
+  display: inline-flex;
+  align-items: center;
+  height: var(--ml-comp-btn-height-md);
+  border: 1px solid var(--ml-color-border);
+  border-radius: var(--ml-r-8);
+  background: transparent;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.ml-pc-stepper.is-disabled {
+  opacity: 0.48;
+  border-color: var(--ml-color-disabled-border);
+}
+
+.ml-pc-step-btn {
+  width: 30px;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ml-color-text);
+  font-family: var(--ml-font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--ml-dur-instant) var(--ml-ease-smooth-out);
+}
+
+.ml-pc-step-btn:hover:not(:disabled) {
+  background: var(--ml-color-surface-subtle);
+}
+
+.ml-pc-step-btn:disabled {
+  color: var(--ml-color-disabled-text);
+  cursor: not-allowed;
+}
+
+.ml-pc-step-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: -2px;
+}
+
+.ml-pc-step-val {
+  min-width: 24px;
+  text-align: center;
+  font-size: var(--ml-text-label-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ml-color-text);
+  user-select: none;
+}
+
+/* Focused Primary Add-to-Bag CTA */
+.ml-pc-cta {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--ml-comp-btn-height-md);
+  padding: 0 var(--ml-space-3);
+  border-radius: var(--ml-r-8);
+  border: 1px solid var(--ml-color-text);
+  background: var(--ml-color-text);
+  color: var(--ml-color-surface);
+  font-family: var(--ml-font-sans);
+  font-size: var(--ml-text-label-size);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    border-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    opacity var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    transform var(--ml-dur-instant) var(--ml-ease-smooth-out);
+}
+
+html[data-theme="dark"] .ml-pc-cta,
+[data-ml-theme="dark"] .ml-pc-cta {
+  color: var(--ml-p-ink-950);
+}
+
+.ml-pc-cta:hover:not(:disabled):not(.is-confirmed):not(.is-pending) {
+  opacity: 0.88;
+}
+
+.ml-pc-cta:active:not(:disabled) {
+  transform: scale(var(--ml-scale-press));
+}
+
+.ml-pc-cta:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+}
+
+/* Pending in-flight async request state */
+.ml-pc-cta.is-pending {
+  opacity: 0.82;
+  cursor: wait;
+}
+
+/* Restrained transient confirmation (~750ms): calm ink + subtle border, NEVER loud green block */
+.ml-pc-cta.is-confirmed {
+  background: var(--ml-color-surface-subtle);
+  border-color: var(--ml-color-border-strong);
+  color: var(--ml-color-text);
+}
+
+html[data-theme="dark"] .ml-pc-cta.is-confirmed,
+[data-ml-theme="dark"] .ml-pc-cta.is-confirmed {
+  background: var(--ml-color-surface-subtle);
+  border-color: var(--ml-color-border-strong);
+  color: var(--ml-color-text);
+}
+
+.ml-pc-cta.is-confirmed svg {
+  color: var(--ml-color-text);
+}
+
+.ml-pc-cta:disabled:not(.is-pending) {
+  background: var(--ml-color-disabled-bg);
+  border-color: var(--ml-color-disabled-border);
+  color: var(--ml-color-disabled-text);
+  cursor: not-allowed;
+  transform: none;
+  opacity: 1;
+}
+
+html[data-theme="dark"] .ml-pc-cta:disabled:not(.is-pending),
+[data-ml-theme="dark"] .ml-pc-cta:disabled:not(.is-pending) {
+  color: var(--ml-color-text-secondary);
+  border-color: var(--ml-color-border);
+}
+
+/* Subtle inline pending spinner */
+.ml-pc-spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: var(--ml-r-full);
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  display: inline-block;
+  animation: ml-pc-spin 640ms linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes ml-pc-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Calm inline async error + immediate retry row */
+.ml-pc-error-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ml-space-2);
+  padding: 6px 9px;
+  border-radius: var(--ml-r-8);
+  background: var(--ml-color-error-soft);
+  color: var(--ml-color-error);
+  font-size: var(--ml-text-caption-size);
+  line-height: 1.4;
+}
+
+.ml-pc-error-row[hidden] {
+  display: none;
+}
+
+.ml-pc-retry-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ml-color-error);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ml-pc-retry-btn:hover {
+  opacity: 0.78;
+}
+
+.ml-pc-retry-btn:focus-visible {
+  outline: 2px solid var(--ml-color-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Cart Spatial Handoff flying colorway micro-thumbnail (GPU transform + opacity only) */
+.ml-pc-fly-chip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 50px;
+  border-radius: var(--ml-r-4);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: var(--ml-z-toast);
+  box-shadow: var(--ml-elevation-md);
+  will-change: transform, opacity;
+}
+
+.ml-pc-fly-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Mobile touch target polish (390x844 comfort >= 36px) */
+@media (max-width: 640px) {
+  .ml-pc-swatch {
+    width: 36px;
+    height: 36px;
+  }
+  .ml-pc-swatch-dot {
+    width: 20px;
+    height: 20px;
+  }
+  .ml-pc-swatch.is-soldout::after {
+    width: 26px;
+  }
+  .ml-pc-quick-trigger {
+    height: 36px;
+    padding: 0 14px;
+    font-size: var(--ml-text-label-size);
+  }
+  .ml-pc-spec {
+    height: 36px;
+    padding: 0 13px;
+    font-size: var(--ml-text-label-size);
+  }
+  .ml-pc-stepper {
+    height: 40px;
+  }
+  .ml-pc-step-btn {
+    width: 36px;
+  }
+  .ml-pc-cta {
+    height: 40px;
+  }
+}
+
+/* ==========================================================================
+ * Motion Lab Gallery, Component Preview & In-Context Stage Adapters
+ * ========================================================================== */
+
+/* Gallery single flagship card slot inside .ml-comp-stage */
+.ml-pc-gallery-wrap {
+  width: 100%;
+  max-width: 262px;
+  margin: 0 auto;
+}
+
+.ml-pc-gallery-wrap .ml-pc-media {
+  aspect-ratio: 4 / 4.4;
+}
+
+/* Component Detail Preview stage (2-card interactive canvas + quiet mini bag anchor) */
+.ml-pc-preview-stage {
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ml-space-4);
+}
+
+.ml-pc-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ml-space-3);
+  padding-bottom: var(--ml-space-3);
+  border-bottom: 1px solid var(--ml-color-border);
+  flex-wrap: wrap;
+}
+
+.ml-pc-stage-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ml-pc-stage-brand strong {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ml-color-text);
+}
+
+.ml-pc-stage-brand span {
+  font-size: 12px;
+  color: var(--ml-color-text-muted);
+}
+
+.ml-pc-stage-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--ml-space-2);
+  flex-wrap: wrap;
+}
+
+.ml-pc-bag-pill {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--ml-r-full);
+  border: 1px solid var(--ml-color-border);
+  background: var(--ml-color-surface);
+  color: var(--ml-color-text);
+  font-family: var(--ml-font-sans);
+  font-size: var(--ml-text-caption-size);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition:
+    border-color var(--ml-dur-quick) var(--ml-ease-smooth-out),
+    background-color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+}
+
+.ml-pc-bag-pill:hover {
+  border-color: var(--ml-color-border-strong);
+  background: var(--ml-color-surface-subtle);
+}
+
+.ml-pc-bag-pill-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--ml-r-full);
+  background: var(--ml-color-text);
+  color: var(--ml-color-surface);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html[data-theme="dark"] .ml-pc-bag-pill-count,
+[data-ml-theme="dark"] .ml-pc-bag-pill-count {
+  color: var(--ml-p-ink-950);
+}
+
+.ml-pc-bag-pill-count.is-empty {
+  background: var(--ml-color-surface-subtle);
+  color: var(--ml-color-text-muted);
+}
+
+.ml-pc-bag-pill.is-bag-pulse .ml-pc-bag-pill-count {
+  animation: ml-pc-bag-pop 320ms var(--ml-ease-bounce);
+}
+
+@keyframes ml-pc-bag-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.26); }
+  100% { transform: scale(1); }
+}
+
+/* In-Context Stage on component.html?id=product-card&view=context */
+.ml-pc-ctx-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ml-space-5);
+  padding: var(--ml-space-2) 0;
+}
+
+.ml-pc-ctx-cats {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.ml-pc-ctx-cat {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--ml-r-full);
+  background: transparent;
+  color: var(--ml-color-text-secondary);
+  font-family: var(--ml-font-sans);
+  font-size: var(--ml-text-caption-size);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--ml-dur-quick) var(--ml-ease-smooth-out), color var(--ml-dur-quick) var(--ml-ease-smooth-out);
+}
+
+.ml-pc-ctx-cat:hover {
+  color: var(--ml-color-text);
+}
+
+.ml-pc-ctx-cat.is-active {
+  background: var(--ml-color-surface-subtle);
+  color: var(--ml-color-text);
+}
+
+.ml-pc-ctx-bag-tray {
+  border-top: 1px solid var(--ml-color-border);
+  padding-top: var(--ml-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ml-space-2);
+}
+
+.ml-pc-ctx-bag-tray[hidden] {
+  display: none;
+}
+
+.ml-pc-ctx-bag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ml-space-3);
+  font-size: var(--ml-text-caption-size);
+}
+
+.ml-pc-ctx-bag-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--ml-space-2);
+  min-width: 0;
+}
+
+.ml-pc-ctx-bag-thumb {
+  width: 28px;
+  height: 35px;
+  border-radius: var(--ml-r-4);
+  object-fit: cover;
+  background: var(--ml-p-alabaster-200);
+  flex-shrink: 0;
+}
+
+.ml-pc-ctx-bag-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ml-space-3);
+  padding-top: var(--ml-space-2);
+  border-top: 1px solid var(--ml-color-border);
+  font-size: var(--ml-text-caption-size);
+  color: var(--ml-color-text-muted);
+}
+
+.ml-pc-ctx-bag-foot strong {
+  color: var(--ml-color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reduced Motion Guard (both OS media query & Motion Lab stage toggle) */
+@media (prefers-reduced-motion: reduce) {
+  .ml-pc-media-img,
+  .ml-pc-swatch,
+  .ml-pc-swatch::before,
+  .ml-pc-quick-trigger,
+  .ml-pc-config-shell,
+  .ml-pc-spec,
+  .ml-pc-spec::after,
+  .ml-pc-step-btn,
+  .ml-pc-cta,
+  .ml-pc-bag-pill-count {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .ml-pc-media:hover .ml-pc-media-img:not(.is-incoming) {
+    transform: none;
+  }
+}
+
+[data-reduced-motion="true"] .ml-pc-media-img,
+[data-reduced-motion="true"] .ml-pc-swatch,
+[data-reduced-motion="true"] .ml-pc-swatch::before,
+[data-reduced-motion="true"] .ml-pc-quick-trigger,
+[data-reduced-motion="true"] .ml-pc-config-shell,
+[data-reduced-motion="true"] .ml-pc-spec,
+[data-reduced-motion="true"] .ml-pc-spec::after,
+[data-reduced-motion="true"] .ml-pc-step-btn,
+[data-reduced-motion="true"] .ml-pc-cta,
+[data-reduced-motion="true"] .ml-pc-bag-pill-count {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+[data-reduced-motion="true"] .ml-pc-media:hover .ml-pc-media-img:not(.is-incoming) {
+  transform: none;
+}
